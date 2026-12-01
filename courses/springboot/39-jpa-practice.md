@@ -781,7 +781,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）回來的多了 id 和 stockLevel。id 是資料庫編的，庫存狀態是 StockVO 算的。85 瓶是充足。
 
-順帶一提，回傳的欄位是照英文字母排的，id、stockLevel、name、stock，不是照我們在 class 裡寫的順序。這是 Spring Boot 4 用的 JSON 工具 Jackson 3 的預設，前端是用名字拿欄位的，順序不影響使用。
+順帶一提，回傳的欄位是照英文字母排的，id、name、stock、stockLevel，不是照我們在 class 裡寫的順序。這是 Spring Boot 4 用的 JSON 工具 Jackson 3 的預設，前端是用名字拿欄位的，順序不影響使用。
 
 （下一步）再到 Workbench 查 supply 資料表，可以看到 contract_no 有確實存進去。資料庫有存，只是沒有給前端。
 

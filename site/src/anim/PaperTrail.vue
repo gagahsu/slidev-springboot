@@ -2,44 +2,44 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch36 story: the same student appears on three different papers. The application form the
-// student fills in (Request DTO), the master page kept in the file room (PO) and the report
+// ch37 story (café back room): the same supply appears on three different papers. The registration slip the
+// barista fills in (Request DTO), the master page kept in the storeroom (PO) and the stock report
 // handed back (Response DTO, no ID number). The section chief (Service) copies between them.
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['同學填的申請表：只有他自己知道的事，沒有編號', '學籍簿正本：每一欄都有，留在檔案室不外流', '發給同學的成績單：有編號和等第，身分證字號不印', '三張紙各有用途；在它們之間抄寫的人是組長']
+const captions = ['新品登記單：只有填的人知道的事，沒有編號', '庫存簿正本：每一欄都有，留在倉庫不外流', '放在吧台的庫存報表：有編號和庫存狀態，合約編號不印', '三張紙各有用途；在它們之間抄寫的人是店長']
 </script>
 
 <template>
   <div class="anim-stage paper-trail">
     <div class="paper req">
-      <h4><Art name="form" size="26" />申請表<em v-if="terms">Request DTO</em></h4>
-      <p><span>姓名</span><b>Judy</b></p>
-      <p><span>身分證字號</span><b>A223456789</b></p>
-      <p><span>成績</span><b>85</b></p>
-      <small>同學 → 櫃台</small>
+      <h4><Art name="form" size="26" />登記單<em v-if="terms">Request DTO</em></h4>
+      <p><span>品名</span><b>全脂牛奶</b></p>
+      <p><span>合約編號</span><b>G202405001</b></p>
+      <p><span>庫存</span><b>85</b></p>
+      <small>咖啡師 → 櫃台</small>
     </div>
     <div class="arrow a1" :class="{ off: !at(1) }">→</div>
     <div class="paper po" :class="{ off: !at(1) }">
-      <h4><Art name="book" size="26" />學籍簿正本<em v-if="terms">PO</em></h4>
+      <h4><Art name="book" size="26" />庫存簿正本<em v-if="terms">PO</em></h4>
       <p><span>編號</span><b>1</b></p>
-      <p><span>姓名</span><b>Judy</b></p>
-      <p class="secret"><span>身分證字號</span><b>A223456789</b></p>
-      <p><span>成績</span><b>85</b></p>
-      <small>只在檔案室和承辦人員之間</small>
+      <p><span>品名</span><b>全脂牛奶</b></p>
+      <p class="secret"><span>合約編號</span><b>G202405001</b></p>
+      <p><span>庫存</span><b>85</b></p>
+      <small>只在倉庫和倉管之間</small>
     </div>
     <div class="arrow a2" :class="{ off: !at(2) }">→</div>
     <div class="paper res" :class="{ off: !at(2) }">
-      <h4><Art name="doc" size="26" />成績單<em v-if="terms">Response DTO</em></h4>
+      <h4><Art name="doc" size="26" />庫存報表<em v-if="terms">Response DTO</em></h4>
       <p><span>編號</span><b>1</b></p>
-      <p><span>姓名</span><b>Judy</b></p>
-      <p><span>成績</span><b>85</b></p>
-      <p><span>等第</span><b>B</b></p>
-      <small>櫃台 → 同學</small>
+      <p><span>品名</span><b>全脂牛奶</b></p>
+      <p><span>庫存</span><b>85</b></p>
+      <p><span>庫存狀態</span><b>充足</b></p>
+      <small>櫃台 → 吧台</small>
     </div>
     <div class="chief" :class="{ off: !at(3) }">
-      <Art name="teacher" size="46" /><b>組長負責在三張紙之間抄寫<em v-if="terms">Service</em></b>
+      <Art name="teacher" size="46" /><b>店長負責在三張紙之間抄寫<em v-if="terms">Service</em></b>
     </div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>
   </div>

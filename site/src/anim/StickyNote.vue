@@ -2,30 +2,30 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch43 story: the first time someone asks about student 3 the desk goes all the way to the file
+// ch45 story (café back room): the first time someone asks about supply 3 the desk goes all the way to the store
 // room, then copies the answer onto a sticky note. The next time it just reads the note. When
 // the record changes the note is torn off.
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
 const is = (n: number) => live.value && local.value === n
-const captions = ['第一次有人問 3 號同學：櫃台請人進檔案室查，要等一陣子', '查到之後，順手把答案抄在便利貼上，貼在櫃台', '第二次有人問 3 號：直接看便利貼就回答，沒有人進檔案室', '3 號的資料被修改了：把舊的便利貼撕掉，下次再重新查、重新抄']
+const captions = ['第一次有人問 3 號原物料：櫃台請人進倉庫查，要等一陣子', '查到之後，順手把答案抄在便利貼上，貼在櫃台', '第二次有人問 3 號：直接看便利貼就回答，沒有人進倉庫', '3 號的資料被修改了：把舊的便利貼撕掉，下次再重新查、重新抄']
 </script>
 
 <template>
   <div class="anim-stage sticky-note">
     <div class="ask">
       <Art name="you" size="70" />
-      <b>「3 號同學的成績單？」</b>
+      <b>「3 號還剩幾瓶？」</b>
       <small :class="{ off: !at(2) || at(3) }">第二次問</small>
     </div>
     <div class="desk">
       <Art name="clerk" size="76" />
       <b>櫃台</b>
       <div class="board">
-        <h4>便利貼<em v-if="terms">Cache：students</em></h4>
+        <h4>便利貼<em v-if="terms">Cache：supplies</em></h4>
         <div class="note" :class="{ off: !at(1), torn: at(3), hit: is(2) }">
-          <span>3 號</span><i>Judy・85・B</i>
+          <span>3 號</span><i>焦糖糖漿・8 瓶・偏低</i>
         </div>
         <p class="tip t1" :class="{ off: !is(1) }">抄下來{{ terms ? '（Miss 之後存入）' : '' }}</p>
         <p class="tip t2" :class="{ off: !is(2) }">有！直接回答{{ terms ? '（Cache Hit）' : '' }}</p>
@@ -33,13 +33,13 @@ const captions = ['第一次有人問 3 號同學：櫃台請人進檔案室查�
       </div>
     </div>
     <div class="way" :class="{ dim: is(2) }">
-      <span>{{ is(2) ? '這次不用去' : '進檔案室查' }}</span>
+      <span>{{ is(2) ? '這次不用去' : '進倉庫查' }}</span>
       <em v-if="terms && !is(2)">方法本體：查資料庫</em>
       <em v-if="terms && is(2)">方法本體不執行</em>
     </div>
     <div class="room" :class="{ dim: is(2) }">
       <Art name="cabinet" size="76" />
-      <b>檔案室</b>
+      <b>倉庫</b>
       <small>{{ is(2) ? '沒有人來' : '慢' }}</small>
     </div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>

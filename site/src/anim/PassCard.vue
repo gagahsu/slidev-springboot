@@ -2,27 +2,27 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch45 story: instead of a number tag that points to a locker, the office issues a pass that
-// carries the facts itself and is embossed with the school seal (JWT + signature). Any desk can
+// ch47 story (café back room): instead of a number tag that points to a locker, the shop issues a work pass that
+// carries the facts itself and is stamped with the shop seal (JWT + signature). Any desk can
 // check the seal without a locker; a tampered pass no longer matches its seal.
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['Tom 到 A 櫃台，報上帳號和密碼', 'A 櫃台發一張通行證：資料寫在證上，再蓋上學校的鋼印', 'Tom 拿著它到 B 櫃台。B 只要檢查鋼印，不用查任何置物櫃', '如果有人把「學生」塗改成「老師」，鋼印就對不上了']
+const captions = ['阿哲到 A 店的櫃台，報上帳號和密碼', 'A 店發一張工作證：資料寫在證上，再蓋上轉角咖啡的店章', '阿哲拿著它到 B 店的櫃台。B 只要檢查店章，不用查任何置物櫃', '如果有人把「店員」塗改成「店長」，店章就對不上了']
 </script>
 
 <template>
   <div class="anim-stage pass-card">
     <div class="who">
       <Art name="you" size="78" />
-      <b>Tom<em v-if="terms">瀏覽器</em></b>
+      <b>阿哲<em v-if="terms">瀏覽器</em></b>
     </div>
     <div class="pass" :class="{ off: !at(1), bad: at(3) && live && local === 3 }">
-      <h4><Art name="card" size="24" />通行證<em v-if="terms">JWT</em></h4>
-      <div class="row"><span>姓名</span><i>Tom</i><em v-if="terms">sub</em></div>
-      <div class="row role"><span>身分</span><i v-if="live && local === 3" class="fake">老師（塗改）</i><i v-else>學生</i><em v-if="terms">role</em></div>
+      <h4><Art name="card" size="24" />工作證<em v-if="terms">JWT</em></h4>
+      <div class="row"><span>姓名</span><i>阿哲</i><em v-if="terms">sub</em></div>
+      <div class="row role"><span>身分</span><i v-if="live && local === 3" class="fake">店長（塗改）</i><i v-else>店員</i><em v-if="terms">role</em></div>
       <div class="row"><span>期限</span><i>今天 17:00</i><em v-if="terms">exp</em></div>
-      <div class="seal"><b>{{ live && local === 3 ? '鋼印不符' : '學校鋼印' }}</b><em v-if="terms">Signature</em></div>
+      <div class="seal"><b>{{ live && local === 3 ? '店章不符' : '轉角咖啡店章' }}</b><em v-if="terms">Signature</em></div>
     </div>
     <div class="desks">
       <div class="desk">
@@ -31,7 +31,7 @@ const captions = ['Tom 到 A 櫃台，報上帳號和密碼', 'A 櫃台發一張
       </div>
       <div class="desk" :class="{ off: !at(2), nope: live && local === 3 }">
         <Art name="clerk" size="46" />
-        <div><b>B 櫃台<em v-if="terms">任何一台伺服器</em></b><small v-if="live && local === 3">鋼印不符，拒絕<em v-if="terms">401</em></small><small v-else>鋼印正確，放行（不用置物櫃）</small></div>
+        <div><b>B 櫃台<em v-if="terms">任何一台伺服器</em></b><small v-if="live && local === 3">店章不符，拒絕<em v-if="terms">401</em></small><small v-else>店章正確，放行（不用置物櫃）</small></div>
       </div>
     </div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>

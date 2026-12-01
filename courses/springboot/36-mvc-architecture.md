@@ -189,7 +189,7 @@ class: flex flex-col justify-center items-center text-center
 
 第十二章在飲料店看過 MVC。換到後場，是同一件事：
 
-<Pairs left="咖啡店後場" right="MVC" rows="clerk,櫃台：接待咖啡師、轉交、回覆=code,Controller（控制器）|cabinet,櫃台後面：判斷規定、存取倉庫=code,Model（模型）：資料和處理規則|doc,交到同學手上的結果=code,View（視圖）：回傳給前端的 JSON" />
+<Pairs left="咖啡店後場" right="MVC" rows="clerk,櫃台：接待咖啡師、轉交、回覆=code,Controller（控制器）|cabinet,櫃台後面：判斷規定、存取倉庫=code,Model（模型）：資料和處理規則|doc,交到咖啡師手上的結果=code,View（視圖）：回傳給前端的 JSON" />
 
 <v-click>
 

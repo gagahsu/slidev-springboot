@@ -50,7 +50,7 @@ style: |
 
 到目前為止，我們的 backroom 專案功能越來越多，但是有一個很大的問題：任何人都可以呼叫任何一個 API。
 
-今天要請一位警衛來站在校門口。這位警衛的名字叫做 Spring Security。
+今天要請一位警衛來站在後場門口。這位警衛的名字叫做 Spring Security。
 -->
 
 ---
@@ -60,7 +60,7 @@ style: |
 <v-clicks>
 
 - **認證和授權差在哪裡？** 「你是誰」和「你能做什麼」
-- **怎麼設定規則？** 哪些網址公開、哪些要登入、哪些只有老師能用
+- **怎麼設定規則？** 哪些網址公開、哪些要登入、哪些只有店長能用
 - **帳號和密碼放在哪裡？** 為什麼密碼不能照原樣存起來
 
 </v-clicks>
@@ -70,7 +70,7 @@ style: |
 
 （下一步）第一，認證和授權差在哪裡。這兩個詞很像，但是問的問題不一樣。一個問「你是誰」，一個問「你能做什麼」。
 
-（下一步）第二，怎麼設定規則。哪些網址是公開的，哪些要登入，哪些只有老師能用。
+（下一步）第二，怎麼設定規則。哪些網址是公開的，哪些要登入，哪些只有店長能用。
 
 （下一步）第三，帳號和密碼放在哪裡。還有一件很重要的事：為什麼密碼不能照原樣存起來。
 -->
@@ -81,10 +81,10 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 校門口的警衛
+# 後場門口的警衛
 
 <!--
-先看學校。
+先看轉角咖啡的後場。
 -->
 
 ---
@@ -93,9 +93,9 @@ class: flex flex-col justify-center items-center text-center
 
 <v-clicks>
 
-- 校門沒有人看守，任何人都可以走進後場
-- 路過的人說「幫我把 3 號同學的成績改成 100 分」，櫃台就照辦了
-- 也可以說「把 5 號同學的資料刪掉」
+- 後場的門沒有人看守，任何人都可以走進來
+- 路過的人說「幫我把 3 號原物料的庫存改成 0」，櫃台就照辦了
+- 也可以說「把 5 號原物料的資料刪掉」
 
 </v-clicks>
 
@@ -108,33 +108,33 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-想像一下，校門沒有人看守。
+想像一下，後場的門沒有人看守。
 
 （下一步）任何人都可以走進後場。
 
-（下一步）一個路過的人走到櫃台說：幫我把三號同學的成績改成一百分。櫃台就照辦了。
+（下一步）一個路過的人走到櫃台說：幫我把三號原物料的庫存改成零。櫃台就照辦了。
 
-（下一步）他也可以說：把五號同學的資料刪掉。櫃台一樣照辦。
+（下一步）他也可以說：把五號原物料的資料刪掉。櫃台一樣照辦。
 
 （下一步）聽起來很誇張，但是我們的 backroom 專案現在就是這樣。只要知道網址，任何人都能送出 PUT /supplies/3，或是 DELETE /supplies/5。程式不會問他是誰。
 -->
 
 ---
 
-# 學校的做法：請一位警衛
+# 店裡的做法：請一位警衛
 
 <GateGuard />
 
 <!--
-學校請了一位警衛，站在校門口。
+店裡請了一位警衛，站在後場門口。
 
-燕麥奶來到校門口，想進學校辦事。
+咖啡師阿哲來到後場門口，想進去辦事。
 
-（下一步）第一關。警衛說：請出示學生證。燕麥奶拿出學生證，警衛確認他是燕麥奶。這一關問的是：你是誰。
+（下一步）第一關。警衛說：請出示員工識別證。阿哲拿出識別證，警衛確認他是阿哲。這一關問的是：你是誰。
 
-（下一步）第二關。警衛翻開名冊，查到燕麥奶的身分是學生。這一關問的是：你這個身分可以做什麼。
+（下一步）第二關。警衛翻開名冊，查到阿哲的身分是店員。這一關問的是：你這個身分可以做什麼。
 
-（下一步）結果是：學生可以到櫃台查成績，但是不能進成績室改成績。成績室只有老師可以進去。
+（下一步）結果是：店員可以到櫃台查庫存，但是不能改庫存、刪資料。這些事只有店長可以做。
 
 請注意順序。一定是先知道你是誰，才能決定你能做什麼。
 -->
@@ -154,13 +154,13 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-同一張圖，換成程式的名字。燕麥奶是使用者，學生證是他的帳號和密碼。警衛是 Spring Security。
+同一張圖，換成程式的名字。阿哲是使用者，員工識別證是他的帳號和密碼。警衛是 Spring Security。
 
 （下一步）第一關，確認你是誰，叫做認證，英文是 Authentication。
 
 （下一步）第二關，確認你能做什麼，叫做授權，英文是 Authorization。這兩個英文字長得很像，開頭都是 Auth。記法是：認證在前、授權在後，先認人、再給權限。
 
-（下一步）查成績是 GET /supplies，學生可以做，回覆 200。改成績是 PUT /supplies/1，學生不能做，回覆 403。
+（下一步）查庫存是 GET /supplies，店員可以做，回覆 200。改庫存是 PUT /supplies/1，店員不能做，回覆 403。
 
 （下一步）兩關擋下來的時候，狀態碼不一樣。第一關沒過，也就是不知道你是誰，是 401。這個狀態碼我們在第四十二章用過。第二關沒過，知道你是誰，但是你不能做這件事，是 403。
 -->
@@ -169,7 +169,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 整理：兩關各問一個問題
 
-<Pairs left="校門口" right="程式" rows="guard,警衛=code,Spring Security|card,第一關：你是誰？=code,認證 Authentication|book,第二關：你能做什麼？=code,授權 Authorization|what,沒帶學生證=no,401 Unauthorized|lock,有學生證，但是不能進成績室=no,403 Forbidden" />
+<Pairs left="後場門口" right="程式" rows="guard,警衛=code,Spring Security|card,第一關：你是誰？=code,認證 Authentication|book,第二關：你能做什麼？=code,授權 Authorization|what,沒帶店員證=no,401 Unauthorized|lock,有店員證，但是不能進庫存室=no,403 Forbidden" />
 
 <!--
 我們把對應整理一次。
@@ -180,27 +180,27 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）第二關，你能做什麼，是授權。
 
-（下一步）沒帶學生證，是 401。
+（下一步）沒帶員工識別證，是 401。
 
-（下一步）有學生證，但是不能進成績室，是 403。
+（下一步）有識別證，但是身分不能做這件事，是 403。
 -->
 
 ---
 
 # 想一想
 
-<Poll question="燕麥奶出示了學生證，警衛也確認是他本人。但是他想進成績室，被擋了下來。他是在哪一關被擋的？" options="認證（第一關）|授權（第二關）|兩關都沒過|他根本沒遇到警衛" answer="2" />
+<Poll question="阿哲出示了員工識別證，警衛也確認是他本人。但是他想刪掉一項原物料，被擋了下來。他是在哪一關被擋的？" options="認證（第一關）|授權（第二關）|兩關都沒過|他根本沒遇到警衛" answer="2" />
 
 <!--
 來想一題。
 
-燕麥奶出示了學生證，警衛也確認是他本人。但是他想進成績室，被擋了下來。他是在哪一關被擋的？
+阿哲出示了員工識別證，警衛也確認是他本人。但是他想刪掉一項原物料，被擋了下來。他是在哪一關被擋的？
 
 （等大家作答）
 
 （下一步）答案是：授權，第二關。
 
-警衛已經知道他是燕麥奶，所以認證通過了。擋下他的原因是「學生不能進成績室」，這是授權的問題。狀態碼會是 403。
+警衛已經知道他是阿哲，所以認證通過了。擋下他的原因是「店員不能刪資料」，這是授權的問題。狀態碼會是 403。
 -->
 
 ---
@@ -293,7 +293,7 @@ Using generated security password: 3d9b2c47-e1a0-4f28-9c01-0a1b2c3d4e5f
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 <b>Basic Auth</b>：每一次請求，都把帳號和密碼放在名叫 <code>Authorization</code> 的 Header 裡一起送出。就像每次進校門，都要拿出學生證給警衛看。
+💡 <b>Basic Auth</b>：每一次請求，都把帳號和密碼放在名叫 <code>Authorization</code> 的 Header 裡一起送出。就像每次進後場，都要拿出店員證給警衛看。
 </div>
 
 </v-click>
@@ -309,7 +309,7 @@ Using generated security password: 3d9b2c47-e1a0-4f28-9c01-0a1b2c3d4e5f
 
 （下一步）第四步，再送一次 GET /supplies。這次得到 200，資料回來了。
 
-（下一步）這個方式叫做 Basic Auth。每一次請求，Postman 都會把帳號和密碼放在一個名叫 Authorization 的 Header 裡一起送出。就像每次進校門，都要拿出學生證給警衛看。它是最簡單的方式，今天先用它。下一章會學另一種方式。
+（下一步）這個方式叫做 Basic Auth。每一次請求，Postman 都會把帳號和密碼放在一個名叫 Authorization 的 Header 裡一起送出。就像每次進後場，都要拿出店員證給警衛看。它是最簡單的方式，今天先用它。下一章會學另一種方式。
 -->
 
 ---
@@ -381,14 +381,14 @@ public class SecurityConfig {
 .authorizeHttpRequests(auth -> auth
     .requestMatchers(HttpMethod.GET, "/suppliers/**").permitAll()
     .requestMatchers(HttpMethod.GET, "/supplies/**").authenticated()
-    .requestMatchers("/supplies/**").hasRole("TEACHER")
+    .requestMatchers("/supplies/**").hasRole("MANAGER")
     .anyRequest().authenticated()
 )
 ```
 
-- 查供應商：公開，任何人都可以（校門口的供應商海報）
-- 查學生：要登入，學生和老師都可以
-- 學生資料的其他動作（新增、修改、刪除）：只有老師
+- 查供應商：公開，任何人都可以（貼在門口的合作供應商名單）
+- 查原物料：要登入，店員和店長都可以
+- 原物料的其他動作（新增、修改、刪除）：只有店長
 - 其餘沒提到的：一律要登入
 
 </CodeSteps>
@@ -404,11 +404,11 @@ public class SecurityConfig {
 <!--
 把 authorizeHttpRequests 那一行，換成真正的規則。每一行都是 requestMatchers 加上一個結果。requestMatchers 的意思是：符合這個條件的請求。
 
-（下一步）第一條。方法是 GET、路徑是 /suppliers 開頭的請求，permitAll，任何人都可以。就像校門口貼的供應商海報，校外的人也能看。
+（下一步）第一條。方法是 GET、路徑是 /suppliers 開頭的請求，permitAll，任何人都可以。就像門口貼的合作供應商名單，外面的人也能看。
 
-（下一步）第二條。GET /supplies 開頭的請求，authenticated，要登入。學生和老師都可以查。
+（下一步）第二條。GET /supplies 開頭的請求，authenticated，要登入。店員和店長都可以查。
 
-（下一步）第三條。這一條沒有寫方法，代表 /supplies 的所有方法。hasRole TEACHER，只有身分是老師的人可以。GET 已經在上一條處理掉了，所以這一條實際上管的是新增、修改和刪除。
+（下一步）第三條。這一條沒有寫方法，代表 /supplies 的所有方法。hasRole MANAGER，只有身分是店長的人可以。GET 已經在上一條處理掉了，所以這一條實際上管的是新增、修改和刪除。
 
 （下一步）最後一條。anyRequest，其餘沒提到的請求，一律要登入。這一條是保底，新加的 API 忘了寫規則，也不會變成公開。
 
@@ -423,7 +423,7 @@ public class SecurityConfig {
 
 - `permitAll()`：任何人都可以，不用登入
 - `authenticated()`：要登入，什麼身分都可以
-- `hasRole("TEACHER")`：要登入，而且身分必須是 `TEACHER`
+- `hasRole("MANAGER")`：要登入，而且身分必須是 `MANAGER`
 - `denyAll()`：任何人都不可以（暫時關閉某個功能）
 
 </v-clicks>
@@ -431,7 +431,7 @@ public class SecurityConfig {
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 <b>身分</b>在 Spring Security 裡叫做 <b>Role</b>（角色）。名稱由我們自己取，習慣用全大寫的英文，例如 <code>STUDENT</code>、<code>TEACHER</code>。
+💡 <b>身分</b>在 Spring Security 裡叫做 <b>Role</b>（角色）。名稱由我們自己取，習慣用全大寫的英文，例如 <code>STAFF</code>、<code>MANAGER</code>。
 </div>
 
 </v-click>
@@ -447,7 +447,7 @@ requestMatchers 後面可以接的結果，常用的有四種。
 
 （下一步）denyAll，任何人都不可以。想暫時關閉某個功能的時候可以用。
 
-（下一步）故事裡的「身分」，在 Spring Security 裡叫做 Role，中文是角色。名稱由我們自己取，習慣用全大寫的英文。今天用兩個：STUDENT 是學生，TEACHER 是老師。
+（下一步）故事裡的「身分」，在 Spring Security 裡叫做 Role，中文是角色。名稱由我們自己取，習慣用全大寫的英文。今天用兩個：STAFF 是店員，MANAGER 是店長。
 -->
 
 ---
@@ -459,14 +459,14 @@ requestMatchers 後面可以接的結果，常用的有四種。
 <v-clicks>
 
 - `GET /supplies/3`：第二條就對到了 → 要登入
-- `PUT /supplies/3`：第二條不符合（不是 GET），第三條對到 → 只有老師
+- `PUT /supplies/3`：第二條不符合（不是 GET），第三條對到 → 只有店長
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 如果把第三條搬到第二條前面，<code>GET /supplies/3</code> 會先對到「只有老師」，學生就查不到成績了。<b>範圍小的規則要寫在前面，範圍大的寫在後面。</b>
+⚠️ 如果把第三條搬到第二條前面，<code>GET /supplies/3</code> 會先對到「只有店長」，店員就查不到庫存了。<b>範圍小的規則要寫在前面，範圍大的寫在後面。</b>
 </div>
 
 </v-click>
@@ -478,27 +478,27 @@ requestMatchers 後面可以接的結果，常用的有四種。
 
 （下一步）例如 GET /supplies/3。第一條是供應商，不符合。第二條，GET 加上 /supplies 開頭，對到了。結果是要登入。
 
-（下一步）PUT /supplies/3。第二條要求 GET，不符合。第三條，/supplies 開頭、任何方法，對到了。結果是只有老師。
+（下一步）PUT /supplies/3。第二條要求 GET，不符合。第三條，/supplies 開頭、任何方法，對到了。結果是只有店長。
 
-（下一步）如果把第三條搬到第二條前面會怎樣？GET /supplies/3 會先對到「只有老師」，學生就查不到成績了。所以請記得：範圍小的規則要寫在前面，範圍大的寫在後面。anyRequest 範圍最大，永遠放最後。
+（下一步）如果把第三條搬到第二條前面會怎樣？GET /supplies/3 會先對到「只有店長」，店員就查不到庫存了。所以請記得：範圍小的規則要寫在前面，範圍大的寫在後面。anyRequest 範圍最大，永遠放最後。
 -->
 
 ---
 
 # 想一想
 
-<Poll question="照剛才的四條規則，一位已經登入的「學生」送出 DELETE /supplies/5，會得到什麼？" options="200，刪除成功|401，因為沒有登入|403，因為身分不是老師|404，找不到這個網址" answer="3" />
+<Poll question="照剛才的四條規則，一位已經登入的「店員」送出 DELETE /supplies/5，會得到什麼？" options="200，刪除成功|401，因為沒有登入|403，因為身分不是店長|404，找不到這個網址" answer="3" />
 
 <!--
 來想一題。
 
-照剛才的四條規則，一位已經登入的學生送出 DELETE /supplies/5，會得到什麼？
+照剛才的四條規則，一位已經登入的店員送出 DELETE /supplies/5，會得到什麼？
 
 （等大家作答）
 
 （下一步）答案是 403。
 
-DELETE /supplies/5 會對到第三條，只有老師可以。他已經登入，所以不是 401。他的身分是學生，不是老師，所以是 403。
+DELETE /supplies/5 會對到第三條，只有店長可以。他已經登入，所以不是 401。他的身分是店員，不是店長，所以是 403。
 -->
 
 ---
@@ -521,7 +521,7 @@ class: flex flex-col justify-center items-center text-center
 
 <v-clicks>
 
-- 如果名冊上寫著「tom：tom123」，名冊一旦被偷，**所有人的密碼都外流了**
+- 如果名冊上寫著「azhe：azhe123」，名冊一旦被偷，**所有人的密碼都外流了**
 - 很多人在不同網站用同一組密碼，損失不只是這一個系統
 - 所以有一條鐵則：**密碼絕對不能照原樣存起來**
 
@@ -538,7 +538,7 @@ class: flex flex-col justify-center items-center text-center
 <!--
 警衛的名冊上，要記每個人的帳號和密碼，這樣才能核對。
 
-（下一步）如果名冊上直接寫著「tom，密碼 tom123」，名冊一旦被偷，所有人的密碼都外流了。
+（下一步）如果名冊上直接寫著「azhe，密碼 azhe123」，名冊一旦被偷，所有人的密碼都外流了。
 
 （下一步）而且很多人在不同的網站用同一組密碼。所以損失不只是這一個系統。
 
@@ -563,8 +563,8 @@ public PasswordEncoder passwordEncoder() {
 它有兩個方法：
 
 ```java {1|2}
-String encoded = passwordEncoder.encode("tom123");            // 攪碎
-boolean same = passwordEncoder.matches("tom123", encoded);    // 核對
+String encoded = passwordEncoder.encode("azhe123");            // 攪碎
+boolean same = passwordEncoder.matches("azhe123", encoded);    // 核對
 ```
 
 <v-clicks>
@@ -661,17 +661,17 @@ class: flex flex-col justify-center items-center text-center
 ```java {2|3-7|8-12|13}
 @Bean
 public UserDetailsService userDetailsService(PasswordEncoder encoder) {
-    UserDetails tom = User.builder()
-            .username("tom")
-            .password(encoder.encode("tom123"))
-            .roles("STUDENT")
+    UserDetails azhe = User.builder()
+            .username("azhe")
+            .password(encoder.encode("azhe123"))
+            .roles("STAFF")
             .build();
-    UserDetails amy = User.builder()
-            .username("amy")
-            .password(encoder.encode("amy123"))
-            .roles("TEACHER")
+    UserDetails lin = User.builder()
+            .username("lin")
+            .password(encoder.encode("lin123"))
+            .roles("MANAGER")
             .build();
-    return new InMemoryUserDetailsManager(tom, amy);
+    return new InMemoryUserDetailsManager(azhe, lin);
 }
 ```
 
@@ -688,9 +688,9 @@ public UserDetailsService userDetailsService(PasswordEncoder encoder) {
 
 （下一步）這個方法交出的型別是 UserDetailsService。它就是警衛的名冊。方法的參數寫了 PasswordEncoder，Spring 會把剛才那台攪碎機交進來。
 
-（下一步）第一個帳號 tom。用 User.builder() 開始，一項一項填：帳號 tom、密碼 tom123，注意密碼有先經過 encode 攪碎。roles 是身分，STUDENT。最後 build() 完成。這裡的 User 是 Spring Security 提供的類別，import 的時候請選 org.springframework.security 開頭的。
+（下一步）第一個帳號 azhe，是店員阿哲。用 User.builder() 開始，一項一項填：帳號 azhe、密碼 azhe123，注意密碼有先經過 encode 攪碎。roles 是身分，STAFF。最後 build() 完成。這裡的 User 是 Spring Security 提供的類別，import 的時候請選 org.springframework.security 開頭的。
 
-（下一步）第二個帳號 amy，是一位老師。身分是 TEACHER。
+（下一步）第二個帳號 lin，是林店長。身分是 MANAGER。
 
 （下一步）最後把兩個帳號放進 InMemoryUserDetailsManager 回傳。
 
@@ -709,9 +709,9 @@ public UserDetailsService userDetailsService(PasswordEncoder encoder) {
 
 - 不帶帳號，`GET /suppliers` → **200**（公開）
 - 不帶帳號，`GET /supplies` → **401**（第一關沒過）
-- `tom` / `tom123`，`GET /supplies` → **200**
-- `tom` / `tom123`，`DELETE /supplies/1` → **403**（第二關沒過）
-- `amy` / `amy123`，`DELETE /supplies/1` → **200**
+- `azhe` / `azhe123`，`GET /supplies` → **200**
+- `azhe` / `azhe123`，`DELETE /supplies/1` → **403**（第二關沒過）
+- `lin` / `lin123`，`DELETE /supplies/1` → **200**
 
 </v-clicks>
 
@@ -722,11 +722,11 @@ public UserDetailsService userDetailsService(PasswordEncoder encoder) {
 
 （下一步）一樣不帶帳號，GET /supplies，得到 401。第一關沒過，警衛不知道你是誰。
 
-（下一步）換成 tom 的帳號密碼，GET /supplies，得到 200。
+（下一步）換成 azhe 的帳號密碼，GET /supplies，得到 200。
 
-（下一步）一樣用 tom，DELETE /supplies/1，得到 403。第二關沒過，學生不能刪除資料。
+（下一步）一樣用 azhe，DELETE /supplies/1，得到 403。第二關沒過，店員不能刪除資料。
 
-（下一步）換成 amy 的帳號密碼，DELETE /supplies/1，得到 200。老師可以。
+（下一步）換成 lin 的帳號密碼，DELETE /supplies/1，得到 200。店長可以。
 
 四條規則都照我們寫的運作了。
 -->
@@ -795,7 +795,7 @@ public class Account {
     private Integer id;
     private String username;
     private String password;   // 存的是攪碎後的亂碼
-    private String role;       // "STUDENT" 或 "TEACHER"
+    private String role;       // "STAFF" 或 "MANAGER"
 }
 ```
 
@@ -810,7 +810,7 @@ public interface AccountRepository extends JpaRepository<Account, Integer> {
 
 （下一步）password 欄位，存的是攪碎後的亂碼，不是原本的密碼。
 
-（下一步）role 欄位，存身分。內容是 STUDENT 或 TEACHER。
+（下一步）role 欄位，存身分。內容是 STAFF 或 MANAGER。
 
 下面是 AccountRepository。除了繼承來的方法，多寫了一個 findByUsername。這是第二十八章學過的方法名稱查詢：照規則取名字，資深倉管就會自動產生「用 username 查詢」的 SQL。查不到的時候，回傳 null。
 
@@ -934,7 +934,7 @@ public String register(RegisterRequest request) {
     Account account = new Account();
     account.setUsername(request.getUsername());
     account.setPassword(passwordEncoder.encode(request.getPassword()));
-    account.setRole("STUDENT");
+    account.setRole("STAFF");
     accountRepository.save(account);
     return "註冊成功：" + account.getUsername();
 }
@@ -951,7 +951,7 @@ public String register(RegisterRequest request) {
 
 （下一步）register 方法裡最重要的一行：存進去之前，密碼一定要先 encode。這一行如果忘了，資料庫裡就是明碼，而且之後登入也會失敗，因為警衛是用 matches 核對的。
 
-（下一步）身分固定給 STUDENT。不能讓使用者自己決定身分，不然每個人都會說自己是老師。
+（下一步）身分固定給 STAFF。不能讓使用者自己決定身分，不然每個人都會說自己是店長。
 
 最後存進資料庫，回傳訊息。
 -->
@@ -998,22 +998,22 @@ AccountController 很單純。POST /register，用 @RequestBody 接收 RegisterR
 
 ---
 
-# 試試看：註冊、登入、升成老師
+# 試試看：註冊、登入、升成店長
 
 <v-clicks>
 
-1. `POST /register`，Body 是 `{"username":"tom","password":"tom123"}` → 註冊成功
+1. `POST /register`，Body 是 `{"username":"azhe","password":"azhe123"}` → 註冊成功
 2. 到 MySQL Workbench 看 `account` 資料表：`password` 欄位是一串亂碼
-3. 用 `tom` / `tom123` 送 `GET /supplies` → **200**；送 `DELETE /supplies/1` → **403**
-4. 再註冊一個 `amy`，然後在 Workbench 執行下面的 SQL，把她改成老師
-5. 用 `amy` / `amy123` 送 `DELETE /supplies/1` → **200**
+3. 用 `azhe` / `azhe123` 送 `GET /supplies` → **200**；送 `DELETE /supplies/1` → **403**
+4. 再註冊一個 `lin`，然後在 Workbench 執行下面的 SQL，把她改成店長
+5. 用 `lin` / `lin123` 送 `DELETE /supplies/1` → **200**
 
 </v-clicks>
 
 <v-click>
 
 ```sql
-UPDATE account SET role = 'TEACHER' WHERE username = 'amy';
+UPDATE account SET role = 'MANAGER' WHERE username = 'lin';
 ```
 
 </v-click>
@@ -1021,17 +1021,17 @@ UPDATE account SET role = 'TEACHER' WHERE username = 'amy';
 <!--
 重新啟動，照順序試試看。
 
-（下一步）第一步，POST /register。Authorization 選 No Auth。Body 選 raw、JSON，填帳號 tom、密碼 tom123。得到註冊成功。
+（下一步）第一步，POST /register。Authorization 選 No Auth。Body 選 raw、JSON，填帳號 azhe、密碼 azhe123。得到註冊成功。
 
-（下一步）第二步，到 MySQL Workbench 看 account 資料表。password 欄位不是 tom123，是一串錢字號開頭的亂碼。
+（下一步）第二步，到 MySQL Workbench 看 account 資料表。password 欄位不是 azhe123，是一串錢字號開頭的亂碼。
 
-（下一步）第三步，用 tom 的帳號密碼送 GET /supplies，得到 200。送 DELETE /supplies/1，得到 403。和剛才記憶體帳號的結果一樣，只是帳號現在是從資料庫來的。
+（下一步）第三步，用 azhe 的帳號密碼送 GET /supplies，得到 200。送 DELETE /supplies/1，得到 403。和剛才記憶體帳號的結果一樣，只是帳號現在是從資料庫來的。
 
-（下一步）第四步，再註冊一個 amy。註冊出來的身分都是學生，所以要到 Workbench 執行一句 UPDATE，把她的 role 改成 TEACHER。
+（下一步）第四步，再註冊一個 lin。註冊出來的身分都是店員，所以要到 Workbench 執行一句 UPDATE，把她的 role 改成 MANAGER。
 
 （下一步）就是這一句 SQL。
 
-（下一步）第五步，用 amy 的帳號密碼送 DELETE /supplies/1，得到 200。
+（下一步）第五步，用 lin 的帳號密碼送 DELETE /supplies/1，得到 200。
 
 真正的系統會有一個「管理員幫別人改身分」的功能。今天先直接改資料庫。
 -->
@@ -1053,7 +1053,7 @@ public String me(Authentication authentication) {
 
 - 參數寫 `Authentication authentication`，Spring 會把「通過第一關的這個人」交給我們
 - `getName()`：他的帳號名稱
-- 用途：查「我自己的」成績、記錄「是誰」刪了資料
+- 用途：查「我自己的」班表、記錄「是誰」刪了資料
 
 </v-clicks>
 
@@ -1066,9 +1066,9 @@ public String me(Authentication authentication) {
 
 （下一步）getName()，拿到他的帳號名稱。
 
-（下一步）這個功能很常用。例如查「我自己的」成績，或是在 Log 裡記錄是誰刪了資料。
+（下一步）這個功能很常用。例如查「我自己的」班表，或是在 Log 裡記錄是誰刪了資料。
 
-用 tom 的帳號送 GET /me，會得到「你是：tom」。這個網址沒有寫在規則裡，所以走最後一條 anyRequest，要登入才能用。
+用 azhe 的帳號送 GET /me，會得到「你是：azhe」。這個網址沒有寫在規則裡，所以走最後一條 anyRequest，要登入才能用。
 -->
 
 ---
@@ -1168,13 +1168,13 @@ class: flex flex-col justify-center items-center text-center
 
 # 練習 1：多一個身分
 
-學校多了一位主任，身分是 `ADMIN`。請修改規則：
+店裡多了一位老闆，身分是 `ADMIN`。請修改規則：
 
 <v-clicks>
 
-1. **刪除**學生資料（`DELETE /supplies/**`）：只有 `ADMIN` 可以
-2. 學生資料的新增、修改：維持只有 `TEACHER`
-3. 供應商的新增、刪除（`POST`、`DELETE /suppliers/**`）：只有 `TEACHER`
+1. **刪除**原物料資料（`DELETE /supplies/**`）：只有 `ADMIN` 可以
+2. 原物料資料的新增、修改：維持只有 `MANAGER`
+3. 供應商的新增、刪除（`POST`、`DELETE /suppliers/**`）：只有 `MANAGER`
 4. 註冊一個帳號 `boss`，在資料庫把身分改成 `ADMIN`，測試看看
 
 </v-clicks>
@@ -1188,15 +1188,15 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-練習一。學校多了一位主任，身分是 ADMIN。請修改規則。
+練習一。店裡多了一位老闆，身分是 ADMIN。請修改規則。
 
-（下一步）第一，刪除學生資料，只有 ADMIN 可以。
+（下一步）第一，刪除原物料資料，只有 ADMIN 可以。
 
-（下一步）第二，學生資料的新增和修改，維持只有 TEACHER。
+（下一步）第二，原物料資料的新增和修改，維持只有 MANAGER。
 
-（下一步）第三，供應商的新增和刪除，只有 TEACHER。
+（下一步）第三，供應商的新增和刪除，只有 MANAGER。
 
-（下一步）第四，註冊一個帳號 boss，在資料庫把身分改成 ADMIN，然後測試。老師刪除學生應該得到 403，主任刪除應該成功。
+（下一步）第四，註冊一個帳號 boss，在資料庫把身分改成 ADMIN，然後測試。店長刪除原物料應該得到 403，老闆刪除應該成功。
 
 （下一步）提示：requestMatchers 的第一個參數可以寫 HttpMethod.DELETE。另外請想清楚，新的規則要放在哪一條的前面。
 
@@ -1213,15 +1213,15 @@ class: flex flex-col justify-center items-center text-center
     .requestMatchers(HttpMethod.GET, "/suppliers/**").permitAll()
     .requestMatchers(HttpMethod.DELETE, "/supplies/**").hasRole("ADMIN")
     .requestMatchers(HttpMethod.GET, "/supplies/**").authenticated()
-    .requestMatchers("/supplies/**").hasRole("TEACHER")
-    .requestMatchers("/suppliers/**").hasRole("TEACHER")
+    .requestMatchers("/supplies/**").hasRole("MANAGER")
+    .requestMatchers("/suppliers/**").hasRole("MANAGER")
     .anyRequest().authenticated()
 )
 ```
 
 <v-clicks>
 
-- `DELETE` 那一條要放在 `/supplies/**` 的前面，否則會先對到「只有老師」
+- `DELETE` 那一條要放在 `/supplies/**` 的前面，否則會先對到「只有店長」
 - 最後一條 `/suppliers/**` 不用寫方法：`GET` 已經在前面被處理掉了
 
 </v-clicks>
@@ -1229,11 +1229,11 @@ class: flex flex-col justify-center items-center text-center
 <!--
 參考答案。
 
-（下一步）DELETE /supplies 這一條，只有 ADMIN。它一定要放在「/supplies 所有方法，只有老師」那一條的前面。否則 DELETE 會先對到老師那一條，主任反而被擋，老師反而可以刪。
+（下一步）DELETE /supplies 這一條，只有 ADMIN。它一定要放在「/supplies 所有方法，只有店長」那一條的前面。否則 DELETE 會先對到店長那一條，老闆反而被擋，店長反而可以刪。
 
-（下一步）供應商的規則，用和學生一樣的手法。前面已經有一條 GET /suppliers 公開，所以後面這一條 /suppliers 不用寫方法，剩下的 POST 和 DELETE 都會對到它。
+（下一步）供應商的規則，用和原物料一樣的手法。前面已經有一條 GET /suppliers 公開，所以後面這一條 /suppliers 不用寫方法，剩下的 POST 和 DELETE 都會對到它。
 
-測試的時候，主任 boss 可以刪除學生，但是不能新增學生，因為新增只有 TEACHER 可以。一個帳號只有一個身分。
+測試的時候，老闆 boss 可以刪除原物料，但是不能新增原物料，因為新增只有 MANAGER 可以。一個帳號只有一個身分。
 -->
 
 ---
@@ -1317,9 +1317,9 @@ AccountController：PUT /me/password。參數有兩個，一個是 Body，一個
 
 ---
 
-# 複習：校門口對照表
+# 複習：後場門口對照表
 
-<Pairs left="校門口" right="程式" rows="guard,警衛=code,Spring Security|card,第一關：你是誰=code,認證（沒過是 401）|lock,第二關：你能做什麼=code,授權（沒過是 403）|form,警衛的守則=code,SecurityFilterChain 的路徑規則|book,名冊=code,UserDetailsService|what,密碼攪碎機=code,BCryptPasswordEncoder" />
+<Pairs left="後場門口" right="程式" rows="guard,警衛=code,Spring Security|card,第一關：你是誰=code,認證（沒過是 401）|lock,第二關：你能做什麼=code,授權（沒過是 403）|form,警衛的守則=code,SecurityFilterChain 的路徑規則|book,名冊=code,UserDetailsService|what,密碼攪碎機=code,BCryptPasswordEncoder" />
 
 <!--
 我們用一張圖複習今天的內容。

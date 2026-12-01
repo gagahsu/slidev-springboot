@@ -2,39 +2,39 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch46 story: the school grew, so the office was split into separate offices. Each office
-// registers in the directory (Eureka), visitors only talk to the service desk at the gate
-// (Gateway), and offices phone each other on the internal line (OpenFeign).
+// ch48 story (café chain): Corner Café grew, so the back room was split into departments. Each one
+// registers in the directory (Eureka), baristas only call the head-office switchboard
+// (Gateway), and departments phone each other on the internal line (OpenFeign).
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['學校變大了，教務處拆成兩個獨立的處室，各自有各自的檔案室', '每個處室開門的時候，先到通訊錄登記「我在哪一間」', '同學只找大門的服務台。服務台查通訊錄，把人帶到對的處室', '處室之間需要對方的資料時，查通訊錄，打內線電話去問']
+const captions = ['轉角咖啡變大了，後場拆成兩個獨立的部門，各自有各自的倉庫', '每個部門開門的時候，先到通訊錄登記「我在哪一間」', '咖啡師只打總部的總機。總機查通訊錄，把人帶到對的部門', '部門之間需要對方的資料時，查通訊錄，打內線電話去問']
 </script>
 
 <template>
   <div class="anim-stage campus">
     <div class="dir" :class="{ off: !at(1) }">
-      <h4><Art name="book" size="24" />處室通訊錄<em v-if="terms">Eureka Server :8761</em></h4>
-      <div class="line"><span>{{ terms ? 'student-service' : '學籍組' }}</span><i>{{ terms ? 'localhost:8081' : '201 室' }}</i></div>
-      <div class="line"><span>{{ terms ? 'club-service' : '社團組' }}</span><i>{{ terms ? 'localhost:8082' : '305 室' }}</i></div>
+      <h4><Art name="book" size="24" />部門通訊錄<em v-if="terms">Eureka Server :8761</em></h4>
+      <div class="line"><span>{{ terms ? 'supply-service' : '庫存組' }}</span><i>{{ terms ? 'localhost:8081' : '201 室' }}</i></div>
+      <div class="line"><span>{{ terms ? 'supplier-service' : '供應商組' }}</span><i>{{ terms ? 'localhost:8082' : '305 室' }}</i></div>
     </div>
     <div class="who" :class="{ off: !at(2) }">
       <Art name="you" size="62" />
-      <b>Tom</b>
+      <b>阿哲</b>
     </div>
     <div class="gate" :class="{ off: !at(2) }">
       <Art name="clerk" size="50" />
-      <b>大門服務台</b>
+      <b>總部總機</b>
       <em v-if="terms">Gateway :8080</em>
-      <small>{{ terms ? '/clubs/** → club-service' : '「社團的事？請到 305 室」' }}</small>
+      <small>{{ terms ? '/suppliers/** → supplier-service' : '「供應商的事？請到 305 室」' }}</small>
     </div>
     <div class="office o1">
       <Art name="cabinet" size="40" />
-      <div><b>學籍組</b><small>學生資料</small><em v-if="terms">student-service</em></div>
+      <div><b>庫存組</b><small>原物料資料</small><em v-if="terms">supply-service</em></div>
     </div>
     <div class="office o2">
       <Art name="cabinet" size="40" />
-      <div><b>社團組</b><small>社團資料</small><em v-if="terms">club-service</em></div>
+      <div><b>供應商組</b><small>供應商資料</small><em v-if="terms">supplier-service</em></div>
     </div>
     <div class="phone" :class="{ off: !at(3) }">☎ 內線電話<em v-if="terms">OpenFeign</em></div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>

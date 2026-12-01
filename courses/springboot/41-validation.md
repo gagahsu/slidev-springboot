@@ -98,7 +98,7 @@ class: flex flex-col justify-center items-center text-center
 
 <v-clicks>
 
-- `"name": ""` → 新增成功。庫存簿多了一位**沒有名字**的原物料
+- `"name": ""` → 新增成功。庫存簿多了一項**沒有品名**的原物料
 - `"contractNo": "G12"` → 新增成功。合約編號只有三碼
 - `"stock": 2000` → 500。`StockVO` 擋下來了，但是前端只知道「伺服器出錯」
 - `"stock"` 沒有填 → 也是 500
@@ -940,7 +940,7 @@ public SupplierResponse createSupplier(@Valid @RequestBody CreateSupplierRequest
 
 # 複習：後場對照表
 
-<Pairs left="咖啡店後場" right="程式" rows="form,印在格子旁邊的規則=code,@NotBlank、@NotNull、@Min、@Max…|clerk,櫃台收件時當場檢查=code,@Valid（登記單）、@Validated（網址上的參數）|no,退件，沒有往後送=code,400 Bad Request，方法沒有執行|doc,統一格式的退件單=code,@RestControllerAdvice + @ExceptionHandler|you,學校自己訂的規則=code,自訂 Annotation + ConstraintValidator" />
+<Pairs left="咖啡店後場" right="程式" rows="form,印在格子旁邊的規則=code,@NotBlank、@NotNull、@Min、@Max…|clerk,櫃台收件時當場檢查=code,@Valid（登記單）、@Validated（網址上的參數）|no,退件，沒有往後送=code,400 Bad Request，方法沒有執行|doc,統一格式的退件單=code,@RestControllerAdvice + @ExceptionHandler|you,店裡自己訂的規則=code,自訂 Annotation + ConstraintValidator" />
 
 <!--
 我們用一張圖複習今天的內容。

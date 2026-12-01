@@ -167,7 +167,7 @@ class: flex flex-col justify-center items-center text-center
 
 阿哲第一次來，告訴櫃台：我是阿哲。
 
-（下一步）櫃台在後面開一格置物櫃，編號 A7，把一張紙條放進去，上面寫「這位是 阿哲」。
+（下一步）櫃台在後面開一格置物櫃，編號 A7，把一張紙條放進去，上面寫「這位是阿哲」。
 
 （下一步）然後櫃台發一張號碼牌給阿哲。號碼牌上只有置物櫃的號碼 A7，沒有別的內容。
 
@@ -226,12 +226,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 想一想
 
-<Poll question="「這位是 阿哲」這項資料，實際上存放在哪裡？" options="阿哲的瀏覽器裡|伺服器的 Session 裡|網址裡|資料庫的 supply 資料表" answer="2" />
+<Poll question="「這位是阿哲」這項資料，實際上存放在哪裡？" options="阿哲的瀏覽器裡|伺服器的 Session 裡|網址裡|資料庫的 supply 資料表" answer="2" />
 
 <!--
 來想一題。
 
-「這位是 阿哲」這項資料，實際上存放在哪裡？
+「這位是阿哲」這項資料，實際上存放在哪裡？
 
 （等大家作答）
 

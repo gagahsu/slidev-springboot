@@ -2,32 +2,32 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch44 story: the guard at the school gate. First he checks who you are (authentication), then
-// looks up what you are allowed to do (authorization): a student may ask for grades at the front
-// desk but may not enter the grade room.
+// ch46 story (café back room): the guard at the back-room door. First he checks who you are (authentication), then
+// looks up what you are allowed to do (authorization): a staff member may look up stock at the counter
+// but only the manager may change or delete it.
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['Tom 來到校門口，想進學校辦事', '第一關：警衛看學生證，確認「你是誰」', '第二關：警衛查名冊，看這個身分「可以做什麼」', '學生可以到櫃台查成績，但是不能進成績室改成績']
+const captions = ['咖啡師阿哲來到後場門口，想進去辦事', '第一關：警衛看員工識別證，確認「你是誰」', '第二關：警衛查名冊，看這個身分「可以做什麼」', '店員可以到櫃台查庫存，但是改庫存、刪資料只有店長可以']
 </script>
 
 <template>
   <div class="anim-stage gate-guard">
     <div class="who">
       <Art name="you" size="78" />
-      <b>Tom<em v-if="terms">使用者</em></b>
-      <div class="tag"><Art name="card" size="22" /><span>學生證</span></div>
+      <b>阿哲<em v-if="terms">使用者</em></b>
+      <div class="tag"><Art name="card" size="22" /><span>員工識別證</span></div>
       <em v-if="terms" class="under">帳號＋密碼</em>
     </div>
     <div class="guard">
       <Art name="guard" size="84" />
       <b>警衛<em v-if="terms">Spring Security</em></b>
-      <p class="chk c1" :class="{ off: !at(1) }"><span>①</span>你是誰？<i>Tom ✓</i><em v-if="terms">認證 Authentication</em></p>
-      <p class="chk c2" :class="{ off: !at(2) }"><span>②</span>你能做什麼？<i>身分：學生</i><em v-if="terms">授權 Authorization</em></p>
+      <p class="chk c1" :class="{ off: !at(1) }"><span>①</span>你是誰？<i>阿哲 ✓</i><em v-if="terms">認證 Authentication</em></p>
+      <p class="chk c2" :class="{ off: !at(2) }"><span>②</span>你能做什麼？<i>身分：店員</i><em v-if="terms">授權 Authorization</em></p>
     </div>
     <div class="rooms" :class="{ off: !at(3) }">
-      <div class="room yes"><Art name="ok" size="30" /><div><b>櫃台：查成績</b><small>學生可以</small><em v-if="terms">GET /students → 200</em></div></div>
-      <div class="room nope"><Art name="no" size="30" /><div><b>成績室：改成績</b><small>只有老師可以</small><em v-if="terms">PUT /students/1 → 403</em></div></div>
+      <div class="room yes"><Art name="ok" size="30" /><div><b>查庫存</b><small>店員可以</small><em v-if="terms">GET /supplies → 200</em></div></div>
+      <div class="room nope"><Art name="no" size="30" /><div><b>改庫存、刪資料</b><small>只有店長可以</small><em v-if="terms">PUT /supplies/1 → 403</em></div></div>
     </div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>
   </div>

@@ -8,16 +8,16 @@ import Art from './Art.vue'
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['一張亂填的申請表：姓名沒寫、成績 200、身分證字號少了好幾碼', '規則直接印在每一格的旁邊', '櫃台收件時當場檢查，不合規則的格子打叉', '退件，並且一次告訴你哪幾格有問題。資料沒有進檔案室']
+const captions = ['一張亂填的登記單：品名沒寫、庫存 2000、合約編號少了好幾碼', '規則直接印在每一格的旁邊', '櫃台收件時當場檢查，不合規則的格子打叉', '退件，並且一次告訴你哪幾格有問題。資料沒有進倉庫']
 </script>
 
 <template>
   <div class="anim-stage form-check">
     <div class="form">
-      <h4><Art name="form" size="26" />新生申請表</h4>
-      <div class="row" :class="{ bad: at(2) }"><span>姓名</span><b class="blank">（沒填）</b><i :class="{ off: !at(1) }">{{ terms ? '@NotBlank' : '一定要填' }}</i><u :class="{ off: !at(2) }">✗</u></div>
-      <div class="row" :class="{ bad: at(2) }"><span>成績</span><b>200</b><i :class="{ off: !at(1) }">{{ terms ? '@Min(0) @Max(100)' : '0 到 100' }}</i><u :class="{ off: !at(2) }">✗</u></div>
-      <div class="row" :class="{ bad: at(2) }"><span>身分證字號</span><b>A12</b><i :class="{ off: !at(1) }">{{ terms ? '@ValidIdNumber' : '1 個字母 + 9 個數字' }}</i><u :class="{ off: !at(2) }">✗</u></div>
+      <h4><Art name="form" size="26" />新品登記單</h4>
+      <div class="row" :class="{ bad: at(2) }"><span>品名</span><b class="blank">（沒填）</b><i :class="{ off: !at(1) }">{{ terms ? '@NotBlank' : '一定要填' }}</i><u :class="{ off: !at(2) }">✗</u></div>
+      <div class="row" :class="{ bad: at(2) }"><span>庫存</span><b>2000</b><i :class="{ off: !at(1) }">{{ terms ? '@Min(0) @Max(999)' : '0 到 999' }}</i><u :class="{ off: !at(2) }">✗</u></div>
+      <div class="row" :class="{ bad: at(2) }"><span>合約編號</span><b>G12</b><i :class="{ off: !at(1) }">{{ terms ? '@ValidContractNo' : '1 個字母 + 9 個數字' }}</i><u :class="{ off: !at(2) }">✗</u></div>
     </div>
     <div class="desk" :class="{ off: !at(2) }">
       <Art name="clerk" size="62" />
@@ -25,11 +25,11 @@ const captions = ['一張亂填的申請表：姓名沒寫、成績 200、身分
     </div>
     <div class="note" :class="{ off: !at(3) }">
       <h4><Art name="no" size="24" />退件單<em v-if="terms">400 Bad Request</em></h4>
-      <p>姓名：不能空白</p>
-      <p>成績：不能超過 100</p>
-      <p>身分證字號：格式不正確</p>
+      <p>品名：不能空白</p>
+      <p>庫存：不能超過 999</p>
+      <p>合約編號：格式不正確</p>
     </div>
-    <div class="room" :class="{ off: !at(3) }"><Art name="cabinet" size="50" /><b>檔案室沒有收到任何東西</b></div>
+    <div class="room" :class="{ off: !at(3) }"><Art name="cabinet" size="50" /><b>倉庫沒有收到任何東西</b></div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>
   </div>
 </template>

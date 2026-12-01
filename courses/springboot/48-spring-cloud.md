@@ -48,7 +48,7 @@ style: |
 <!--
 大家好，歡迎來到第四十八章。
 
-到目前為止，我們所有的功能都寫在同一個專案裡：學生、供應商、帳號、排程，全部在 backroom 這一個專案。
+到目前為止，我們所有的功能都寫在同一個專案裡：原物料、供應商、帳號、排程，全部在 backroom 這一個專案。
 
 今天要談的是：系統越來越大的時候，怎麼把它拆成好幾個小專案，以及拆開之後會遇到什麼問題。今天會建立幾個全新的小專案，不會動到 backroom。
 -->
@@ -61,7 +61,7 @@ style: |
 
 - **為什麼要拆？** 所有功能放在同一個專案，會遇到什麼問題
 - **拆開之後多了哪些麻煩？** 找不到人、入口太多、彼此怎麼聯絡
-- **Spring Cloud 怎麼幫忙？** 通訊錄、大門服務台、內線電話
+- **Spring Cloud 怎麼幫忙？** 通訊錄、大門總機、內線電話
 
 </v-clicks>
 
@@ -72,7 +72,7 @@ style: |
 
 （下一步）第二，拆開之後多了哪些麻煩。例如找不到人、入口太多、彼此怎麼聯絡。
 
-（下一步）第三，Spring Cloud 怎麼幫忙。先劇透三樣東西：通訊錄、大門服務台、內線電話。
+（下一步）第三，Spring Cloud 怎麼幫忙。先劇透三樣東西：通訊錄、大門總機、內線電話。
 -->
 
 ---
@@ -81,22 +81,22 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 學校變大了
+# 轉角咖啡變大了
 
 <!--
-先看學校。
+先看轉角咖啡。
 -->
 
 ---
 
 # 一個後場，包辦所有的事
 
-學校剛成立的時候，只有一個後場。學籍、供應商、選課、獎懲，全部在同一間辦公室。
+轉角咖啡剛開幕的時候，只有一個後場。庫存、供應商、排班、報廢，全部在同一間辦公室。
 
 <v-clicks>
 
 - 人少的時候很方便：有事喊一聲就好
-- 學生變多之後：選課那幾天擠爆了，**連查供應商的人也進不來**
+- 分店變多之後：月底盤點那幾天擠爆了，**連查供應商的人也進不來**
 - 改一張供應商的表單，**整間辦公室都要停下來**重新布置
 - 有一個人出包（把電跳掉了），**全部的業務一起停擺**
 
@@ -111,11 +111,11 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-學校剛成立的時候，只有一個後場。學籍、供應商、選課、獎懲，全部在同一間辦公室。
+轉角咖啡剛開幕的時候，只有一個後場。庫存、供應商、排班、報廢，全部在同一間辦公室。
 
 （下一步）人少的時候，這樣很方便。有事喊一聲就好，大家都在旁邊。
 
-（下一步）學生變多之後，問題出現了。選課那幾天，辦公室擠爆了。連只是想查供應商的人也進不來。
+（下一步）分店變多之後，問題出現了。月底盤點那幾天，辦公室擠爆了。連只是想查供應商的人也進不來。
 
 （下一步）改一張供應商的表單，整間辦公室都要停下來重新布置。
 
@@ -126,16 +126,16 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 拆成好幾個處室
+# 拆成好幾個部門
 
-學校決定把後場拆開：學籍組、供應商組、課務組，各自一間辦公室。
+總部決定把後場拆開：庫存組、供應商組、排班組，各自一間辦公室。
 
 <v-clicks>
 
-- 每個處室**只管一件事**，有自己的人、自己的倉庫
-- 選課很忙：只要幫課務組加人，其他處室不受影響
+- 每個部門**只管一件事**，有自己的人、自己的倉庫
+- 盤點很忙：只要幫庫存組加人，其他部門不受影響
 - 供應商組要改表單：只有供應商組暫停，其他照常
-- 供應商組跳電：學籍和選課還能辦
+- 供應商組跳電：庫存和排班還能辦
 
 </v-clicks>
 
@@ -148,15 +148,15 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-學校決定把後場拆開。學籍組、供應商組、課務組，各自一間辦公室。
+總部決定把後場拆開。庫存組、供應商組、排班組，各自一間辦公室。
 
-（下一步）每個處室只管一件事。有自己的人，也有自己的倉庫。
+（下一步）每個部門只管一件事。有自己的人，也有自己的倉庫。
 
-（下一步）選課很忙的時候，只要幫課務組加人，其他處室不受影響。
+（下一步）盤點很忙的時候，只要幫庫存組加人，其他部門不受影響。
 
-（下一步）供應商組要改表單，只有供應商組暫停，其他處室照常上班。
+（下一步）供應商組要改表單，只有供應商組暫停，其他部門照常上班。
 
-（下一步）供應商組跳電了，學籍和選課還能辦。
+（下一步）供應商組跳電了，庫存和排班還能辦。
 
 （下一步）把一個大系統拆成很多個小專案，每個專案只負責一件事，可以各自啟動、各自更新。這種做法叫做微服務，英文是 Microservices。每個小專案叫做一個服務。
 -->
@@ -168,10 +168,10 @@ class: flex flex-col justify-center items-center text-center
 <v-clicks>
 
 - **找不到人**：供應商組搬到哪一間了？分機幾號？
-- **入口太多**：同學辦一件事，要自己知道該去哪一間
-- **彼此要聯絡**：供應商組想知道社長的名字，但是學生資料在學籍組
-- **會被拖累**：學籍組電話沒人接，供應商組也跟著卡住
-- **規定要同步**：每個處室各有一份辦事規定，改一條要改很多份
+- **入口太多**：咖啡師辦一件事，要自己知道該去哪一間
+- **彼此要聯絡**：供應商組想知道主力品項的名字，但是原物料資料在庫存組
+- **會被拖累**：庫存組電話沒人接，供應商組也跟著卡住
+- **規定要同步**：每個部門各有一份辦事規定，改一條要改很多份
 
 </v-clicks>
 
@@ -188,13 +188,13 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）第一，找不到人。供應商組搬到哪一間了？分機幾號？
 
-（下一步）第二，入口太多。同學辦一件事，要自己知道該去哪一間。
+（下一步）第二，入口太多。咖啡師辦一件事，要自己知道該去哪一間。
 
-（下一步）第三，彼此要聯絡。供應商組想知道社長的名字，但是學生資料在學籍組的倉庫，供應商組不能自己去翻。
+（下一步）第三，彼此要聯絡。供應商組想知道主力品項的名字，但是原物料資料在庫存組的倉庫，供應商組不能自己去翻。
 
-（下一步）第四，會被拖累。學籍組的電話沒人接，打電話的供應商組也跟著卡住。
+（下一步）第四，會被拖累。庫存組的電話沒人接，打電話的供應商組也跟著卡住。
 
-（下一步）第五，規定要同步。每個處室各有一份辦事規定，改一條要改很多份。
+（下一步）第五，規定要同步。每個部門各有一份辦事規定，改一條要改很多份。
 
 （下一步）所以微服務是一種交換：用「管理變複雜」，換「可以各自長大」。小團隊、小系統，用單體架構通常比較好。
 -->
@@ -223,26 +223,26 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 2
-# 學校怎麼解決這些麻煩
+# 總部怎麼解決這些麻煩
 
 <!--
-來看學校怎麼解決剛才的麻煩。
+來看總部怎麼解決剛才的麻煩。
 -->
 
 ---
 
-# 通訊錄、服務台、內線電話
+# 通訊錄、總機、內線電話
 
 <Campus />
 
 <!--
-學校變大了，後場拆成兩個獨立的處室：學籍組和供應商組。各自有各自的倉庫。
+轉角咖啡變大了，後場拆成兩個獨立的部門：庫存組和供應商組。各自有各自的倉庫。
 
-（下一步）第一個辦法：一本處室通訊錄。每個處室開門的時候，先到通訊錄登記：我是誰，我在哪一間。之後搬家了，再登記一次就好。想找人的，一律查通訊錄。這解決了「找不到人」。
+（下一步）第一個辦法：一本部門通訊錄。每個部門開門的時候，先到通訊錄登記：我是誰，我在哪一間。之後搬家了，再登記一次就好。想找人的，一律查通訊錄。這解決了「找不到人」。
 
-（下一步）第二個辦法：大門設一個服務台。同學不用知道哪個處室在哪裡，只找服務台。服務台查通訊錄，把人帶到對的處室。這解決了「入口太多」。
+（下一步）第二個辦法：總部設一支總機。咖啡師不用知道哪個部門在哪裡，只找總機。總機查通訊錄，把人帶到對的部門。這解決了「入口太多」。
 
-（下一步）第三個辦法：內線電話。供應商組需要學生資料的時候，查通訊錄，打內線電話去問學籍組。這解決了「彼此要聯絡」。
+（下一步）第三個辦法：內線電話。供應商組需要原物料資料的時候，查通訊錄，打內線電話去問庫存組。這解決了「彼此要聯絡」。
 -->
 
 ---
@@ -260,11 +260,11 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-同一張圖，換成程式的名字。兩個處室是兩個服務：supply-service 和 supplier-service。每個服務都是一個獨立的 Spring Boot 專案。
+同一張圖，換成程式的名字。兩個部門是兩個服務：supply-service 和 supplier-service。每個服務都是一個獨立的 Spring Boot 專案。
 
 （下一步）通訊錄叫做 Eureka Server。上面記的不是幾號室，而是每個服務的名字，和它的網址。supply-service 在 localhost 的 8081，supplier-service 在 8082。
 
-（下一步）大門服務台叫做 Gateway，在 8080。它有一張對照表：/suppliers 開頭的請求，轉給 supplier-service。
+（下一步）大門總機叫做 Gateway，在 8080。它有一張對照表：/suppliers 開頭的請求，轉給 supplier-service。
 
 （下一步）內線電話叫做 OpenFeign。一個服務用它來呼叫另一個服務的 API。
 
@@ -275,14 +275,14 @@ class: flex flex-col justify-center items-center text-center
 
 # 整理：五個麻煩，五樣工具
 
-<Pairs left="學校" right="Spring Cloud" rows="book,處室通訊錄=code,Eureka：服務註冊與發現|clerk,大門服務台=code,Gateway：統一入口|you,內線電話=code,OpenFeign：服務之間互相呼叫|no,「暫停服務」的牌子=code,Resilience4j：熔斷器|form,統一公告欄=code,Config：集中管理設定" />
+<Pairs left="轉角咖啡總部" right="Spring Cloud" rows="book,部門通訊錄=code,Eureka：服務註冊與發現|clerk,總部總機=code,Gateway：統一入口|you,內線電話=code,OpenFeign：服務之間互相呼叫|no,「暫停服務」的牌子=code,Resilience4j：熔斷器|form,統一公告欄=code,Config：集中管理設定" />
 
 <!--
 五個麻煩，各有一樣工具。
 
-（下一步）處室通訊錄，是 Eureka。正式的說法是服務註冊與發現。
+（下一步）部門通訊錄，是 Eureka。正式的說法是服務註冊與發現。
 
-（下一步）大門服務台，是 Gateway，統一入口。
+（下一步）大門總機，是 Gateway，統一入口。
 
 （下一步）內線電話，是 OpenFeign，服務之間互相呼叫。
 
@@ -297,12 +297,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 想一想
 
-<Poll question="供應商組搬到另一間辦公室了。同學和其他處室要怎麼找到它？" options="每個人都要背新的房間號碼|供應商組到通訊錄重新登記，大家照樣查通訊錄|把所有處室的門牌都換掉|沒辦法，只能等它搬回來" answer="2" />
+<Poll question="供應商組搬到另一間辦公室了。咖啡師和其他部門要怎麼找到它？" options="每個人都要背新的房間號碼|供應商組到通訊錄重新登記，大家照樣查通訊錄|把所有部門的門牌都換掉|沒辦法，只能等它搬回來" answer="2" />
 
 <!--
 來想一題。
 
-供應商組搬到另一間辦公室了。同學和其他處室要怎麼找到它？
+供應商組搬到另一間辦公室了。咖啡師和其他部門要怎麼找到它？
 
 （等大家作答）
 
@@ -318,9 +318,9 @@ class: flex flex-col justify-center items-center text-center
 <v-clicks>
 
 - `eureka-server`（8761）：通訊錄
-- `supply-service`（8081）：學籍組，提供學生資料
-- `supplier-service`（8082）：供應商組，需要向學籍組問資料
-- `gateway`（8080）：大門服務台
+- `supply-service`（8081）：庫存組，提供原物料資料
+- `supplier-service`（8082）：供應商組，需要向庫存組問資料
+- `gateway`（8080）：大門總機
 
 </v-clicks>
 
@@ -337,11 +337,11 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）eureka-server，通訊錄。
 
-（下一步）supply-service，學籍組，提供學生資料。
+（下一步）supply-service，庫存組，提供原物料資料。
 
-（下一步）supplier-service，供應商組。它需要向學籍組問資料。
+（下一步）supplier-service，供應商組。它需要向庫存組問資料。
 
-（下一步）gateway，大門服務台。
+（下一步）gateway，大門總機。
 
 （下一步）四個都是獨立的 Spring Boot 專案。各自用 Spring Initializr 建立，各自匯入 Eclipse，各自啟動。它們可以放在同一個 Eclipse 視窗裡。括號裡的數字是每個專案使用的 Port。四個專案同時在同一台電腦上跑，所以 Port 不能重複。
 
@@ -497,7 +497,7 @@ public class SupplyController {
     public Supply getSupply(@PathVariable("id") Integer id) {
         Supply supply = new Supply();
         supply.setId(id);
-        supply.setName("學生" + id + "號");
+        supply.setName("原物料" + id + "號");
         return supply;
     }
 }
@@ -516,7 +516,7 @@ supply-service 的程式很簡單，都是學過的寫法。
 
 一個 Supply 類別，兩個欄位。
 
-一個 SupplyController，GET /supplies/{id}。今天不接資料庫，直接做一個假的學生回傳：名字是「學生幾號」。
+一個 SupplyController，GET /supplies/{id}。今天不接資料庫，直接做一個假的原物料回傳：品名是「原物料幾號」。
 
 （下一步）啟動之後，先用 Postman 測 localhost 8081 的 /supplies/3，確定服務本身是好的。然後回到瀏覽器，重新整理 localhost 8761。清單裡會出現 STUDENT-SERVICE，旁邊有它的位置。登記需要一點時間，沒看到的話等半分鐘再重新整理。
 -->
@@ -530,7 +530,7 @@ class: flex flex-col justify-center items-center text-center
 # 內線電話：OpenFeign
 
 <!--
-接下來建立供應商組，並且讓它打電話給學籍組。
+接下來建立供應商組，並且讓它打電話給庫存組。
 -->
 
 ---
@@ -550,14 +550,14 @@ eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
 
 <v-click>
 
-要做的功能：`GET /suppliers/{id}/leader`，回傳「這個供應商的社長是誰」。
+要做的功能：`GET /suppliers/{id}/main-item`，回傳「這家供應商的主力品項是什麼」。
 
 </v-click>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 供應商組只知道社長的<b>學號</b>。社長的<b>名字</b>在學籍組那邊，要打內線去問。
+⚠️ 供應商組只知道主力品項的<b>編號</b>。品項的<b>名字</b>在庫存組那邊，要打內線去問。
 </div>
 
 </v-click>
@@ -567,9 +567,9 @@ eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
 
 設定檔和 supply-service 幾乎一樣，只有名字和 Port 不同。
 
-（下一步）這個服務要做的功能是：GET /suppliers/{id}/leader，回傳這個供應商的社長是誰。
+（下一步）這個服務要做的功能是：GET /suppliers/{id}/main-item，回傳這家供應商的主力品項是什麼。
 
-（下一步）問題來了。供應商組只知道社長的學號。社長的名字在學籍組那邊。微服務的規矩是：每個服務只能動自己的資料，不能去翻別人的倉庫。所以供應商組要打內線電話去問學籍組。
+（下一步）問題來了。供應商組只知道主力品項的編號。品項的名字在庫存組那邊。微服務的規矩是：每個服務只能動自己的資料，不能去翻別人的倉庫。所以供應商組要打內線電話去問庫存組。
 -->
 
 ---
@@ -630,13 +630,13 @@ public class SupplierServiceApplication { … }
 public class SupplierController {
 
     @Autowired
-    private SupplyClient studentClient;
+    private SupplyClient supplyClient;
 
-    @GetMapping("/suppliers/{id}/leader")
-    public String getLeader(@PathVariable("id") Integer id) {
-        Integer leaderId = 3;
-        Supply leader = studentClient.getSupply(leaderId);
-        return "供應商 " + id + " 的社長是：" + leader.getName();
+    @GetMapping("/suppliers/{id}/main-item")
+    public String getMainItem(@PathVariable("id") Integer id) {
+        Integer itemId = 3;
+        Supply item = supplyClient.getSupply(itemId);
+        return "供應商 " + id + " 的主力品項是：" + item.getName();
     }
 }
 ```
@@ -650,9 +650,9 @@ public class SupplierController {
 
 （下一步）用 @Autowired 拿到 SupplyClient。
 
-（下一步）在方法裡，社長的學號先寫死是 3。然後呼叫 studentClient.getSupply。這一行看起來像是呼叫自己專案裡的方法，實際上它發了一個 HTTP 請求到 supply-service，等對方回覆。
+（下一步）在方法裡，主力品項的編號先寫死是 3。然後呼叫 supplyClient.getSupply。這一行看起來像是呼叫自己專案裡的方法，實際上它發了一個 HTTP 請求到 supply-service，等對方回覆。
 
-（下一步）拿到學生之後，取出名字，組成一句話回傳。
+（下一步）拿到原物料之後，取出品名，組成一句話回傳。
 
 另外，supplier-service 裡也要有一個 Supply 類別，用來接對方回來的 JSON。內容和 supply-service 的那個一樣，請複製一份過來。兩個專案是獨立的，不能共用類別。
 -->
@@ -665,14 +665,14 @@ public class SupplierController {
 
 1. 確認 `eureka-server` 和 `supply-service` 都開著，再啟動 `supplier-service`
 2. `localhost:8761` 的清單出現 **CLUB-SERVICE**
-3. `GET http://localhost:8082/suppliers/1/leader` → 「供應商 1 的社長是：學生3號」
+3. `GET http://localhost:8082/suppliers/1/main-item` → 「供應商 1 的主力品項是：原物料3號」
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 「學生3號」這幾個字，是 <code>supply-service</code> 產生的。<code>supplier-service</code> 的程式裡沒有寫 8081，它是到通訊錄查到位置的。
+💡 「原物料3號」這幾個字，是 <code>supply-service</code> 產生的。<code>supplier-service</code> 的程式裡沒有寫 8081，它是到通訊錄查到位置的。
 </div>
 
 </v-click>
@@ -684,9 +684,9 @@ public class SupplierController {
 
 （下一步）第二步，重新整理 localhost 8761，清單出現 CLUB-SERVICE。
 
-（下一步）第三步，用 Postman 送 GET localhost 8082 的 /suppliers/1/leader。得到「供應商 1 的社長是：學生3號」。如果剛啟動就測，可能會失敗一次，因為通訊錄還沒同步好。等半分鐘再試。
+（下一步）第三步，用 Postman 送 GET localhost 8082 的 /suppliers/1/main-item。得到「供應商 1 的主力品項是：原物料3號」。如果剛啟動就測，可能會失敗一次，因為通訊錄還沒同步好。等半分鐘再試。
 
-（下一步）「學生3號」這幾個字，是 supply-service 產生的。請注意 supplier-service 的程式裡，完全沒有寫 8081。它是到通訊錄查到位置的。
+（下一步）「原物料3號」這幾個字，是 supply-service 產生的。請注意 supplier-service 的程式裡，完全沒有寫 8081。它是到通訊錄查到位置的。
 -->
 
 ---
@@ -695,10 +695,10 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 5
-# 大門服務台：Gateway
+# 大門總機：Gateway
 
 <!--
-現在前端要記兩個位置：8081 和 8082。服務越多，要記的越多。來建立大門服務台。
+現在前端要記兩個位置：8081 和 8082。服務越多，要記的越多。來建立大門總機。
 -->
 
 ---
@@ -724,7 +724,7 @@ spring.cloud.gateway.server.webflux.routes[1].uri=lb://supplier-service
 spring.cloud.gateway.server.webflux.routes[1].predicates[0]=Path=/suppliers/**
 ```
 
-- 前三行和其他服務一樣。服務台自己也要查通訊錄，所以也要登記
+- 前三行和其他服務一樣。總機自己也要查通訊錄，所以也要登記
 - 第一條路線：路徑是 `/supplies/**` 的請求，轉給 `supply-service`
 - 第二條路線：路徑是 `/suppliers/**` 的請求，轉給 `supplier-service`
 
@@ -735,7 +735,7 @@ spring.cloud.gateway.server.webflux.routes[1].predicates[0]=Path=/suppliers/**
 
 這個專案一行 Java 都不用寫，全部靠設定。設定比較長，請照著打。
 
-（下一步）前三行和其他服務一樣。Port 用 8080。服務台自己也要查通訊錄，所以也要登記。
+（下一步）前三行和其他服務一樣。Port 用 8080。總機自己也要查通訊錄，所以也要登記。
 
 （下一步）接下來三行是第一條路線。routes 後面的中括號 0，代表第一條。id 是這條路線的名字，自己取。uri 是要轉去哪裡。predicates 是條件：路徑是 /supplies 開頭的請求，就走這一條。
 
@@ -753,7 +753,7 @@ spring.cloud.gateway.server.webflux.routes[0].uri=lb://supply-service
 <v-clicks>
 
 - `lb://` 後面接的是**通訊錄上的名字**，不是網址
-- 服務台收到請求，會先查通訊錄，找到 `supply-service` 現在的位置，再轉過去
+- 總機收到請求，會先查通訊錄，找到 `supply-service` 現在的位置，再轉過去
 - `lb` 是 Load Balance（負載平衡）的縮寫：如果同一個服務開了好幾台，會**輪流**分配
 
 </v-clicks>
@@ -761,7 +761,7 @@ spring.cloud.gateway.server.webflux.routes[0].uri=lb://supply-service
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 這就是「選課很忙，只幫課務組加人」的做法：同一個服務多開幾台，都登記同一個名字，服務台會自動把人分散過去。
+💡 這就是「盤點很忙，只幫庫存組加人」的做法：同一個服務多開幾台，都登記同一個名字，總機會自動把人分散過去。
 </div>
 
 </v-click>
@@ -771,11 +771,11 @@ spring.cloud.gateway.server.webflux.routes[0].uri=lb://supply-service
 
 （下一步）它後面接的是通訊錄上的名字，不是網址。
 
-（下一步）服務台收到請求，會先查通訊錄，找到 supply-service 現在的位置，再把請求轉過去。
+（下一步）總機收到請求，會先查通訊錄，找到 supply-service 現在的位置，再把請求轉過去。
 
-（下一步）lb 是 Load Balance 的縮寫，中文是負載平衡。如果同一個服務開了好幾台，服務台會輪流分配，不會全部擠到同一台。
+（下一步）lb 是 Load Balance 的縮寫，中文是負載平衡。如果同一個服務開了好幾台，總機會輪流分配，不會全部擠到同一台。
 
-（下一步）這就是故事裡「選課很忙，只幫課務組加人」的做法。同一個服務多開幾台，都登記同一個名字。服務台會自動把人分散過去，前端完全不用改。
+（下一步）這就是故事裡「盤點很忙，只幫庫存組加人」的做法。同一個服務多開幾台，都登記同一個名字。總機會自動把人分散過去，前端完全不用改。
 -->
 
 ---
@@ -786,8 +786,8 @@ spring.cloud.gateway.server.webflux.routes[0].uri=lb://supply-service
 
 <v-clicks>
 
-- `GET http://localhost:8080/supplies/3` → 學生資料（實際上是 8081 回的）
-- `GET http://localhost:8080/suppliers/1/leader` → 「供應商 1 的社長是：學生3號」（實際上是 8082 回的）
+- `GET http://localhost:8080/supplies/3` → 原物料資料（實際上是 8081 回的）
+- `GET http://localhost:8080/suppliers/1/main-item` → 「供應商 1 的主力品項是：原物料3號」（實際上是 8082 回的）
 - 前端從現在開始，**只需要知道 8080**
 
 </v-clicks>
@@ -803,9 +803,9 @@ spring.cloud.gateway.server.webflux.routes[0].uri=lb://supply-service
 <!--
 啟動 gateway，等它也出現在通訊錄之後，從大門進來試試看。
 
-（下一步）GET localhost 8080 的 /supplies/3。得到學生資料。我們打的是 8080，實際上是 8081 的 supply-service 回的。
+（下一步）GET localhost 8080 的 /supplies/3。得到原物料資料。我們打的是 8080，實際上是 8081 的 supply-service 回的。
 
-（下一步）GET localhost 8080 的 /suppliers/1/leader。得到社長的名字。這一個請求經過了三個服務：服務台轉給供應商組，供應商組再打內線問學籍組。
+（下一步）GET localhost 8080 的 /suppliers/1/main-item。得到主力品項的名字。這一個請求經過了三個服務：總機轉給供應商組，供應商組再打內線問庫存組。
 
 （下一步）前端從現在開始，只需要知道 8080 這一個位置。後面有幾個服務、各自在哪裡，前端都不用管。
 
@@ -816,24 +816,24 @@ spring.cloud.gateway.server.webflux.routes[0].uri=lb://supply-service
 
 # 整個過程走一次
 
-<Flow nodes="前端:燕麥奶|Gateway:服務台 8080|supplier-service:供應商組 8082|supply-service:學籍組 8081" steps="1>2:GET /suppliers/1/leader|2>3:查通訊錄，轉給 supplier-service|3>4:OpenFeign：GET /supplies/3|4>3:{ id: 3, name: 學生3號 }|3>2:供應商 1 的社長是：學生3號|2>1:200" />
+<Flow nodes="前端:阿哲|Gateway:總機 8080|supplier-service:供應商組 8082|supply-service:庫存組 8081" steps="1>2:GET /suppliers/1/main-item|2>3:查通訊錄，轉給 supplier-service|3>4:OpenFeign：GET /supplies/3|4>3:{ id: 3, name: 原物料3號 }|3>2:供應商 1 的主力品項是：原物料3號|2>1:200" />
 
 <!--
 把整個過程走一次。
 
-（下一步）燕麥奶向服務台送出 GET /suppliers/1/leader。
+（下一步）阿哲向總機送出 GET /suppliers/1/main-item。
 
-（下一步）服務台看路徑是 /suppliers 開頭，查通訊錄，轉給 supplier-service。
+（下一步）總機看路徑是 /suppliers 開頭，查通訊錄，轉給 supplier-service。
 
-（下一步）supplier-service 需要社長的名字，用 OpenFeign 打內線給 supply-service：GET /supplies/3。這裡也查了一次通訊錄。
+（下一步）supplier-service 需要主力品項的名字，用 OpenFeign 打內線給 supply-service：GET /supplies/3。這裡也查了一次通訊錄。
 
-（下一步）supply-service 回覆學生的 JSON。
+（下一步）supply-service 回覆原物料的 JSON。
 
-（下一步）supplier-service 組好一句話，回給服務台。
+（下一步）supplier-service 組好一句話，回給總機。
 
-（下一步）服務台再回給燕麥奶。
+（下一步）總機再回給阿哲。
 
-燕麥奶只看到一個入口、一個回應。背後的分工，他完全不知道。
+阿哲只看到一個入口、一個回應。背後的分工，他完全不知道。
 -->
 
 ---
@@ -857,11 +857,11 @@ class: flex flex-col justify-center items-center text-center
 <!--
 先看「會被拖累」這個麻煩。
 
-平常，供應商組打內線給學籍組，都接得通。
+平常，供應商組打內線給庫存組，都接得通。
 
-（下一步）有一天學籍組出狀況，電話一直沒人接。每一通都要響很久才放棄。供應商組的人全部卡在電話旁邊等，自己的工作也做不了。一個處室出問題，把別的處室也拖下水。
+（下一步）有一天庫存組出狀況，電話一直沒人接。每一通都要響很久才放棄。供應商組的人全部卡在電話旁邊等，自己的工作也做不了。一個部門出問題，把別的部門也拖下水。
 
-（下一步）學校的做法是：失敗太多次，就在電話上掛一張「暫停服務」的牌子。掛牌期間不再打電話，直接回覆一個備用答案，例如「社長的名字暫時查不到」。這樣供應商組不用等，可以繼續做自己的事。
+（下一步）總部的做法是：失敗太多次，就在電話上掛一張「暫停服務」的牌子。掛牌期間不再打電話，直接回覆一個備用答案，例如「社長的名字暫時查不到」。這樣供應商組不用等，可以繼續做自己的事。
 
 （下一步）過一段時間，試打幾通看看。接通了，就拿下牌子，恢復正常。還是不通，就繼續掛著，等一下再試。
 -->
@@ -923,21 +923,21 @@ public class SupplyClientFallback implements SupplyClient {
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-🔍 把 <code>supply-service</code> 關掉，再查社長：得到「供應商 1 的社長是：（暫時查不到）」，而不是一個 500 的錯誤。
+🔍 把 <code>supply-service</code> 關掉，再查主力品項：得到「供應商 1 的主力品項是：（暫時查不到）」，而不是一個 500 的錯誤。
 </div>
 
 </v-click>
 
 <!--
-補充一下備用答案的寫法，有興趣的同學可以試試看。
+補充一下備用答案的寫法，有興趣的人可以試試看。
 
 在 supplier-service 的 build.gradle 加上 Resilience4j 的依賴，名稱是 spring-cloud-starter-circuitbreaker-resilience4j。設定檔加一行，把 OpenFeign 的熔斷功能打開。
 
 （下一步）在 @FeignClient 多寫一個 fallback，指定備用答案由哪一個類別負責。
 
-（下一步）新增 SupplyClientFallback。它 implements SupplyClient，也就是照著同一份介面，再寫一個版本。這個版本不打電話，直接回傳一個名字是「暫時查不到」的學生。
+（下一步）新增 SupplyClientFallback。它 implements SupplyClient，也就是照著同一份介面，再寫一個版本。這個版本不打電話，直接回傳一個品名是「暫時查不到」的原物料。
 
-（下一步）測試的方法：把 supply-service 關掉，再查社長。得到的是「供應商 1 的社長是：暫時查不到」，而不是一個 500 的錯誤。學籍組掛了，供應商組還是能回應。
+（下一步）測試的方法：把 supply-service 關掉，再查主力品項。得到的是「供應商 1 的主力品項是：暫時查不到」，而不是一個 500 的錯誤。庫存組掛了，供應商組還是能回應。
 -->
 
 ---
@@ -946,28 +946,28 @@ public class SupplyClientFallback implements SupplyClient {
 
 <v-clicks>
 
-- 每個處室牆上都貼著一份辦事規定。上課時間改了，**每一間都要去換**
-- 學校的做法：設一個**統一公告欄**。各處室開門時去抄一份，不再各自保管
+- 每個部門牆上都貼著一份辦事規定。營業時間改了，**每一間都要去換**
+- 總部的做法：設一個**統一公告欄**。各部門開門時去抄一份，不再各自保管
 - 改規定只改公告欄一個地方
 
 </v-clicks>
 
 <v-click>
 
-<Pairs left="學校" right="程式" rows="form,各處室牆上的規定=code,每個服務自己的 application.properties|book,統一公告欄=code,Config Server（設定放在一個 Git 倉庫）|clerk,開門時去抄一份=code,服務啟動時向 Config Server 拿設定" />
+<Pairs left="轉角咖啡總部" right="程式" rows="form,各部門牆上的規定=code,每個服務自己的 application.properties|book,統一公告欄=code,Config Server（設定放在一個 Git 倉庫）|clerk,開門時去抄一份=code,服務啟動時向 Config Server 拿設定" />
 
 </v-click>
 
 <!--
 最後一個麻煩：規定要同步。
 
-（下一步）每個處室牆上都貼著一份辦事規定。上課時間改了，每一間都要去換。漏了一間，那一間就照舊的規定辦事。
+（下一步）每個部門牆上都貼著一份辦事規定。營業時間改了，每一間都要去換。漏了一間，那一間就照舊的規定辦事。
 
-（下一步）學校的做法是設一個統一公告欄。各處室開門的時候去抄一份，不再各自保管。
+（下一步）總部的做法是設一個統一公告欄。各部門開門的時候去抄一份，不再各自保管。
 
 （下一步）改規定的時候，只改公告欄一個地方。
 
-（下一步）對照到程式。各處室牆上的規定，是每個服務自己的 application.properties。統一公告欄，是 Config Server，它也是一個獨立的專案，設定通常放在一個 Git 倉庫裡。開門時去抄一份，是服務啟動的時候向 Config Server 拿設定。
+（下一步）對照到程式。各部門牆上的規定，是每個服務自己的 application.properties。統一公告欄，是 Config Server，它也是一個獨立的專案，設定通常放在一個 Git 倉庫裡。開門時去抄一份，是服務啟動的時候向 Config Server 拿設定。
 
 服務只有兩三個的時候，還用不到它。服務有幾十個的時候，它就很重要了。今天先知道有這個工具。
 -->
@@ -985,16 +985,16 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習 1：多一個處室
+# 練習 1：多一個部門
 
-學校新增了課務組。請建立第五個專案 `course-service`：
+總部新增了排班組。請建立第五個專案 `shift-service`：
 
 <v-clicks>
 
 1. Port 用 `8083`，到通訊錄登記
-2. 提供 `GET /courses/{id}`，回傳一句話，例如「課程 5：Java 入門」
-3. 在 `gateway` 加第三條路線，把 `/courses/**` 轉給它
-4. 測試：`GET http://localhost:8080/courses/5`
+2. 提供 `GET /shifts/{id}`，回傳一句話，例如「班表 5：早班 07:00～15:00」
+3. 在 `gateway` 加第三條路線，把 `/shifts/**` 轉給它
+4. 測試：`GET http://localhost:8080/shifts/5`
 
 </v-clicks>
 
@@ -1007,15 +1007,15 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-練習一。學校新增了課務組。請建立第五個專案 course-service。
+練習一。總部新增了排班組。請建立第五個專案 shift-service。
 
 （下一步）第一，Port 用 8083，到通訊錄登記。
 
-（下一步）第二，提供 GET /courses/{id}，回傳一句話就好。
+（下一步）第二，提供 GET /shifts/{id}，回傳一句話就好。
 
-（下一步）第三，在 gateway 加第三條路線，把 /courses 開頭的請求轉給它。
+（下一步）第三，在 gateway 加第三條路線，把 /shifts 開頭的請求轉給它。
 
-（下一步）第四，從大門測試：GET localhost 8080 的 /courses/5。
+（下一步）第四，從大門測試：GET localhost 8080 的 /shifts/5。
 
 （下一步）提示：依賴和 supply-service 一樣。Gateway 的第三條路線，中括號裡是 2，因為是從 0 開始數的。改完設定要重新啟動 gateway。
 
@@ -1026,20 +1026,20 @@ class: flex flex-col justify-center items-center text-center
 
 # 練習 1：參考答案
 
-`course-service` 的設定和程式：
+`shift-service` 的設定和程式：
 
 ```properties
-spring.application.name=course-service
+spring.application.name=shift-service
 server.port=8083
 eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
 ```
 
 ```java
 @RestController
-public class CourseController {
-    @GetMapping("/courses/{id}")
-    public String getCourse(@PathVariable("id") Integer id) {
-        return "課程 " + id + "：Java 入門";
+public class ShiftController {
+    @GetMapping("/shifts/{id}")
+    public String getShift(@PathVariable("id") Integer id) {
+        return "班表 " + id + "：早班 07:00～15:00";
     }
 }
 ```
@@ -1047,32 +1047,32 @@ public class CourseController {
 `gateway` 多三行：
 
 ```properties
-spring.cloud.gateway.server.webflux.routes[2].id=course-service
-spring.cloud.gateway.server.webflux.routes[2].uri=lb://course-service
-spring.cloud.gateway.server.webflux.routes[2].predicates[0]=Path=/courses/**
+spring.cloud.gateway.server.webflux.routes[2].id=shift-service
+spring.cloud.gateway.server.webflux.routes[2].uri=lb://shift-service
+spring.cloud.gateway.server.webflux.routes[2].predicates[0]=Path=/shifts/**
 ```
 
 <!--
 參考答案。
 
-course-service 的設定三行，名字和 Port 換掉就好。Controller 也很單純。
+shift-service 的設定三行，名字和 Port 換掉就好。Controller 也很單純。
 
 gateway 多三行，第三條路線。
 
-這個練習想讓大家體會的是：新增一個服務，原本的 supply-service 和 supplier-service 完全不用動、不用重新啟動。只有服務台多了一條路線。這就是微服務「各自長大」的好處。
+這個練習想讓大家體會的是：新增一個服務，原本的 supply-service 和 supplier-service 完全不用動、不用重新啟動。只有總機多了一條路線。這就是微服務「各自長大」的好處。
 -->
 
 ---
 
 # 練習 2：再打一通內線
 
-供應商組想知道「全校有幾位學生」：
+供應商組想知道「總共有幾項原物料」：
 
 <v-clicks>
 
-1. 在 `supply-service` 新增 `GET /supplies`，回傳三位學生的 `List`
+1. 在 `supply-service` 新增 `GET /supplies`，回傳三項原物料的 `List`
 2. 在 `supplier-service` 的 `SupplyClient` 加一個方法，對應這個 API
-3. 在 `SupplierController` 新增 `GET /suppliers/supply-count`，回傳「全校共有 3 位學生」
+3. 在 `SupplierController` 新增 `GET /suppliers/supply-count`，回傳「總共有 3 項原物料」
 4. 從大門測試：`GET http://localhost:8080/suppliers/supply-count`
 
 </v-clicks>
@@ -1086,13 +1086,13 @@ gateway 多三行，第三條路線。
 </v-click>
 
 <!--
-練習二。供應商組想知道全校有幾位學生。
+練習二。供應商組想知道總共有幾項原物料。
 
-（下一步）第一，在 supply-service 新增 GET /supplies，回傳三位學生的 List。
+（下一步）第一，在 supply-service 新增 GET /supplies，回傳三項原物料的 List。
 
 （下一步）第二，在 supplier-service 的 SupplyClient 加一個方法，對應這個 API。
 
-（下一步）第三，在 SupplierController 新增 GET /suppliers/supply-count，回傳「全校共有幾位學生」。
+（下一步）第三，在 SupplierController 新增 GET /suppliers/supply-count，回傳「總共有幾項原物料」。
 
 （下一步）第四，從大門測試。
 
@@ -1125,38 +1125,38 @@ List<Supply> getSupplies();
 // supplier-service：SupplierController
 @GetMapping("/suppliers/supply-count")
 public String getSupplyCount() {
-    return "全校共有 " + studentClient.getSupplies().size() + " 位學生";
+    return "總共有 " + supplyClient.getSupplies().size() + " 項原物料";
 }
 ```
 
 <!--
 參考答案。
 
-supply-service 的 SupplyController 加一個方法 GET /supplies。用 for 迴圈做三位學生，這裡直接呼叫同一個類別裡原本的 getSupply 方法來產生。
+supply-service 的 SupplyController 加一個方法 GET /supplies。用 for 迴圈做三項原物料，這裡直接呼叫同一個類別裡原本的 getSupply 方法來產生。
 
 supplier-service 的 SupplyClient 加一個方法。上面寫 @GetMapping /supplies，回傳 List of Supply。
 
-SupplierController 加一個方法，呼叫 studentClient.getSupplies()，用 size() 算人數。
+SupplierController 加一個方法，呼叫 supplyClient.getSupplies()，用 size() 算項數。
 
 兩個專案都要重新啟動。gateway 不用改，因為 /suppliers 開頭的路線本來就有了。
 -->
 
 ---
 
-# 複習：學校對照表
+# 複習：總部對照表
 
-<Pairs left="學校" right="程式" rows="shop,一個後場包辦所有事=code,單體架構|cabinet,拆成各自獨立的處室=code,微服務|book,處室通訊錄=code,Eureka|clerk,大門服務台=code,Gateway（lb://服務名稱）|you,內線電話=code,OpenFeign（@FeignClient）|no,「暫停服務」的牌子=code,熔斷器（Resilience4j）" />
+<Pairs left="轉角咖啡總部" right="程式" rows="shop,一個後場包辦所有事=code,單體架構|cabinet,拆成各自獨立的部門=code,微服務|book,部門通訊錄=code,Eureka|clerk,總部總機=code,Gateway（lb://服務名稱）|you,內線電話=code,OpenFeign（@FeignClient）|no,「暫停服務」的牌子=code,熔斷器（Resilience4j）" />
 
 <!--
 我們用一張圖複習今天的內容。
 
 （下一步）一個後場包辦所有事，是單體架構。
 
-（下一步）拆成各自獨立的處室，是微服務。
+（下一步）拆成各自獨立的部門，是微服務。
 
-（下一步）處室通訊錄，是 Eureka。
+（下一步）部門通訊錄，是 Eureka。
 
-（下一步）大門服務台，是 Gateway，設定裡用 lb 加上服務名稱。
+（下一步）大門總機，是 Gateway，設定裡用 lb 加上服務名稱。
 
 （下一步）內線電話，是 OpenFeign，寫一個 @FeignClient 的介面。
 
@@ -1188,7 +1188,7 @@ SupplierController 加一個方法，呼叫 studentClient.getSupplies()，用 si
 
 （依序按下一步）微服務是把大系統拆成各自獨立的小服務，換來彈性，也換來管理的複雜度。Eureka 讓服務在啟動時登記自己的名字和位置，大家用名字互相找。OpenFeign 讓我們寫一個介面，就能呼叫另一個服務的 API。Gateway 讓前端只認一個入口，由它照路徑轉給對的服務。熔斷器和 Config，一個讓服務不被別人拖累，一個讓設定集中管理，今天先懂觀念。
 
-（最後一步）安全與微服務這個單元到這裡結束。第四十六章請了警衛，第四十七章換了通行證，今天把學校拆成了好幾個處室。下一章是最後一章：把學過的東西組起來，做一個完整的專題。
+（最後一步）安全與微服務這個單元到這裡結束。第四十六章請了警衛，第四十七章換了蓋店章的工作證，今天把後場拆成了好幾個部門。下一章是最後一章：把學過的東西組起來，做一個完整的專題。
 -->
 
 ---
