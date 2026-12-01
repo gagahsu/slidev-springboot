@@ -42,6 +42,7 @@ import LinkTables from './anim/LinkTables.vue'
 import Conveyor from './anim/Conveyor.vue'
 import TwoBooks from './anim/TwoBooks.vue'
 import SeatRace from './anim/SeatRace.vue'
+import CafeStack from './anim/CafeStack.vue'
 import AskOrOrder from './anim/AskOrOrder.vue'
 import AspectTimeline from './anim/AspectTimeline.vue'
 import Flow from './anim/Flow.vue'
@@ -130,6 +131,7 @@ createApp(App)
   .component('Conveyor', Conveyor)
   .component('TwoBooks', TwoBooks)
   .component('SeatRace', SeatRace)
+  .component('CafeStack', CafeStack)
   .component('AskOrOrder', AskOrOrder)
   .component('AspectTimeline', AspectTimeline)
   .component('Shot', Shot)
