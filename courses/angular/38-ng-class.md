@@ -115,12 +115,12 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-questionnaire',
+  selector: 'app-menu',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './questionnaire.component.html',
+  templateUrl: './menu.component.html',
 })
-export class QuestionnaireComponent {}
+export class MenuComponent {}
 ```
 
 <!--
@@ -217,7 +217,7 @@ class: flex flex-col justify-center items-center text-center
 在元件的 `.ts` 中宣告布林變數，模板依此變數決定是否套用 class。
 
 ```typescript
-export class QuestionnaireComponent {
+export class MenuComponent {
   ngclassBoolean: boolean = true;
 }
 ```
