@@ -134,34 +134,34 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 請假單上的「假別」
+# 報廢單上的「原因」
 
 <v-clicks>
 
-- 如果「假別」是一格空白，讓同學自己填：有人寫「病假」、有人寫「生病」、有人寫「sick」
-- 教務處統計的時候，根本對不起來
-- 所以請假單上的假別是**勾選**的：☐ 事假　☐ 病假　☐ 公假
+- 如果「原因」是一格空白，讓店員自己填：有人寫「過期」、有人寫「過期了」、有人寫「expired」
+- 月底統計的時候，根本對不起來
+- 所以報廢單上的原因是**勾選**的：☐ 過期　☐ 損壞　☐ 退貨
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 程式也有一樣的問題。用 <code>String</code> 存假別，打錯一個字（<code>"SIKC"</code>）程式照樣可以跑，要到很後面才會發現錯了。
+💡 程式也有一樣的問題。用 <code>String</code> 存原因，打錯一個字（<code>"EXPIERD"</code>）程式照樣可以跑，要到很後面才會發現錯了。
 </div>
 
 </v-click>
 
 <!--
-先看教務處的請假單。上面有一格「假別」。
+先看後場的報廢單。第三十三章學交易的時候寫過報廢紀錄，上面有一格「原因」。
 
-（下一步）如果假別是一格空白，讓同學自己填。有人寫病假，有人寫生病，有人寫英文的 sick。
+（下一步）如果原因是一格空白，讓店員自己填。有人寫過期，有人寫過期了，有人寫英文的 expired。
 
-（下一步）教務處統計的時候，根本對不起來。
+（下一步）月底統計的時候，根本對不起來。
 
-（下一步）所以請假單上的假別是用勾選的。只有三個選項：事假、病假、公假。不能自己發明。
+（下一步）所以報廢單上的原因是用勾選的。只有三個選項：過期、損壞、退貨。不能自己發明。
 
-（下一步）程式也有一樣的問題。如果用 String 存假別，打錯一個字，程式照樣可以跑。要到很後面，資料對不起來的時候，才會發現錯了。
+（下一步）程式也有一樣的問題。如果用 String 存原因，打錯一個字，程式照樣可以跑。要到很後面，資料對不起來的時候，才會發現錯了。
 -->
 
 ---
@@ -169,22 +169,22 @@ class: flex flex-col justify-center items-center text-center
 # 把選項列出來：enum
 
 ```java
-public enum LeaveType {
-    PERSONAL, SICK, OFFICIAL
+public enum WasteReason {
+    EXPIRED, DAMAGED, RETURNED
 }
 ```
 
 <CodeSteps>
 
 ```java {1|2-4|5}
-LeaveType type = LeaveType.SICK;
-if (type == LeaveType.SICK) {
-    System.out.println("這是病假");
+WasteReason reason = WasteReason.EXPIRED;
+if (reason == WasteReason.EXPIRED) {
+    System.out.println("這是過期");
 }
-LeaveType wrong = LeaveType.SIKC;   // 編譯就不會過
+WasteReason wrong = WasteReason.EXPIERD;   // 編譯就不會過
 ```
 
-- 型別是 `LeaveType`，值只能是那三個其中之一
+- 型別是 `WasteReason`，值只能是那三個其中之一
 - 比較用 `==` 就可以
 - 打錯字：Eclipse 立刻畫紅線，程式根本跑不起來
 
@@ -201,15 +201,15 @@ LeaveType wrong = LeaveType.SIKC;   // 編譯就不會過
 <!--
 Java 的做法是 enum。
 
-新增的時候，和新增類別一樣，只是把 class 換成 enum。大括號裡，把所有的選項列出來，用逗號分開。這裡是三種假別：PERSONAL 事假、SICK 病假、OFFICIAL 公假。
+新增的時候，和新增類別一樣，只是把 class 換成 enum。大括號裡，把所有的選項列出來，用逗號分開。這裡是三種原因：EXPIRED 過期、DAMAGED 損壞、RETURNED 退貨。
 
 用的時候看下面。
 
-（下一步）變數的型別是 LeaveType。值的寫法是 LeaveType 點 SICK。它只能是那三個其中之一。
+（下一步）變數的型別是 WasteReason。值的寫法是 WasteReason 點 EXPIRED。它只能是那三個其中之一。
 
 （下一步）比較的時候用兩個等號就可以，不需要 equals。
 
-（下一步）如果打錯字，寫成 SIKC，Eclipse 會立刻畫紅線，程式根本跑不起來。錯誤在寫的當下就被發現了。這就是 enum 最大的好處。
+（下一步）如果打錯字，寫成 EXPIERD，Eclipse 會立刻畫紅線，程式根本跑不起來。錯誤在寫的當下就被發現了。這就是 enum 最大的好處。
 
 （下一步）enum 的中文叫列舉。它是一種特別的類別，把所有可能的值，一個一個列出來。習慣用全大寫命名。
 -->
@@ -219,19 +219,19 @@ Java 的做法是 enum。
 # 選項也可以帶資料
 
 ```java {2-3|5-6|8-11|13-14}
-public enum Grade {
-    PASS(60, "及格"),
-    FAIL(0, "不及格");
+public enum Level {
+    ENOUGH(20, "充足"),
+    LOW(0, "偏低");
 
-    private final int minScore;
+    private final int minStock;
     private final String label;
 
-    Grade(int minScore, String label) {
-        this.minScore = minScore;
+    Level(int minStock, String label) {
+        this.minStock = minStock;
         this.label = label;
     }
 
-    public int getMinScore() { return minScore; }
+    public int getMinStock() { return minStock; }
     public String getLabel() { return label; }
 }
 ```
@@ -239,8 +239,8 @@ public enum Grade {
 <v-click>
 
 ```java
-System.out.println(Grade.PASS.getLabel());      // 及格
-System.out.println(Grade.PASS.getMinScore());   // 60
+System.out.println(Level.ENOUGH.getLabel());      // 充足
+System.out.println(Level.ENOUGH.getMinStock());   // 20
 ```
 
 </v-click>
@@ -248,7 +248,7 @@ System.out.println(Grade.PASS.getMinScore());   // 60
 <!--
 enum 的每一個選項，還可以帶著自己的資料。
 
-（下一步）選項後面加括號，裡面放資料。PASS 帶著 60 和「及格」。FAIL 帶著 0 和「不及格」。注意最後一個選項後面是分號。
+（下一步）選項後面加括號，裡面放資料。ENOUGH 帶著 20 和「充足」，意思是 20 瓶以上算充足。LOW 帶著 0 和「偏低」。注意最後一個選項後面是分號。
 
 （下一步）下面宣告兩個變數來放這些資料。前面有 final，上一章學過，設定一次之後不能再改。
 
@@ -256,7 +256,7 @@ enum 的每一個選項，還可以帶著自己的資料。
 
 （下一步）最後寫 getter，讓外面可以拿到資料。
 
-（下一步）用的時候，Grade.PASS.getLabel() 拿到「及格」，getMinScore() 拿到 60。
+（下一步）用的時候，Level.ENOUGH.getLabel() 拿到「充足」，getMinStock() 拿到 20。
 
 這個寫法的用途是：把一組固定的代碼，和它的說明放在一起管理。實戰專題會用它來管理所有的回應代碼，例如 200 配「操作成功」、404 配「資源不存在」。
 -->
@@ -298,17 +298,17 @@ class: flex flex-col justify-center items-center text-center
 上一章的 VO：建立之後就不能改。寫一個這樣的類別，需要：
 
 ```java
-public class ScoreCard {
+public class StockCard {
     private final String name;
-    private final int score;
+    private final int stock;
 
-    public ScoreCard(String name, int score) {
+    public StockCard(String name, int stock) {
         this.name = name;
-        this.score = score;
+        this.stock = stock;
     }
 
     public String getName() { return name; }
-    public int getScore() { return score; }
+    public int getStock() { return stock; }
 }
 ```
 
@@ -333,17 +333,17 @@ public class ScoreCard {
 # 同一張小卡，用 record 寫
 
 ```java
-public record ScoreCard(String name, int score) {
+public record StockCard(String name, int stock) {
 }
 ```
 
 <CodeSteps>
 
 ```java {1|2-3|4}
-ScoreCard card = new ScoreCard("Tom", 85);
-System.out.println(card.name());    // Tom
-System.out.println(card.score());   // 85
-System.out.println(card);           // ScoreCard[name=Tom, score=85]
+StockCard card = new StockCard("燕麥奶", 85);
+System.out.println(card.name());    // 燕麥奶
+System.out.println(card.stock());   // 85
+System.out.println(card);           // StockCard[name=燕麥奶, stock=85]
 ```
 
 - 建立的方式一樣：`new`，照順序把值放進去
@@ -385,7 +385,7 @@ Java 會自動幫我們產生：final 的變數、建構子、拿資料的方法
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ <b>Entity 不能用 record</b>。助理（JPA）從資料庫拿資料的時候，需要先建立空的物件，再用 setter 一格一格填。
+⚠️ <b>Entity 不能用 record</b>。資深倉管（JPA）從資料庫拿資料的時候，需要先建立空的物件，再用 setter 一格一格填。
 </div>
 
 </v-click>
@@ -401,7 +401,7 @@ Java 會自動幫我們產生：final 的變數、建構子、拿資料的方法
 
 （下一步）record 適合只用來傳資料的小卡，例如回應給前端的資料。Lombok 適合 Entity，以及需要一格一格慢慢填的物件。
 
-（下一步）特別注意：Entity 不能用 record。助理從資料庫拿資料的時候，需要先建立一個空的物件，再用 setter 一格一格填。record 兩件事都做不到。
+（下一步）特別注意：Entity 不能用 record。資深倉管從資料庫拿資料的時候，需要先建立一個空的物件，再用 setter 一格一格填。record 兩件事都做不到。
 
 在這門課裡，DTO 大部分還是用 Lombok 的寫法。record 會在實戰專題的「統一回應」出現。
 -->
@@ -423,16 +423,16 @@ class: flex flex-col justify-center items-center text-center
 # 其實早就用過了
 
 ```java
-List<Student> students;
+List<Supply> supplies;
 List<String> names;
-JpaRepository<Student, Integer>
+JpaRepository<Supply, Integer>
 ```
 
 <v-clicks>
 
 - `List` 是一種袋子。**角括號裡寫的，是袋子裡裝什麼**
-- `List<Student>` 只能放 `Student`；想放 `String` 進去，Eclipse 會畫紅線
-- 拿出來的時候，Java 也知道拿到的一定是 `Student`
+- `List<Supply>` 只能放 `Supply`；想放 `String` 進去，Eclipse 會畫紅線
+- 拿出來的時候，Java 也知道拿到的一定是 `Supply`
 
 </v-clicks>
 
@@ -449,13 +449,13 @@ JpaRepository<Student, Integer>
 
 （下一步）List 是一種袋子。角括號裡寫的，是袋子裡裝什麼。
 
-（下一步）List of Student 只能放 Student。想放 String 進去，Eclipse 會畫紅線。
+（下一步）List of Supply 只能放 Supply。想放 String 進去，Eclipse 會畫紅線。
 
-（下一步）拿出來的時候，Java 也知道拿到的一定是 Student，可以直接呼叫 getName()。
+（下一步）拿出來的時候，Java 也知道拿到的一定是 Supply，可以直接呼叫 getName()。
 
-（下一步）這種用角括號指定裡面裝什麼的寫法，叫做泛型，英文是 Generics。就像教務處的公文袋。袋子都長一樣，但是上面有一張標籤，寫明裡面是什麼文件。
+（下一步）這種用角括號指定裡面裝什麼的寫法，叫做泛型，英文是 Generics。就像後場的公文袋。袋子都長一樣，但是上面有一張標籤，寫明裡面是什麼文件。
 
-第三行的 JpaRepository 也是。角括號裡有兩個：管理的類別是 Student，主鍵的型別是 Integer。
+第三行的 JpaRepository 也是。角括號裡有兩個：管理的類別是 Supply，主鍵的型別是 Integer。
 -->
 
 ---
@@ -483,10 +483,10 @@ public class Envelope<T> {
 
 ```java
 Envelope<String> a = new Envelope<>();     // 這個袋子裝文字
-a.put("成績單");
+a.put("庫存報表");
 String text = a.take();
 
-Envelope<Student> b = new Envelope<>();    // 同一種袋子，這個裝學生
+Envelope<Supply> b = new Envelope<>();    // 同一種袋子，這個裝原物料
 ```
 
 </v-click>
@@ -502,7 +502,7 @@ Envelope<Student> b = new Envelope<>();    // 同一種袋子，這個裝學生
 
 （下一步）所以 T 是一個還沒決定的型別。寫這個類別的時候，我們不知道以後會裝什麼。等到有人使用這個類別的時候，才決定它是什麼。
 
-（下一步）使用的時候像這樣。第一個袋子，標籤寫 String，所以它裝文字。放進去「成績單」三個字，拿出來的型別就是 String。第二個袋子，標籤寫 Student。同一個類別，不用重寫，就可以裝學生。
+（下一步）使用的時候像這樣。第一個袋子，標籤寫 String，所以它裝文字。放進去「庫存報表」四個字，拿出來的型別就是 String。第二個袋子，標籤寫 Supply。同一個類別，不用重寫，就可以裝原物料。
 
 等號右邊的角括號是空的，Java 會自己從左邊推斷。
 -->
@@ -511,7 +511,7 @@ Envelope<Student> b = new Envelope<>();    // 同一種袋子，這個裝學生
 
 # 泛型加上 record：固定格式的回覆單
 
-教務處回覆任何申請，都用同一種回覆單：代碼、說明、附件。
+後場回覆任何請求，都用同一種回覆單：代碼、說明、附件。
 
 ```java
 public record Reply<T>(int code, String message, T data) {
@@ -521,13 +521,13 @@ public record Reply<T>(int code, String message, T data) {
 <CodeSteps>
 
 ```java {1|2|3}
-Reply<Student> a = new Reply<>(200, "成功", student);
-Reply<List<Student>> b = new Reply<>(200, "成功", students);
-Reply<String> c = new Reply<>(404, "找不到這位同學", null);
+Reply<Supply> a = new Reply<>(200, "成功", supply);
+Reply<List<Supply>> b = new Reply<>(200, "成功", supplies);
+Reply<String> c = new Reply<>(404, "找不到這一項", null);
 ```
 
-- 附件是一位學生
-- 附件是一整份學生清單
+- 附件是一項原物料
+- 附件是一整份原物料清單
 - 沒有附件，放 `null`
 
 </CodeSteps>
@@ -543,13 +543,13 @@ Reply<String> c = new Reply<>(404, "找不到這位同學", null);
 <!--
 把剛才學的 record 和泛型合在一起，看一個實際的用途。
 
-教務處回覆任何申請，都用同一種回覆單。上面有三格：代碼、說明、附件。
+後場回覆任何請求，都用同一種回覆單。上面有三格：代碼、說明、附件。
 
 用 record 來寫。名稱後面加角括號 T，然後三個欄位：code、message，以及型別是 T 的 data。
 
-（下一步）第一張回覆單，附件是一位學生。所以標籤寫 Student。
+（下一步）第一張回覆單，附件是一項原物料。所以標籤寫 Supply。
 
-（下一步）第二張，附件是一整份學生清單。標籤寫 List of Student。角括號裡面可以再有角括號。
+（下一步）第二張，附件是一整份原物料清單。標籤寫 List of Supply。角括號裡面可以再有角括號。
 
 （下一步）第三張，找不到資料，沒有附件，放 null。
 
@@ -590,12 +590,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 先看以前的寫法
 
-有一份學生清單，想要「及格的同學的名字」：
+有一份原物料清單，想要「庫存不到 10 的品名」，好列一張叫貨清單：
 
 ```java
 List<String> names = new ArrayList<>();
-for (Student s : students) {
-    if (s.getScore() >= 60) {
+for (Supply s : supplies) {
+    if (s.getStock() < 10) {
         names.add(s.getName());
     }
 }
@@ -604,7 +604,7 @@ for (Student s : students) {
 <v-clicks>
 
 - 準備一個空的清單
-- 一位一位看：及格的，才把名字放進去
+- 一項一項看：快沒了的，才把品名放進去
 - 這個寫法完全沒有問題。只是「挑出來、改一改、收起來」這種事太常做了，Java 提供一個更短的寫法
 
 </v-clicks>
@@ -612,11 +612,11 @@ for (Student s : students) {
 <!--
 先看以前的寫法。
 
-有一份學生清單 students。想要的是：及格的同學的名字。
+有一份原物料清單 supplies。想要的是：庫存不到 10 的品名，好列一張叫貨清單。
 
 （下一步）先準備一個空的清單 names。
 
-（下一步）用 for 迴圈一位一位看。及格的，才把名字放進去。
+（下一步）用 for 迴圈一項一項看。快沒了的，才把品名放進去。
 
 （下一步）這個寫法完全沒有問題，之後也可以繼續這樣寫。只是挑出來、改一改、收起來，這種事在程式裡太常做了。所以 Java 提供一個更短的寫法，叫做 Stream。
 -->
@@ -628,17 +628,17 @@ for (Student s : students) {
 <Conveyor />
 
 <!--
-想像教務處有一條輸送帶。
+想像後場有一條輸送帶。
 
-把一疊資料卡放上輸送帶：Tom 85 分、Amy 52 分、Bob 70 分。
+把一疊品項卡放上輸送帶：全脂牛奶 8 瓶、燕麥奶 25 瓶、焦糖糖漿 3 瓶。
 
-（下一步）第一站負責「挑」。只留下及格的。Amy 的卡片被拿走了。
+（下一步）第一站負責「挑」。只留下庫存不到 10 的。燕麥奶還很多，它的卡片被拿走了。
 
-（下一步）第二站負責「改」。每一張卡片，只抄下名字。卡片上的東西變了，從一整位學生的資料，變成只有名字。
+（下一步）第二站負責「改」。每一張卡片，只抄下品名。卡片上的東西變了，從一整項原物料的資料，變成只有品名。
 
-（下一步）第三站負責「收」。把輸送帶上剩下的東西，收成一份新的清單。結果是 Tom 和 Bob。
+（下一步）第三站負責「收」。把輸送帶上剩下的東西，收成一份新的清單。結果是全脂牛奶和焦糖糖漿，這就是今天的叫貨清單。
 
-原本的那一疊資料卡沒有被改動。我們得到的是一份新的清單。
+原本的那一疊品項卡沒有被改動。我們得到的是一份新的清單。
 -->
 
 ---
@@ -650,8 +650,8 @@ for (Student s : students) {
 <v-click>
 
 ```java
-List<String> names = students.stream()
-        .filter(s -> s.getScore() >= 60)
+List<String> names = supplies.stream()
+        .filter(s -> s.getStock() < 10)
         .map(s -> s.getName())
         .toList();
 ```
@@ -661,7 +661,7 @@ List<String> names = students.stream()
 <!--
 換成程式的名字。
 
-把清單放上輸送帶，是 students.stream()。
+把清單放上輸送帶，是 supplies.stream()。
 
 （下一步）第一站，挑，是 filter。
 
@@ -669,7 +669,7 @@ List<String> names = students.stream()
 
 （下一步）第三站，收，是 toList。
 
-（下一步）連起來寫就是這樣。一站接一站，每一站前面一個點。四行做完剛才 for 迴圈的事。讀的時候從上往下：拿學生清單，挑及格的，換成名字，收成清單。
+（下一步）連起來寫就是這樣。一站接一站，每一站前面一個點。四行做完剛才 for 迴圈的事。讀的時候從上往下：拿原物料清單，挑快沒了的，換成品名，收成清單。
 
 括號裡有箭頭的寫法，下一頁說明。
 -->
@@ -679,7 +679,7 @@ List<String> names = students.stream()
 # 箭頭是什麼：Lambda
 
 ```java
-.filter(s -> s.getScore() >= 60)
+.filter(s -> s.getStock() >= 60)
 ```
 
 <v-clicks>
@@ -704,7 +704,7 @@ List<String> names = students.stream()
 
 （下一步）每一站都需要我們告訴它：要怎麼做。filter 要知道挑的標準，map 要知道怎麼改。箭頭就是用來描述做法的。
 
-（下一步）箭頭左邊的 s，代表輸送帶上的每一樣東西。名字自己取。這裡每一樣東西是一位學生，所以取 s。
+（下一步）箭頭左邊的 s，代表輸送帶上的每一樣東西。名字自己取。這裡每一樣東西是一項原物料（supply），所以取 s。
 
 （下一步）箭頭右邊，是對它做什麼。
 
@@ -719,9 +719,9 @@ List<String> names = students.stream()
 
 <v-clicks>
 
-- **兩個冒號**：`.map(Student::getName)` 和 `.map(s -> s.getName())` 完全一樣，只是更短
+- **兩個冒號**：`.map(Supply::getName)` 和 `.map(s -> s.getName())` 完全一樣，只是更短
 - **舊的收法**：`.collect(Collectors.toList())` 和 `.toList()` 做的事一樣
-- **接成一句話**：`.collect(Collectors.joining("、"))` → `"Tom、Bob"`
+- **接成一句話**：`.collect(Collectors.joining("、"))` → `"全脂牛奶、焦糖糖漿"`
 - **只要數量**：`.count()`
 
 </v-clicks>
@@ -729,8 +729,8 @@ List<String> names = students.stream()
 <v-click>
 
 ```java
-String all = students.stream().map(Student::getName).collect(Collectors.joining("、"));
-long passed = students.stream().filter(s -> s.getScore() >= 60).count();
+String all = supplies.stream().map(Supply::getName).collect(Collectors.joining("、"));
+long low = supplies.stream().filter(s -> s.getStock() < 10).count();
 ```
 
 </v-click>
@@ -738,7 +738,7 @@ long passed = students.stream().filter(s -> s.getScore() >= 60).count();
 <!--
 在別人的程式裡，還會看到幾種寫法。
 
-（下一步）兩個冒號。Student 兩個冒號 getName，和箭頭的寫法 s 箭頭 s.getName() 完全一樣，只是更短。意思是：對每一樣東西，呼叫它的 getName。這個寫法叫做方法參考。
+（下一步）兩個冒號。Supply 兩個冒號 getName，和箭頭的寫法 s 箭頭 s.getName() 完全一樣，只是更短。意思是：對每一樣東西，呼叫它的 getName。這個寫法叫做方法參考。
 
 （下一步）舊的收法。collect 括號 Collectors.toList()，和 toList() 做的事一樣。toList() 是比較新的 Java 才有的，所以舊的程式都是用前面那一種。
 
@@ -746,25 +746,25 @@ long passed = students.stream().filter(s -> s.getScore() >= 60).count();
 
 （下一步）只要數量的話，最後一站用 count()。
 
-（下一步）兩個例子。第一行，把所有學生的名字用頓號接成一句話。第二行，算出及格的人數。count 的結果型別是 long，是比較大的整數。
+（下一步）兩個例子。第一行，把所有原物料的品名用頓號接成一句話。第二行，算出快沒了的有幾項。count 的結果型別是 long，是比較大的整數。
 -->
 
 ---
 
 # 想一想
 
-<Poll question="students.stream().filter(s -> s.getScore() < 60).map(s -> s.getName()).toList() 的結果是什麼？" options="所有學生的清單|不及格學生的清單（Student）|不及格學生的名字清單（String）|不及格的人數" answer="3" />
+<Poll question="supplies.stream().filter(s -> s.getStock() >= 20).map(s -> s.getName()).toList() 的結果是什麼？" options="所有原物料的清單|庫存充足的原物料（Supply）|庫存充足的品名清單（String）|庫存充足的有幾項" answer="3" />
 
 <!--
 來想一題。
 
-這一行的結果是什麼？從左邊讀過來：學生清單放上輸送帶，filter 的條件是分數小於 60，map 換成名字，最後 toList。
+這一行的結果是什麼？從左邊讀過來：原物料清單放上輸送帶，filter 的條件是庫存大於等於 20，map 換成品名，最後 toList。
 
 （等大家作答）
 
-（下一步）答案是：不及格學生的名字清單。
+（下一步）答案是：庫存充足的品名清單。
 
-filter 留下分數小於 60 的，所以是不及格的同學。map 把每一位換成名字，所以清單裡的東西是 String，不是 Student。
+filter 留下庫存 20 以上的，所以是庫存充足的原物料。map 把每一項換成品名，所以清單裡的東西是 String，不是 Supply。
 -->
 
 ---
@@ -786,13 +786,13 @@ class: flex flex-col justify-center items-center text-center
 第二十七章學過：`findById()` 回傳的是一個信封（`Optional`），裡面可能有資料，也可能是空的。
 
 ```java {1-4|6-7}
-Student student = studentRepository.findById(id).orElse(null);
-if (student == null) {
-    throw new RuntimeException("找不到這位同學");
+Supply supply = supplyRepository.findById(id).orElse(null);
+if (supply == null) {
+    throw new RuntimeException("找不到這一項");
 }
 
-Student student = studentRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("找不到這位同學"));
+Supply supply = supplyRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("找不到這一項"));
 ```
 
 <v-clicks>
@@ -823,7 +823,7 @@ Student student = studentRepository.findById(id)
 
 （下一步）括號裡的寫法也是 Lambda。箭頭左邊的括號是空的，代表不需要任何東西。箭頭右邊是：信封是空的時候，要丟出哪一個例外。
 
-丟出例外之後，這個方法後面的程式就不會執行了。所以用了 orElseThrow，下一行開始就可以放心使用 student，它一定不是 null。
+丟出例外之後，這個方法後面的程式就不會執行了。所以用了 orElseThrow，下一行開始就可以放心使用 supply，它一定不是 null。
 -->
 
 ---
@@ -842,7 +842,7 @@ public class NotFoundException extends RuntimeException {
 
 - `extends RuntimeException`：我是一種例外
 - `super(message)`：把訊息交給上一層保管，之後用 `getMessage()` 拿得到
-- 用法：`throw new NotFoundException("找不到這位同學");`
+- 用法：`throw new NotFoundException("找不到這一項");`
 
 </v-clicks>
 
@@ -899,7 +899,7 @@ LocalDateTime now = LocalDateTime.now();            // 現在（含時、分、�
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 選哪一個？「學生的生日」只需要日期，用 <code>LocalDate</code>。「什麼時候送出的」需要精確的時間，用 <code>LocalDateTime</code>。
+💡 選哪一個？「牛奶的有效期限」只需要日期，用 <code>LocalDate</code>。「什麼時候送出的」需要精確的時間，用 <code>LocalDateTime</code>。
 </div>
 
 </v-click>
@@ -913,7 +913,7 @@ Java 處理日期和時間，常用的型別有兩種。
 
 （下一步）建立的方法。LocalDate.now() 是今天。LocalDate.of 可以指定年、月、日。LocalDateTime.now() 是現在，包含時、分、秒。
 
-（下一步）選哪一個？看需要多精確。學生的生日只需要日期，用 LocalDate。什麼時候送出的，需要精確的時間，用 LocalDateTime。
+（下一步）選哪一個？看需要多精確。牛奶的有效期限只需要日期，用 LocalDate。什麼時候送出的，需要精確的時間，用 LocalDateTime。
 -->
 
 ---
@@ -991,7 +991,7 @@ JSON 裡的日期是**文字**，格式固定：
 <!--
 這兩種型別可以直接放在 Entity 裡。
 
-例如一份作業 Homework。dueDate 是繳交期限，用 LocalDate。助理會在資料庫建立型別是 DATE 的欄位。createdAt 是建立的時間，用 LocalDateTime，資料庫的型別是 DATETIME。
+例如一份作業 Homework。dueDate 是繳交期限，用 LocalDate。資深倉管會在資料庫建立型別是 DATE 的欄位。createdAt 是建立的時間，用 LocalDateTime，資料庫的型別是 DATETIME。
 
 （下一步）那在 JSON 裡呢？第十五章說過，JSON 沒有日期這種型別。所以日期在 JSON 裡是文字，而且格式是固定的。
 
@@ -1004,15 +1004,15 @@ JSON 裡的日期是**文字**，格式固定：
 
 ```java
 String result;
-if (score >= 60) {
-    result = "及格";
+if (stock >= 20) {
+    result = "充足";
 } else {
-    result = "不及格";
+    result = "偏低";
 }
 ```
 
 ```java
-String result = score >= 60 ? "及格" : "不及格";
+String result = stock >= 20 ? "充足" : "偏低";
 ```
 
 <v-clicks>
@@ -1025,11 +1025,11 @@ String result = score >= 60 ? "及格" : "不及格";
 <!--
 最後補充一個小寫法，之後也會看到。
 
-上面是我們熟悉的 if 和 else。依照分數，決定 result 是及格還是不及格。
+上面是我們熟悉的 if 和 else。依照庫存，決定 result 是充足還是偏低。
 
 下面一行做的是同一件事。
 
-（下一步）讀法是：條件，問號，成立時的值，冒號，不成立時的值。分數大於等於 60 嗎？是的話是「及格」，不是的話是「不及格」。這個寫法叫做三元運算子。
+（下一步）讀法是：條件，問號，成立時的值，冒號，不成立時的值。庫存大於等於 20 嗎？是的話是「充足」，不是的話是「偏低」。這個寫法叫做三元運算子。
 
 （下一步）它只適合二選一、決定一個值的情況。複雜的判斷還是用 if，比較好讀。
 -->
@@ -1047,43 +1047,43 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習 1：社團清單
+# 練習 1：供應商清單
 
 ```java
-public record ClubInfo(String name, int fee, LocalDate startDate) {
+public record SupplierInfo(String name, int minOrder, LocalDate startDate) {
 }
 ```
 
-準備三個社團：吉他社（500 元）、籃球社（0 元）、攝影社（800 元），日期自己訂。請用 Stream 完成：
+準備三家供應商：綠野牧場（最低訂購 500 元）、甜蜜糖漿行（0 元，沒有門檻）、山嵐咖啡豆行（800 元），日期自己訂。請用 Stream 完成：
 
 <v-clicks>
 
-1. 找出**要收費**的社團，得到它們的**名稱清單**
-2. 算出**免費**的社團有幾個
-3. 把所有社團的名稱，用「、」接成一句話
+1. 找出**有最低訂購金額**的供應商，得到它們的**名稱清單**
+2. 算出**沒有門檻**的供應商有幾個
+3. 把所有供應商的名稱，用「、」接成一句話
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 提示：準備清單可以用 <code>List.of(…)</code>。record 拿資料是 <code>name()</code>、<code>fee()</code>。
+💡 提示：準備清單可以用 <code>List.of(…)</code>。record 拿資料是 <code>name()</code>、<code>minOrder()</code>。
 </div>
 
 </v-click>
 
 <!--
-練習一。先新增一個 record，叫做 ClubInfo。三個欄位：名稱、社費、開始招生的日期。
+練習一。先新增一個 record，叫做 SupplierInfo。三個欄位：名稱、最低訂購金額、開始合作的日期。
 
-準備三個社團：吉他社 500 元、籃球社 0 元、攝影社 800 元。日期自己訂。請用 Stream 完成三件事。
+準備三家供應商：綠野牧場 500 元、甜蜜糖漿行 0 元、山嵐咖啡豆行 800 元。日期自己訂。請用 Stream 完成三件事。
 
-（下一步）第一，找出要收費的社團，得到它們的名稱清單。
+（下一步）第一，找出有最低訂購金額的供應商，得到它們的名稱清單。
 
-（下一步）第二，算出免費的社團有幾個。
+（下一步）第二，算出沒有門檻的供應商有幾個。
 
-（下一步）第三，把所有社團的名稱，用頓號接成一句話。
+（下一步）第三，把所有供應商的名稱，用頓號接成一句話。
 
-（下一步）提示：準備清單可以用 List.of，把東西直接列在括號裡。另外別忘了 record 拿資料的方法是 name() 和 fee()，沒有 get。
+（下一步）提示：準備清單可以用 List.of，把東西直接列在括號裡。另外別忘了 record 拿資料的方法是 name() 和 minOrder()，沒有 get。
 
 請先暫停，自己試試看。
 -->
@@ -1093,31 +1093,31 @@ public record ClubInfo(String name, int fee, LocalDate startDate) {
 # 練習 1：參考答案
 
 ```java
-List<ClubInfo> clubs = List.of(
-        new ClubInfo("吉他社", 500, LocalDate.of(2026, 9, 1)),
-        new ClubInfo("籃球社", 0, LocalDate.of(2026, 9, 8)),
-        new ClubInfo("攝影社", 800, LocalDate.of(2026, 9, 15)));
+List<SupplierInfo> suppliers = List.of(
+        new SupplierInfo("綠野牧場", 500, LocalDate.of(2026, 9, 1)),
+        new SupplierInfo("甜蜜糖漿行", 0, LocalDate.of(2026, 9, 8)),
+        new SupplierInfo("山嵐咖啡豆行", 800, LocalDate.of(2026, 9, 15)));
 
-List<String> paid = clubs.stream()
-        .filter(c -> c.fee() > 0)
+List<String> withMin = suppliers.stream()
+        .filter(c -> c.minOrder() > 0)
         .map(c -> c.name())
-        .toList();                                    // [吉他社, 攝影社]
+        .toList();                                    // [綠野牧場, 山嵐咖啡豆行]
 
-long free = clubs.stream().filter(c -> c.fee() == 0).count();    // 1
+long noMin = suppliers.stream().filter(c -> c.minOrder() == 0).count();    // 1
 
-String all = clubs.stream().map(ClubInfo::name).collect(Collectors.joining("、"));
+String all = suppliers.stream().map(SupplierInfo::name).collect(Collectors.joining("、"));
 ```
 
 <!--
 參考答案。
 
-先用 List.of 準備三個社團。每一個都是 new ClubInfo，照順序放名稱、社費、日期。
+先用 List.of 準備三個供應商。每一個都是 new SupplierInfo，照順序放名稱、最低訂購金額、日期。
 
-第一題。filter 留下社費大於 0 的，map 換成名稱，toList 收起來。結果是吉他社和攝影社。
+第一題。filter 留下最低訂購金額大於 0 的，map 換成名稱，toList 收起來。結果是綠野牧場和山嵐咖啡豆行。
 
-第二題。filter 留下社費等於 0 的，最後用 count。結果是 1。
+第二題。filter 留下最低訂購金額等於 0 的，最後用 count。結果是 1。
 
-第三題。map 換成名稱，這裡用了兩個冒號的寫法。最後用 Collectors.joining 接起來。結果是「吉他社、籃球社、攝影社」。
+第三題。map 換成名稱，這裡用了兩個冒號的寫法。最後用 Collectors.joining 接起來。結果是「綠野牧場、甜蜜糖漿行、山嵐咖啡豆行」。
 -->
 
 ---
@@ -1126,16 +1126,16 @@ String all = clubs.stream().map(ClubInfo::name).collect(Collectors.joining("、"
 
 <v-clicks>
 
-1. 寫一個 enum `ClubStatus`，有兩個選項：`OPEN("招生中")`、`CLOSED("已截止")`
-2. 寫一個方法 `statusOf(ClubInfo club)`：今天已經過了 `startDate` 之後的 7 天，就是 `CLOSED`，否則是 `OPEN`
-3. 用今天學的 `Reply<T>`，做一張回覆單：代碼 200、說明「成功」、附件是吉他社的 `ClubStatus`
+1. 寫一個 enum `SupplierStatus`，有兩個選項：`TRIAL("試用中")`、`REGULAR("正式合作")`
+2. 寫一個方法 `statusOf(SupplierInfo supplier)`：今天已經過了 `startDate` 之後的 30 天，就是 `REGULAR`，否則是 `TRIAL`
+3. 用今天學的 `Reply<T>`，做一張回覆單：代碼 200、說明「成功」、附件是綠野牧場的 `SupplierStatus`
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 提示：截止日是 <code>club.startDate().plusDays(7)</code>；判斷用 <code>isAfter()</code>；二選一可以用問號和冒號。
+💡 提示：試用期的最後一天是 <code>supplier.startDate().plusDays(30)</code>；判斷用 <code>isAfter()</code>；二選一可以用問號和冒號。
 </div>
 
 </v-click>
@@ -1143,13 +1143,13 @@ String all = clubs.stream().map(ClubInfo::name).collect(Collectors.joining("、"
 <!--
 練習二，把今天其他的寫法串起來。
 
-（下一步）第一，寫一個 enum，叫做 ClubStatus。有兩個選項：OPEN 帶著「招生中」，CLOSED 帶著「已截止」。
+（下一步）第一，寫一個 enum，叫做 SupplierStatus。有兩個選項：TRIAL 帶著「試用中」，REGULAR 帶著「正式合作」。
 
-（下一步）第二，寫一個方法 statusOf，給它一個社團，回傳它的狀態。規則是：招生從 startDate 開始，為期七天。今天已經過了這七天，就是 CLOSED，否則是 OPEN。
+（下一步）第二，寫一個方法 statusOf，給它一個供應商，回傳它的狀態。規則是：新的供應商從 startDate 開始合作，前三十天是試用期。今天已經過了這三十天，就是 REGULAR，否則是 TRIAL。
 
-（下一步）第三，用今天學的 Reply，做一張回覆單。代碼 200、說明「成功」、附件是吉他社的狀態。
+（下一步）第三，用今天學的 Reply，做一張回覆單。代碼 200、說明「成功」、附件是綠野牧場的狀態。
 
-（下一步）提示：截止日是 startDate 加七天。判斷用 isAfter。二選一可以用問號和冒號的寫法。
+（下一步）提示：試用期的最後一天是 startDate 加三十天。判斷用 isAfter。二選一可以用問號和冒號的寫法。
 
 請先暫停，自己試試看。
 -->
@@ -1159,35 +1159,35 @@ String all = clubs.stream().map(ClubInfo::name).collect(Collectors.joining("、"
 # 練習 2：參考答案
 
 ```java
-public enum ClubStatus {
-    OPEN("招生中"), CLOSED("已截止");
+public enum SupplierStatus {
+    TRIAL("試用中"), REGULAR("正式合作");
 
     private final String label;
-    ClubStatus(String label) { this.label = label; }
+    SupplierStatus(String label) { this.label = label; }
     public String getLabel() { return label; }
 }
 ```
 
 ```java
-static ClubStatus statusOf(ClubInfo club) {
-    LocalDate deadline = club.startDate().plusDays(7);
-    return LocalDate.now().isAfter(deadline) ? ClubStatus.CLOSED : ClubStatus.OPEN;
+static SupplierStatus statusOf(SupplierInfo supplier) {
+    LocalDate trialEnd = supplier.startDate().plusDays(30);
+    return LocalDate.now().isAfter(trialEnd) ? SupplierStatus.REGULAR : SupplierStatus.TRIAL;
 }
 ```
 
 ```java
-Reply<ClubStatus> reply = new Reply<>(200, "成功", statusOf(clubs.get(0)));
+Reply<SupplierStatus> reply = new Reply<>(200, "成功", statusOf(suppliers.get(0)));
 System.out.println(reply.data().getLabel());
 ```
 
 <!--
 參考答案。
 
-enum ClubStatus。兩個選項各帶一個說明。下面是變數、建構子、getter。
+enum SupplierStatus。兩個選項各帶一個說明。下面是變數、建構子、getter。
 
-statusOf 方法。先算出截止日：startDate 加七天。然後用三元運算子：今天在截止日之後嗎？是的話回傳 CLOSED，不是的話回傳 OPEN。方法前面的 static，是因為我們要從 main 方法直接呼叫它，照寫就可以。
+statusOf 方法。先算出試用期的最後一天：startDate 加三十天。然後用三元運算子：今天在那一天之後嗎？是的話回傳 REGULAR，不是的話回傳 TRIAL。方法前面的 static，是因為我們要從 main 方法直接呼叫它，照寫就可以。
 
-最後做一張回覆單。標籤寫 ClubStatus，附件是吉他社的狀態。clubs.get(0) 是清單裡的第一個。
+最後做一張回覆單。標籤寫 SupplierStatus，附件是綠野牧場的狀態。suppliers.get(0) 是清單裡的第一個。
 
 印出來的時候注意：reply.data() 是 record 的寫法，沒有 get。拿到的是 enum，再呼叫 getLabel()，這是我們自己寫的 getter。
 -->
@@ -1196,7 +1196,7 @@ statusOf 方法。先算出截止日：startDate 加七天。然後用三元運�
 
 # 複習：六個寫法
 
-<Pairs left="教務處" right="Java" rows="form,勾選的欄位，不能自己亂填=code,enum|lock,護貝的小卡，一行寫完=code,record（拿資料：name()）|doc,有標籤的公文袋=code,泛型 &lt;T&gt;|machine,輸送帶：挑、改、收=code,stream().filter().map().toList()|what,信封是空的就喊停=code,orElseThrow(() -> …)|book,行事曆=code,LocalDate、LocalDateTime" />
+<Pairs left="咖啡店後場" right="Java" rows="form,勾選的欄位，不能自己亂填=code,enum|lock,護貝的小卡，一行寫完=code,record（拿資料：name()）|doc,有標籤的公文袋=code,泛型 &lt;T&gt;|machine,輸送帶：挑、改、收=code,stream().filter().map().toList()|what,信封是空的就喊停=code,orElseThrow(() -> …)|book,行事曆=code,LocalDate、LocalDateTime" />
 
 <!--
 我們用一張圖複習今天的六個寫法。

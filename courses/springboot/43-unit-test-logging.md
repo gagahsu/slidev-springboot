@@ -50,7 +50,7 @@ style: |
 
 今天的主題和「新功能」無關，而是兩個讓我們寫程式更安心的工具。
 
-第一個是單元測試：讓程式自動檢查程式。第二個是日誌：讓程式把發生過的事記下來。今天繼續使用 school 專案。
+第一個是單元測試：讓程式自動檢查程式。第二個是日誌：讓程式把發生過的事記下來。今天繼續使用 backroom 專案。
 -->
 
 ---
@@ -61,7 +61,7 @@ style: |
 
 - **為什麼要寫測試？** 改了 A，怎麼知道 B 沒有壞
 - **怎麼寫測試？** JUnit 的 `@Test` 和斷言
-- **測試組長時，不想真的進檔案室怎麼辦？** Mockito 的替身
+- **測試店長時，不想真的進倉庫怎麼辦？** Mockito 的替身
 - **程式上線後出事了，怎麼知道發生什麼？** 日誌和它的等級
 
 </v-clicks>
@@ -73,7 +73,7 @@ style: |
 
 （下一步）第二，怎麼寫測試。會用到 JUnit 的 @Test 和斷言。
 
-（下一步）第三，測試組長的時候，不想真的進檔案室怎麼辦。會用到 Mockito 的替身。
+（下一步）第三，測試店長的時候，不想真的進倉庫怎麼辦。會用到 Mockito 的替身。
 
 （下一步）第四，程式上線後出事了，怎麼知道發生什麼。答案是日誌，還有它的等級。
 -->
@@ -87,18 +87,18 @@ class: flex flex-col justify-center items-center text-center
 # 新規定上路前，先演練
 
 <!--
-先看教務處。
+先看後場。
 -->
 
 ---
 
 # 改了一個小地方
 
-教務處調整了等第的規定：「70 分以上是 C」改成「60 分以上是 C」。
+後場調整了等第的規定：「70 分以上是 C」改成「60 分以上是 C」。
 
 <v-clicks>
 
-- 組長改完，自己拿一張 65 分的成績單試了一下，沒問題，就上路了
+- 店長改完，自己拿一張 65 分的成績單試了一下，沒問題，就上路了
 - 隔天發現：90 分的同學等第變成 C 了
 - 原來改的時候，不小心動到了判斷的順序
 
@@ -113,20 +113,20 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-教務處調整了等第的規定。原本 70 分以上是 C，現在改成 60 分以上是 C。
+後場調整了等第的規定。原本 70 分以上是 C，現在改成 60 分以上是 C。
 
-（下一步）組長改完，自己拿一張 65 分的成績單試了一下。等第是 C，沒問題。就上路了。
+（下一步）店長改完，自己拿一張 65 分的成績單試了一下。等第是 C，沒問題。就上路了。
 
 （下一步）隔天發現，90 分的同學，等第變成 C 了。
 
 （下一步）原來改的時候，不小心動到了判斷的順序。
 
-（下一步）問題出在哪裡？組長只試了這次改的地方，沒有試原本就會動的地方。程式越大，改一處壞另一處的機會越高。而且每改一次，就要用 Postman 把所有功能重新試一遍，根本試不完。
+（下一步）問題出在哪裡？店長只試了這次改的地方，沒有試原本就會動的地方。程式越大，改一處壞另一處的機會越高。而且每改一次，就要用 Postman 把所有功能重新試一遍，根本試不完。
 -->
 
 ---
 
-# 教務處的做法：一份演練清單
+# 後場的做法：一份演練清單
 
 <Pairs left="用手試" right="演練清單" sign="vs" rows="you,想到什麼試什麼=doc,每一種情況都寫下來：95 分應該是 A…|no,每次都要人來做，很慢=ok,交給機器照著跑，幾秒鐘跑完|what,改完之後，容易漏掉舊的情況=ok,每次改完全部重跑，舊的情況也會檢查到" />
 
@@ -139,7 +139,7 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-教務處後來的做法，是準備一份演練清單。
+後場後來的做法，是準備一份演練清單。
 
 （下一步）用手試，是想到什麼試什麼。演練清單是把每一種情況都寫下來：95 分應該是 A，85 分應該是 B，以此類推。
 
@@ -188,10 +188,10 @@ class: flex flex-col justify-center items-center text-center
 
 ```text
 src
-├── main/java/com/example/school
-│   └── vo/ScoreVO.java                ← 正式的程式
-└── test/java/com/example/school
-    └── vo/ScoreVOTest.java            ← 測試
+├── main/java/com/example/backroom
+│   └── vo/StockVO.java                ← 正式的程式
+└── test/java/com/example/backroom
+    └── vo/StockVOTest.java            ← 測試
 ```
 
 <v-clicks>
@@ -207,7 +207,7 @@ src
 
 專案裡有兩個放程式的地方。src/main/java 放正式的程式，我們一直在寫的都在這裡。src/test/java 放測試。
 
-（下一步）測試的資料夾結構和正式的程式一樣。例如 ScoreVO 在 vo 資料夾，它的測試也放在 test 底下的 vo 資料夾。
+（下一步）測試的資料夾結構和正式的程式一樣。例如 StockVO 在 vo 資料夾，它的測試也放在 test 底下的 vo 資料夾。
 
 （下一步）命名的習慣是：要測的類別，加上 Test。
 
@@ -216,19 +216,19 @@ src
 
 ---
 
-# 測試 ScoreVO
+# 測試 StockVO
 
-在 `src/test/java` 的 `com.example.school.vo` 建立 `ScoreVOTest`：
+在 `src/test/java` 的 `com.example.backroom.vo` 建立 `StockVOTest`：
 
 ```java {1|3|5-6|7-8|9|all}
 import static org.junit.jupiter.api.Assertions.*;
 
-class ScoreVOTest {
+class StockVOTest {
 
     @Test
-    void score85_gradeIsB() {
-        ScoreVO score = new ScoreVO(85);
-        String grade = score.getLetterGrade();
+    void stock85_gradeIsB() {
+        StockVO stock = new StockVO(85);
+        String grade = stock.getStockLevel();
         assertEquals("B", grade);
     }
 }
@@ -239,17 +239,17 @@ class ScoreVOTest {
 - `assertEquals(預期的值, 實際的值)`：兩個不一樣，測試就失敗
 
 <!--
-我們先測 ScoreVO。它不需要資料庫、不需要其他類別，最適合當第一個測試。
+我們先測 StockVO。它不需要資料庫、不需要其他類別，最適合當第一個測試。
 
-在 src/test/java 的 com.example.school 底下建立 vo 資料夾，再建立 ScoreVOTest。
+在 src/test/java 的 com.example.backroom 底下建立 vo 資料夾，再建立 StockVOTest。
 
 （下一步）第一行比較特別，開頭是 import static。它讓我們可以直接寫 assertEquals 這些檢查用的方法。這一行 Eclipse 不會自動補，請自己打上去。
 
-（下一步）類別的名字是 ScoreVOTest。測試的類別不用加 public。
+（下一步）類別的名字是 StockVOTest。測試的類別不用加 public。
 
 （下一步）方法上面加 @Test，告訴 JUnit 這個方法是一個測試。測試的方法沒有回傳值，也沒有參數。方法的名字建議寫出「什麼情況、預期什麼結果」，這裡是「85 分，等第是 B」。
 
-（下一步）方法的內容分三個步驟。前兩行：準備，建立一個 85 分的 ScoreVO；執行，問它等第是什麼。
+（下一步）方法的內容分三個步驟。前兩行：準備，建立一個 85 分的 StockVO；執行，問它等第是什麼。
 
 （下一步）第三行：檢查。assertEquals 有兩個參數，前面是預期的值，後面是實際的值。兩個一樣，測試通過。不一樣，測試失敗。assert 是「斷言」的意思：我斷定結果一定是這樣。
 
@@ -260,7 +260,7 @@ class ScoreVOTest {
 
 # 執行測試
 
-在 `ScoreVOTest` 上按右鍵 → **Run As** → **JUnit Test**：
+在 `StockVOTest` 上按右鍵 → **Run As** → **JUnit Test**：
 
 <v-clicks>
 
@@ -279,7 +279,7 @@ class ScoreVOTest {
 </v-click>
 
 <!--
-怎麼執行？在 ScoreVOTest 上按右鍵，選 Run As，再選 JUnit Test。
+怎麼執行？在 StockVOTest 上按右鍵，選 Run As，再選 JUnit Test。
 
 （下一步）Eclipse 會打開一個 JUnit 視窗。看到綠色的橫條，代表全部通過。
 
@@ -296,18 +296,18 @@ class ScoreVOTest {
 
 ```java {1-4|6-9|11-14}
 @Test
-void score90_gradeIsA() {
-    assertEquals("A", new ScoreVO(90).getLetterGrade());
+void stock90_gradeIsA() {
+    assertEquals("A", new StockVO(90).getStockLevel());
 }
 
 @Test
-void score69_gradeIsF() {
-    assertEquals("F", new ScoreVO(69).getLetterGrade());
+void stock69_gradeIsF() {
+    assertEquals("F", new StockVO(69).getStockLevel());
 }
 
 @Test
-void score200_throwsException() {
-    assertThrows(IllegalArgumentException.class, () -> new ScoreVO(200));
+void stock200_throwsException() {
+    assertThrows(IllegalArgumentException.class, () -> new StockVO(200));
 }
 ```
 
@@ -328,7 +328,7 @@ void score200_throwsException() {
 
 這裡有一個新的寫法：括號、箭頭。它的意思是把後面那一段程式包起來，交給 assertThrows 去執行。assertThrows 會幫我們執行它，然後看它有沒有丟出指定的例外。有丟，測試通過。沒丟，測試失敗。
 
-現在回到一開始的故事。如果組長有這幾個測試，改完規定之後跑一遍，90 分那一個馬上就會變紅色。
+現在回到一開始的故事。如果店長有這幾個測試，改完規定之後跑一遍，90 分那一個馬上就會變紅色。
 -->
 
 ---
@@ -365,77 +365,77 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 3
-# 測試組長：請一位替身
+# 測試店長：請一位替身
 
 <!--
-ScoreVO 很好測，因為它不依賴任何人。但是 StudentService 就不一樣了。
+StockVO 很好測，因為它不依賴任何人。但是 SupplyService 就不一樣了。
 -->
 
 ---
 
-# 演練的時候，不想真的進檔案室
+# 演練的時候，不想真的進倉庫
 
-要測 `StudentService.getStudentById()`，它裡面會呼叫 `studentRepository.findById()`：
+要測 `SupplyService.getSupplyById()`，它裡面會呼叫 `supplyRepository.findById()`：
 
 <v-clicks>
 
 - 真的去查，就要啟動資料庫、裡面還要剛好有那一筆資料
 - 如果測的是刪除，資料就**真的被刪掉了**
-- 我們想檢查的是「組長的判斷對不對」，不是「檔案室有沒有正常運作」
+- 我們想檢查的是「店長的判斷對不對」，不是「倉庫有沒有正常運作」
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 做法：演練的時候，請一位<b>替身</b>假扮承辦人員。他不進檔案室，只照我們給的劇本回答。這種替身叫做 <b>Mock</b>，工具是 <b>Mockito</b>。
+💡 做法：演練的時候，請一位<b>替身</b>假扮倉管。他不進倉庫，只照我們給的劇本回答。這種替身叫做 <b>Mock</b>，工具是 <b>Mockito</b>。
 </div>
 
 </v-click>
 
 <!--
-我們想測 StudentService 的 getStudentById。但是它裡面會呼叫 studentRepository 的 findById，也就是請承辦人員去檔案室查。
+我們想測 SupplyService 的 getSupplyById。但是它裡面會呼叫 supplyRepository 的 findById，也就是請倉管去倉庫查。
 
 （下一步）如果真的去查，就要啟動資料庫，而且裡面還要剛好有那一筆資料。
 
 （下一步）如果測的是刪除，資料就真的被刪掉了。
 
-（下一步）而且我們想檢查的是「組長的判斷對不對」，不是「檔案室有沒有正常運作」。
+（下一步）而且我們想檢查的是「店長的判斷對不對」，不是「倉庫有沒有正常運作」。
 
-（下一步）所以演練的時候，我們請一位替身來假扮承辦人員。他不進檔案室，只照我們給的劇本回答。例如：「有人問你 1 號，你就回答 Judy、85 分」。這種替身叫做 Mock，幫我們產生替身的工具叫做 Mockito。
+（下一步）所以演練的時候，我們請一位替身來假扮倉管。他不進倉庫，只照我們給的劇本回答。例如：「有人問你 1 號，你就回答全脂牛奶、85 分」。這種替身叫做 Mock，幫我們產生替身的工具叫做 Mockito。
 -->
 
 ---
 
 # 準備替身
 
-在 `src/test/java` 的 `com.example.school.service` 建立 `StudentServiceTest`：
+在 `src/test/java` 的 `com.example.backroom.service` 建立 `SupplyServiceTest`：
 
 ```java {1|3-4|6-7}
 @ExtendWith(MockitoExtension.class)
-class StudentServiceTest {
+class SupplyServiceTest {
     @Mock
-    private StudentRepository studentRepository;
+    private SupplyRepository supplyRepository;
 
     @InjectMocks
-    private StudentService studentService;
+    private SupplyService supplyService;
 }
 ```
 
 - `@ExtendWith(MockitoExtension.class)`：這個測試要用 Mockito
-- `@Mock`：請 Mockito 做一位**替身**。他有 `StudentRepository` 所有的方法，但都是空的
-- `@InjectMocks`：建立一位**真的**組長，並且把上面的替身交給他用
+- `@Mock`：請 Mockito 做一位**替身**。他有 `SupplyRepository` 所有的方法，但都是空的
+- `@InjectMocks`：建立一位**真的**店長，並且把上面的替身交給他用
 
 <!--
-在 test 底下的 service 資料夾，建立 StudentServiceTest。
+在 test 底下的 service 資料夾，建立 SupplyServiceTest。
 
 （下一步）類別上面加 @ExtendWith，括號裡是 MockitoExtension.class。意思是這個測試要用 Mockito。
 
-（下一步）@Mock。請 Mockito 做一位替身。這位替身有 StudentRepository 所有的方法，但是裡面都是空的，不會真的去碰資料庫。
+（下一步）@Mock。請 Mockito 做一位替身。這位替身有 SupplyRepository 所有的方法，但是裡面都是空的，不會真的去碰資料庫。
 
-（下一步）@InjectMocks。建立一位真的組長，也就是真正的 StudentService。並且把上面的替身交給他用，取代原本的 StudentRepository。
+（下一步）@InjectMocks。建立一位真的店長，也就是真正的 SupplyService。並且把上面的替身交給他用，取代原本的 SupplyRepository。
 
-所以這個測試裡，組長是真的，承辦人員是假的。我們要測的是組長。
+所以這個測試裡，店長是真的，倉管是假的。我們要測的是店長。
 -->
 
 ---
@@ -444,35 +444,35 @@ class StudentServiceTest {
 
 ```java {3-5|6|8|10-11|all}
 @Test
-void getStudentById_found() {
-    Student po = new Student();
-    po.setId(1); po.setName("Judy"); po.setScore(85);
+void getSupplyById_found() {
+    Supply po = new Supply();
+    po.setId(1); po.setName("全脂牛奶"); po.setStock(85);
 
-    when(studentRepository.findById(1)).thenReturn(Optional.of(po));
+    when(supplyRepository.findById(1)).thenReturn(Optional.of(po));
 
-    StudentResponse res = studentService.getStudentById(1);
+    SupplyResponse res = supplyService.getSupplyById(1);
 
-    assertEquals("Judy", res.getName());
-    assertEquals("B", res.getLetterGrade());
+    assertEquals("全脂牛奶", res.getName());
+    assertEquals("B", res.getStockLevel());
 }
 ```
 
 - `when(…).thenReturn(…)`：**當**有人呼叫 `findById(1)`，**就回傳**這個信封
 - 這是劇本。上面要加 `import static org.mockito.Mockito.*;`
-- 檢查的是組長做的事：有沒有把 PO 正確抄成成績單、等第有沒有算對
+- 檢查的是店長做的事：有沒有把 PO 正確抄成成績單、等第有沒有算對
 
 <!--
 接著寫測試方法。
 
-（下一步）準備。先做一個 PO：1 號、Judy、85 分。
+（下一步）準備。先做一個 PO：1 號、全脂牛奶、85 分。
 
 （下一步）給替身劇本。when 括號裡寫「什麼情況」，thenReturn 括號裡寫「回傳什麼」。合起來是：當有人呼叫 findById(1) 的時候，就回傳這個裝著 PO 的信封。Optional.of 是把東西裝進信封。when 這個方法要在檔案最上面加一行 import static，內容寫在投影片上。
 
-（下一步）執行。呼叫真正的組長的 getStudentById(1)。組長會去問承辦人員，而承辦人員是替身，會照劇本回答。
+（下一步）執行。呼叫真正的店長的 getSupplyById(1)。店長會去問倉管，而倉管是替身，會照劇本回答。
 
-（下一步）檢查。成績單上的名字應該是 Judy，等第應該是 B。
+（下一步）檢查。成績單上的名字應該是全脂牛奶，等第應該是 B。
 
-（下一步）整個過程沒有用到資料庫。我們檢查的是組長做的事：有沒有把 PO 正確抄成成績單、等第有沒有算對。
+（下一步）整個過程沒有用到資料庫。我們檢查的是店長做的事：有沒有把 PO 正確抄成成績單、等第有沒有算對。
 -->
 
 ---
@@ -481,21 +481,21 @@ void getStudentById_found() {
 
 ```java {1-5|7-11}
 @Test
-void getStudentById_notFound() {
-    when(studentRepository.findById(99)).thenReturn(Optional.empty());
-    assertNull(studentService.getStudentById(99));
+void getSupplyById_notFound() {
+    when(supplyRepository.findById(99)).thenReturn(Optional.empty());
+    assertNull(supplyService.getSupplyById(99));
 }
 
 @Test
-void deleteStudent_callsRepository() {
-    studentService.deleteStudent(5);
-    verify(studentRepository).deleteById(5);
+void deleteSupply_callsRepository() {
+    supplyService.deleteSupply(5);
+    verify(supplyRepository).deleteById(5);
 }
 ```
 
 <v-clicks>
 
-- 找不到的情況：劇本改成回傳**空的信封**，預期組長回傳 `null`
+- 找不到的情況：劇本改成回傳**空的信封**，預期店長回傳 `null`
 - `verify(替身).方法(…)`：檢查替身的這個方法**有沒有被呼叫過**。刪除沒有回傳值，就用這個方式檢查
 
 </v-clicks>
@@ -503,29 +503,29 @@ void deleteStudent_callsRepository() {
 <!--
 再測兩種情況。
 
-上面是找不到的情況。劇本改成：有人問 99 號，就回傳空的信封。Optional.empty 是空的信封。我們預期組長會回傳 null。
+上面是找不到的情況。劇本改成：有人問 99 號，就回傳空的信封。Optional.empty 是空的信封。我們預期店長會回傳 null。
 
 （下一步）這種「不正常的情況」很值得測。因為平常用手試的時候，最容易忘記試的就是它。
 
-（下一步）下面是刪除。deleteStudent 沒有回傳值，沒有東西可以比對。這時候用 verify。它檢查的是：替身的 deleteById(5) 有沒有被呼叫過。有，就代表組長確實把刪除的工作交代下去了。而資料庫裡沒有任何東西真的被刪掉。
+（下一步）下面是刪除。deleteSupply 沒有回傳值，沒有東西可以比對。這時候用 verify。它檢查的是：替身的 deleteById(5) 有沒有被呼叫過。有，就代表店長確實把刪除的工作交代下去了。而資料庫裡沒有任何東西真的被刪掉。
 -->
 
 ---
 
 # Mockito 常用的寫法
 
-<Pairs left="演練" right="Mockito" rows="staff,做一位替身=code,@Mock|teacher,真的組長，配上替身=code,@InjectMocks|doc,劇本：問這個就答那個=code,when(…).thenReturn(…)|no,劇本：問這個就丟出例外=code,when(…).thenThrow(…)|ok,檢查替身有沒有被叫到=code,verify(替身).方法(…)" />
+<Pairs left="演練" right="Mockito" rows="staff,做一位替身=code,@Mock|teacher,真的店長，配上替身=code,@InjectMocks|doc,劇本：問這個就答那個=code,when(…).thenReturn(…)|no,劇本：問這個就丟出例外=code,when(…).thenThrow(…)|ok,檢查替身有沒有被叫到=code,verify(替身).方法(…)" />
 
 <!--
 Mockito 常用的寫法整理在這裡。
 
 （下一步）做一位替身，用 @Mock。
 
-（下一步）真的組長、配上替身，用 @InjectMocks。
+（下一步）真的店長、配上替身，用 @InjectMocks。
 
 （下一步）劇本：問這個就答那個，用 when 加 thenReturn。
 
-（下一步）劇本：問這個就丟出例外，用 when 加 thenThrow。可以用來演練「資料庫壞掉的時候，組長會怎麼反應」。
+（下一步）劇本：問這個就丟出例外，用 when 加 thenThrow。可以用來演練「資料庫壞掉的時候，店長會怎麼反應」。
 
 （下一步）檢查替身有沒有被叫到，用 verify。
 -->
@@ -538,7 +538,7 @@ Mockito 常用的寫法整理在這裡。
 
 - 專案裡原本就有一個 `SchoolApplicationTests`，上面有 `@SpringBootTest`
 - `@SpringBootTest`：測試時把**整個** Spring Boot 啟動起來（包含連資料庫）。最接近真實，但是慢
-- `@WebMvcTest(StudentController.class)`：只啟動 Controller 這一層，搭配 `MockMvc` 模擬發請求、`@MockitoBean` 做 Service 的替身
+- `@WebMvcTest(SupplyController.class)`：只啟動 Controller 這一層，搭配 `MockMvc` 模擬發請求、`@MockitoBean` 做 Service 的替身
 - 這類同時檢查好幾個部分的測試，叫做**整合測試**
 
 </v-clicks>
@@ -569,12 +569,12 @@ Mockito 常用的寫法整理在這裡。
 
 # 想一想
 
-<Poll question="測試 StudentService 的時候，為什麼要把 StudentRepository 換成替身（Mock）？" options="因為 Repository 寫錯了|為了只檢查 Service 自己的邏輯，不必依賴真的資料庫|因為 JPA 不能測試|替身跑起來比較好看" answer="2" />
+<Poll question="測試 SupplyService 的時候，為什麼要把 SupplyRepository 換成替身（Mock）？" options="因為 Repository 寫錯了|為了只檢查 Service 自己的邏輯，不必依賴真的資料庫|因為 JPA 不能測試|替身跑起來比較好看" answer="2" />
 
 <!--
 確認一下。
 
-測試 StudentService 的時候，為什麼要把 StudentRepository 換成替身？
+測試 SupplyService 的時候，為什麼要把 SupplyRepository 換成替身？
 
 （等大家作答）
 
@@ -609,7 +609,7 @@ class: flex flex-col justify-center items-center text-center
 
 <v-click>
 
-教務處的做法是寫**值班日誌**：幾點、誰、辦了什麼、結果如何。出事的時候翻日誌，就能還原經過。
+後場的做法是寫**值班日誌**：幾點、誰、辦了什麼、結果如何。出事的時候翻日誌，就能還原經過。
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
 💡 程式的值班日誌叫做 <b>Log</b>（日誌）。它是上線之後，了解程式發生什麼事最主要的依據。
@@ -626,7 +626,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）隔天有人來問：昨天晚上我新增的同學怎麼不見了？我們要怎麼知道昨天晚上發生了什麼？
 
-（下一步）教務處的做法是寫值班日誌。幾點、誰、辦了什麼、結果如何，都記下來。出事的時候翻日誌，就能還原經過。
+（下一步）後場的做法是寫值班日誌。幾點、誰、辦了什麼、結果如何，都記下來。出事的時候翻日誌，就能還原經過。
 
 程式的值班日誌叫做 Log，中文是日誌。它是上線之後，了解程式發生什麼事最主要的依據。
 
@@ -635,18 +635,18 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 在組長身上放一本日誌
+# 在店長身上放一本日誌
 
 ```java {3-4|8|14}
 @Service
-public class StudentService {
+public class SupplyService {
     private static final Logger log =
-            LoggerFactory.getLogger(StudentService.class);
+            LoggerFactory.getLogger(SupplyService.class);
 
-    public StudentResponse createStudent(CreateStudentRequest req) {
-        log.debug("準備新增學生，name={}, score={}", req.getName(), req.getScore());
+    public SupplyResponse createSupply(CreateSupplyRequest req) {
+        log.debug("準備新增學生，name={}, stock={}", req.getName(), req.getStock());
         // …（中間不變）
-        Student saved = studentRepository.save(po);
+        Supply saved = supplyRepository.save(po);
         log.info("學生新增成功，id={}", saved.getId());
         return toResponse(saved);
     }
@@ -657,7 +657,7 @@ public class StudentService {
 - `log.info("…{}…", 值)`：寫一筆日誌。`{}` 是空格，後面的值會照順序填進去
 
 <!--
-怎麼寫日誌？打開 StudentService。
+怎麼寫日誌？打開 SupplyService。
 
 （下一步）先在類別的最上面加這兩行，準備一本屬於這個類別的日誌。這是固定的寫法，只有最後括號裡的類別名稱要換成自己的。import 的時候要注意，Logger 和 LoggerFactory 都請選 org.slf4j 開頭的。
 
@@ -667,7 +667,7 @@ public class StudentService {
 
 訊息裡的大括號是空格，後面的值會照順序填進去。第一個大括號填第一個值，第二個填第二個。這和 SQL 留空格的想法很像。請用這種寫法，不要用加號把字串接起來。
 
-另外提醒：日誌裡不要記敏感的資料。所以這裡沒有把身分證字號寫進去。
+另外提醒：日誌裡不要記敏感的資料。所以這裡沒有把合約編號寫進去。
 -->
 
 ---
@@ -687,7 +687,7 @@ public class StudentService {
 ```java
 @Slf4j
 @Service
-public class StudentService {
+public class SupplyService {
     // 不用自己寫 Logger 那兩行，直接用 log.info(…)
 }
 ```
@@ -703,7 +703,7 @@ Lombok 的 `@Slf4j` 會自動幫我們準備好 `log`。
 
 （下一步）Logback，是實際把日誌印出來、寫進檔案的工具。Spring Boot 預設用它。
 
-（下一步）兩個分開的好處是：以後想換別的日誌工具，程式一行都不用改。這和三層架構裡，換承辦人員不用改組長，是同樣的道理。
+（下一步）兩個分開的好處是：以後想換別的日誌工具，程式一行都不用改。這和三層架構裡，換倉管不用改店長，是同樣的道理。
 
 （下一步）還有一個捷徑。我們的專案有 Lombok。在類別上面加 @Slf4j，Lombok 就會自動幫我們準備好那個叫 log 的變數，不用自己寫那兩行。兩種寫法效果一樣，選一種用就可以。
 -->
@@ -772,15 +772,15 @@ Lombok 的 `@Slf4j` 會自動幫我們準備好 `log`。
 
 ```properties {1|2|3|4}
 logging.level.root=INFO
-logging.level.com.example.school.service=DEBUG
+logging.level.com.example.backroom.service=DEBUG
 logging.level.org.hibernate.SQL=DEBUG
-logging.file.name=logs/school.log
+logging.file.name=logs/backroom.log
 ```
 
 - 第 1 行：整個專案的等級，預設就是 `INFO`
 - 第 2 行：只有 `service` 資料夾底下的類別，調成 `DEBUG`
 - 第 3 行：別人的套件也能調。這一行會印出 JPA 執行的 SQL
-- 第 4 行：除了 console，也寫進專案資料夾下的 `logs/school.log`
+- 第 4 行：除了 console，也寫進專案資料夾下的 `logs/backroom.log`
 
 <!--
 日誌的設定寫在 application.properties。
@@ -791,7 +791,7 @@ logging.file.name=logs/school.log
 
 （下一步）第三行，別人的套件也能調。這一行會印出 JPA 執行的 SQL，效果和以前設定的 show-sql 類似。
 
-（下一步）第四行，logging.file.name，指定一個檔案。加了之後，日誌除了印在 console，也會寫進專案資料夾底下的 logs/school.log。
+（下一步）第四行，logging.file.name，指定一個檔案。加了之後，日誌除了印在 console，也會寫進專案資料夾底下的 logs/backroom.log。
 
 重新啟動，新增一位同學。console 會多出兩行我們寫的日誌，前面有時間、等級、類別名稱。再打開 logs 資料夾，可以看到同樣的內容。在 Eclipse 的專案上按 F5 重新整理，才看得到新的資料夾。
 -->
@@ -862,11 +862,11 @@ class: flex flex-col justify-center items-center text-center
 
 # 練習 1：幫修改功能寫測試
 
-在 `StudentServiceTest` 裡，替 `updateStudent()` 寫兩個測試：
+在 `SupplyServiceTest` 裡，替 `updateSupply()` 寫兩個測試：
 
 <v-clicks>
 
-- **找不到**：劇本讓 `findById(99)` 回傳空的信封 → 預期 `updateStudent(99, req)` 回傳 `null`
+- **找不到**：劇本讓 `findById(99)` 回傳空的信封 → 預期 `updateSupply(99, req)` 回傳 `null`
 - **成績不合法**：劇本讓 `findById(1)` 回傳一位同學，`req` 的成績是 `200` → 預期丟出 `IllegalArgumentException`
 
 </v-clicks>
@@ -874,19 +874,19 @@ class: flex flex-col justify-center items-center text-center
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-✅ 兩個都是綠色才算完成。提示：<code>req</code> 是 <code>new CreateStudentRequest()</code> 之後用 setter 設定。
+✅ 兩個都是綠色才算完成。提示：<code>req</code> 是 <code>new CreateSupplyRequest()</code> 之後用 setter 設定。
 </div>
 
 </v-click>
 
 <!--
-練習一。在 StudentServiceTest 裡，替修改的方法 updateStudent 寫兩個測試。
+練習一。在 SupplyServiceTest 裡，替修改的方法 updateSupply 寫兩個測試。
 
-（下一步）第一個，找不到的情況。劇本讓 findById(99) 回傳空的信封。預期 updateStudent(99, req) 回傳 null。
+（下一步）第一個，找不到的情況。劇本讓 findById(99) 回傳空的信封。預期 updateSupply(99, req) 回傳 null。
 
 （下一步）第二個，成績不合法的情況。劇本讓 findById(1) 回傳一位同學。req 的成績設成 200。預期會丟出 IllegalArgumentException。
 
-（下一步）兩個都是綠色才算完成。提示：req 是 new 一個 CreateStudentRequest 之後，用 setter 設定內容。
+（下一步）兩個都是綠色才算完成。提示：req 是 new 一個 CreateSupplyRequest 之後，用 setter 設定內容。
 
 請先暫停，自己試試看。
 -->
@@ -897,55 +897,55 @@ class: flex flex-col justify-center items-center text-center
 
 ```java
 @Test
-void updateStudent_notFound() {
-    when(studentRepository.findById(99)).thenReturn(Optional.empty());
-    CreateStudentRequest req = new CreateStudentRequest();
-    req.setName("Judy"); req.setScore(90);
+void updateSupply_notFound() {
+    when(supplyRepository.findById(99)).thenReturn(Optional.empty());
+    CreateSupplyRequest req = new CreateSupplyRequest();
+    req.setName("全脂牛奶"); req.setStock(90);
 
-    assertNull(studentService.updateStudent(99, req));
+    assertNull(supplyService.updateSupply(99, req));
 }
 
 @Test
-void updateStudent_invalidScore() {
-    when(studentRepository.findById(1)).thenReturn(Optional.of(new Student()));
-    CreateStudentRequest req = new CreateStudentRequest();
-    req.setName("Judy"); req.setScore(200);
+void updateSupply_invalidStock() {
+    when(supplyRepository.findById(1)).thenReturn(Optional.of(new Supply()));
+    CreateSupplyRequest req = new CreateSupplyRequest();
+    req.setName("全脂牛奶"); req.setStock(200);
 
     assertThrows(IllegalArgumentException.class,
-            () -> studentService.updateStudent(1, req));
+            () -> supplyService.updateSupply(1, req));
 }
 ```
 
 <!--
 參考答案。
 
-第一個測試。劇本是回傳空的信封。準備一個 req。呼叫 updateStudent，用 assertNull 檢查結果是 null。
+第一個測試。劇本是回傳空的信封。準備一個 req。呼叫 updateSupply，用 assertNull 檢查結果是 null。
 
-第二個測試。劇本是回傳一個裝著 Student 的信封，內容不重要，所以直接 new 一個空的。req 的成績設成 200。用 assertThrows 檢查會丟出 IllegalArgumentException。
+第二個測試。劇本是回傳一個裝著 Supply 的信封，內容不重要，所以直接 new 一個空的。req 的成績設成 200。用 assertThrows 檢查會丟出 IllegalArgumentException。
 
-第二個測試其實還可以多檢查一件事：成績不合法的時候，組長不應該存檔。可以再加一行 verify(studentRepository, never()).save(any())，意思是「save 從來沒有被呼叫過」。有興趣的同學可以試試看。
+第二個測試其實還可以多檢查一件事：成績不合法的時候，店長不應該存檔。可以再加一行 verify(supplyRepository, never()).save(any())，意思是「save 從來沒有被呼叫過」。有興趣的同學可以試試看。
 -->
 
 ---
 
 # 練習 2：幫刪除和查詢加上日誌
 
-1. 在 `StudentService` 準備好 `log`（自己寫兩行，或用 `@Slf4j`）
-2. `getStudentById()`：查不到的時候，寫一筆 **WARN**：「查不到學生，id=…」
-3. `deleteStudent()`：刪除之後，寫一筆 **INFO**：「已刪除學生，id=…」
-4. `application.properties`：`service` 資料夾調成 `DEBUG`，並且輸出到 `logs/school.log`
+1. 在 `SupplyService` 準備好 `log`（自己寫兩行，或用 `@Slf4j`）
+2. `getSupplyById()`：查不到的時候，寫一筆 **WARN**：「查不到學生，id=…」
+3. `deleteSupply()`：刪除之後，寫一筆 **INFO**：「已刪除學生，id=…」
+4. `application.properties`：`service` 資料夾調成 `DEBUG`，並且輸出到 `logs/backroom.log`
 5. 用 Postman 查一個不存在的編號、刪除一位同學，確認 console 和檔案裡都有紀錄
 
 <!--
 練習二，日誌。
 
-第一，在 StudentService 準備好 log。可以自己寫那兩行，或是用 @Slf4j。
+第一，在 SupplyService 準備好 log。可以自己寫那兩行，或是用 @Slf4j。
 
-第二，getStudentById 查不到的時候，寫一筆 WARN，內容是「查不到學生」加上編號。
+第二，getSupplyById 查不到的時候，寫一筆 WARN，內容是「查不到學生」加上編號。
 
-第三，deleteStudent 刪除之後，寫一筆 INFO，內容是「已刪除學生」加上編號。
+第三，deleteSupply 刪除之後，寫一筆 INFO，內容是「已刪除學生」加上編號。
 
-第四，在 application.properties 把 service 資料夾調成 DEBUG，並且輸出到 logs/school.log。
+第四，在 application.properties 把 service 資料夾調成 DEBUG，並且輸出到 logs/backroom.log。
 
 第五，用 Postman 查一個不存在的編號，再刪除一位同學。確認 console 和檔案裡都有紀錄。
 
@@ -957,8 +957,8 @@ void updateStudent_invalidScore() {
 # 練習 2：參考答案
 
 ```java
-public StudentResponse getStudentById(Integer id) {
-    Student po = studentRepository.findById(id).orElse(null);
+public SupplyResponse getSupplyById(Integer id) {
+    Supply po = supplyRepository.findById(id).orElse(null);
     if (po == null) {
         log.warn("查不到學生，id={}", id);
         return null;
@@ -966,23 +966,23 @@ public StudentResponse getStudentById(Integer id) {
     return toResponse(po);
 }
 
-public void deleteStudent(Integer id) {
-    studentRepository.deleteById(id);
+public void deleteSupply(Integer id) {
+    supplyRepository.deleteById(id);
     log.info("已刪除學生，id={}", id);
 }
 ```
 
 ```properties
-logging.level.com.example.school.service=DEBUG
-logging.file.name=logs/school.log
+logging.level.com.example.backroom.service=DEBUG
+logging.file.name=logs/backroom.log
 ```
 
 <!--
 參考答案。
 
-getStudentById，在回傳 null 之前加一行 log.warn。查不到資料不算程式出錯，但是值得注意，所以用 WARN。
+getSupplyById，在回傳 null 之前加一行 log.warn。查不到資料不算程式出錯，但是值得注意，所以用 WARN。
 
-deleteStudent，刪除之後加一行 log.info。刪除是重要的動作，值得留下紀錄，所以用 INFO。
+deleteSupply，刪除之後加一行 log.info。刪除是重要的動作，值得留下紀錄，所以用 INFO。
 
 設定檔加兩行：service 資料夾調成 DEBUG，輸出到檔案。
 
@@ -991,16 +991,16 @@ deleteStudent，刪除之後加一行 log.info。刪除是重要的動作，值�
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="doc,演練清單：這個情況應該是這個結果=code,單元測試：@Test + assertEquals…|staff,演練時假扮承辦人員的替身=code,Mock：@Mock、@InjectMocks|form,給替身的劇本=code,when(…).thenReturn(…)|book,值班日誌=code,Log：log.info(…)、log.warn(…)|what,日誌要記多細=code,等級：DEBUG < INFO < WARN < ERROR" />
+<Pairs left="咖啡店後場" right="程式" rows="doc,演練清單：這個情況應該是這個結果=code,單元測試：@Test + assertEquals…|staff,演練時假扮倉管的替身=code,Mock：@Mock、@InjectMocks|form,給替身的劇本=code,when(…).thenReturn(…)|book,值班日誌=code,Log：log.info(…)、log.warn(…)|what,日誌要記多細=code,等級：DEBUG < INFO < WARN < ERROR" />
 
 <!--
 我們用一張圖複習今天的內容。
 
 （下一步）演練清單，是單元測試：@Test 加上各種斷言。
 
-（下一步）演練時假扮承辦人員的替身，是 Mock。
+（下一步）演練時假扮倉管的替身，是 Mock。
 
 （下一步）給替身的劇本，是 when 加 thenReturn。
 

@@ -48,7 +48,7 @@ style: |
 <!--
 大家好，歡迎來到第四十六章，也是新單元「安全與微服務」的第一章。
 
-到目前為止，我們的 school 專案功能越來越多，但是有一個很大的問題：任何人都可以呼叫任何一個 API。
+到目前為止，我們的 backroom 專案功能越來越多，但是有一個很大的問題：任何人都可以呼叫任何一個 API。
 
 今天要請一位警衛來站在校門口。這位警衛的名字叫做 Spring Security。
 -->
@@ -89,11 +89,11 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 現在的教務處，誰都能進來
+# 現在的後場，誰都能進來
 
 <v-clicks>
 
-- 校門沒有人看守，任何人都可以走進教務處
+- 校門沒有人看守，任何人都可以走進後場
 - 路過的人說「幫我把 3 號同學的成績改成 100 分」，櫃台就照辦了
 - 也可以說「把 5 號同學的資料刪掉」
 
@@ -102,7 +102,7 @@ class: flex flex-col justify-center items-center text-center
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 我們的 <code>school</code> 專案現在就是這樣。只要知道網址，任何人都能送出 <code>PUT /students/3</code> 或 <code>DELETE /students/5</code>。
+⚠️ 我們的 <code>backroom</code> 專案現在就是這樣。只要知道網址，任何人都能送出 <code>PUT /supplies/3</code> 或 <code>DELETE /supplies/5</code>。
 </div>
 
 </v-click>
@@ -110,13 +110,13 @@ class: flex flex-col justify-center items-center text-center
 <!--
 想像一下，校門沒有人看守。
 
-（下一步）任何人都可以走進教務處。
+（下一步）任何人都可以走進後場。
 
 （下一步）一個路過的人走到櫃台說：幫我把三號同學的成績改成一百分。櫃台就照辦了。
 
 （下一步）他也可以說：把五號同學的資料刪掉。櫃台一樣照辦。
 
-（下一步）聽起來很誇張，但是我們的 school 專案現在就是這樣。只要知道網址，任何人都能送出 PUT /students/3，或是 DELETE /students/5。程式不會問他是誰。
+（下一步）聽起來很誇張，但是我們的 backroom 專案現在就是這樣。只要知道網址，任何人都能送出 PUT /supplies/3，或是 DELETE /supplies/5。程式不會問他是誰。
 -->
 
 ---
@@ -128,11 +128,11 @@ class: flex flex-col justify-center items-center text-center
 <!--
 學校請了一位警衛，站在校門口。
 
-Tom 來到校門口，想進學校辦事。
+燕麥奶來到校門口，想進學校辦事。
 
-（下一步）第一關。警衛說：請出示學生證。Tom 拿出學生證，警衛確認他是 Tom。這一關問的是：你是誰。
+（下一步）第一關。警衛說：請出示學生證。燕麥奶拿出學生證，警衛確認他是燕麥奶。這一關問的是：你是誰。
 
-（下一步）第二關。警衛翻開名冊，查到 Tom 的身分是學生。這一關問的是：你這個身分可以做什麼。
+（下一步）第二關。警衛翻開名冊，查到燕麥奶的身分是學生。這一關問的是：你這個身分可以做什麼。
 
 （下一步）結果是：學生可以到櫃台查成績，但是不能進成績室改成績。成績室只有老師可以進去。
 
@@ -154,13 +154,13 @@ Tom 來到校門口，想進學校辦事。
 </v-click>
 
 <!--
-同一張圖，換成程式的名字。Tom 是使用者，學生證是他的帳號和密碼。警衛是 Spring Security。
+同一張圖，換成程式的名字。燕麥奶是使用者，學生證是他的帳號和密碼。警衛是 Spring Security。
 
 （下一步）第一關，確認你是誰，叫做認證，英文是 Authentication。
 
 （下一步）第二關，確認你能做什麼，叫做授權，英文是 Authorization。這兩個英文字長得很像，開頭都是 Auth。記法是：認證在前、授權在後，先認人、再給權限。
 
-（下一步）查成績是 GET /students，學生可以做，回覆 200。改成績是 PUT /students/1，學生不能做，回覆 403。
+（下一步）查成績是 GET /supplies，學生可以做，回覆 200。改成績是 PUT /supplies/1，學生不能做，回覆 403。
 
 （下一步）兩關擋下來的時候，狀態碼不一樣。第一關沒過，也就是不知道你是誰，是 401。這個狀態碼我們在第四十二章用過。第二關沒過，知道你是誰，但是你不能做這件事，是 403。
 -->
@@ -189,18 +189,18 @@ Tom 來到校門口，想進學校辦事。
 
 # 想一想
 
-<Poll question="Tom 出示了學生證，警衛也確認是他本人。但是他想進成績室，被擋了下來。他是在哪一關被擋的？" options="認證（第一關）|授權（第二關）|兩關都沒過|他根本沒遇到警衛" answer="2" />
+<Poll question="燕麥奶出示了學生證，警衛也確認是他本人。但是他想進成績室，被擋了下來。他是在哪一關被擋的？" options="認證（第一關）|授權（第二關）|兩關都沒過|他根本沒遇到警衛" answer="2" />
 
 <!--
 來想一題。
 
-Tom 出示了學生證，警衛也確認是他本人。但是他想進成績室，被擋了下來。他是在哪一關被擋的？
+燕麥奶出示了學生證，警衛也確認是他本人。但是他想進成績室，被擋了下來。他是在哪一關被擋的？
 
 （等大家作答）
 
 （下一步）答案是：授權，第二關。
 
-警衛已經知道他是 Tom，所以認證通過了。擋下他的原因是「學生不能進成績室」，這是授權的問題。狀態碼會是 403。
+警衛已經知道他是燕麥奶，所以認證通過了。擋下他的原因是「學生不能進成績室」，這是授權的問題。狀態碼會是 403。
 -->
 
 ---
@@ -247,7 +247,7 @@ implementation 'org.springframework.boot:spring-boot-starter-security'
 
 # 什麼都還沒設定，全部都鎖起來了
 
-重新啟動，用 Postman 送 `GET /students`：
+重新啟動，用 Postman 送 `GET /supplies`：
 
 <v-clicks>
 
@@ -266,7 +266,7 @@ Using generated security password: 3d9b2c47-e1a0-4f28-9c01-0a1b2c3d4e5f
 </v-click>
 
 <!--
-重新啟動專案，用 Postman 送 GET /students。
+重新啟動專案，用 Postman 送 GET /supplies。
 
 （下一步）得到 401。原本可以用的 API，現在全部都要登入才能用。
 
@@ -286,7 +286,7 @@ Using generated security password: 3d9b2c47-e1a0-4f28-9c01-0a1b2c3d4e5f
 1. 在 Postman 點 **Authorization** 頁籤
 2. Auth Type 選 **Basic Auth**
 3. Username 填 `user`，Password 貼上剛才那一串密碼
-4. 再送一次 `GET /students` → **200**
+4. 再送一次 `GET /supplies` → **200**
 
 </v-clicks>
 
@@ -307,7 +307,7 @@ Using generated security password: 3d9b2c47-e1a0-4f28-9c01-0a1b2c3d4e5f
 
 （下一步）第三步，Username 填 user，Password 貼上剛才那一串密碼。
 
-（下一步）第四步，再送一次 GET /students。這次得到 200，資料回來了。
+（下一步）第四步，再送一次 GET /supplies。這次得到 200，資料回來了。
 
 （下一步）這個方式叫做 Basic Auth。每一次請求，Postman 都會把帳號和密碼放在一個名叫 Authorization 的 Header 裡一起送出。就像每次進校門，都要拿出學生證給警衛看。它是最簡單的方式，今天先用它。下一章會學另一種方式。
 -->
@@ -379,14 +379,14 @@ public class SecurityConfig {
 
 ```java {2|3|4|5}
 .authorizeHttpRequests(auth -> auth
-    .requestMatchers(HttpMethod.GET, "/clubs/**").permitAll()
-    .requestMatchers(HttpMethod.GET, "/students/**").authenticated()
-    .requestMatchers("/students/**").hasRole("TEACHER")
+    .requestMatchers(HttpMethod.GET, "/suppliers/**").permitAll()
+    .requestMatchers(HttpMethod.GET, "/supplies/**").authenticated()
+    .requestMatchers("/supplies/**").hasRole("TEACHER")
     .anyRequest().authenticated()
 )
 ```
 
-- 查社團：公開，任何人都可以（校門口的社團海報）
+- 查供應商：公開，任何人都可以（校門口的供應商海報）
 - 查學生：要登入，學生和老師都可以
 - 學生資料的其他動作（新增、修改、刪除）：只有老師
 - 其餘沒提到的：一律要登入
@@ -396,7 +396,7 @@ public class SecurityConfig {
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 <code>/students/**</code> 的兩個星號代表「這個路徑，以及它底下的所有路徑」，所以 <code>/students</code> 和 <code>/students/3</code> 都算。
+💡 <code>/supplies/**</code> 的兩個星號代表「這個路徑，以及它底下的所有路徑」，所以 <code>/supplies</code> 和 <code>/supplies/3</code> 都算。
 </div>
 
 </v-click>
@@ -404,15 +404,15 @@ public class SecurityConfig {
 <!--
 把 authorizeHttpRequests 那一行，換成真正的規則。每一行都是 requestMatchers 加上一個結果。requestMatchers 的意思是：符合這個條件的請求。
 
-（下一步）第一條。方法是 GET、路徑是 /clubs 開頭的請求，permitAll，任何人都可以。就像校門口貼的社團海報，校外的人也能看。
+（下一步）第一條。方法是 GET、路徑是 /suppliers 開頭的請求，permitAll，任何人都可以。就像校門口貼的供應商海報，校外的人也能看。
 
-（下一步）第二條。GET /students 開頭的請求，authenticated，要登入。學生和老師都可以查。
+（下一步）第二條。GET /supplies 開頭的請求，authenticated，要登入。學生和老師都可以查。
 
-（下一步）第三條。這一條沒有寫方法，代表 /students 的所有方法。hasRole TEACHER，只有身分是老師的人可以。GET 已經在上一條處理掉了，所以這一條實際上管的是新增、修改和刪除。
+（下一步）第三條。這一條沒有寫方法，代表 /supplies 的所有方法。hasRole TEACHER，只有身分是老師的人可以。GET 已經在上一條處理掉了，所以這一條實際上管的是新增、修改和刪除。
 
 （下一步）最後一條。anyRequest，其餘沒提到的請求，一律要登入。這一條是保底，新加的 API 忘了寫規則，也不會變成公開。
 
-（下一步）路徑裡的兩個星號，代表這個路徑，以及它底下的所有路徑。所以 /students 和 /students/3 都算。
+（下一步）路徑裡的兩個星號，代表這個路徑，以及它底下的所有路徑。所以 /supplies 和 /supplies/3 都算。
 -->
 
 ---
@@ -458,15 +458,15 @@ requestMatchers 後面可以接的結果，常用的有四種。
 
 <v-clicks>
 
-- `GET /students/3`：第二條就對到了 → 要登入
-- `PUT /students/3`：第二條不符合（不是 GET），第三條對到 → 只有老師
+- `GET /supplies/3`：第二條就對到了 → 要登入
+- `PUT /supplies/3`：第二條不符合（不是 GET），第三條對到 → 只有老師
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 如果把第三條搬到第二條前面，<code>GET /students/3</code> 會先對到「只有老師」，學生就查不到成績了。<b>範圍小的規則要寫在前面，範圍大的寫在後面。</b>
+⚠️ 如果把第三條搬到第二條前面，<code>GET /supplies/3</code> 會先對到「只有老師」，學生就查不到成績了。<b>範圍小的規則要寫在前面，範圍大的寫在後面。</b>
 </div>
 
 </v-click>
@@ -476,29 +476,29 @@ requestMatchers 後面可以接的結果，常用的有四種。
 
 警衛拿到一個請求，會從第一條開始往下對。對到的第一條就算數，後面的不看了。
 
-（下一步）例如 GET /students/3。第一條是社團，不符合。第二條，GET 加上 /students 開頭，對到了。結果是要登入。
+（下一步）例如 GET /supplies/3。第一條是供應商，不符合。第二條，GET 加上 /supplies 開頭，對到了。結果是要登入。
 
-（下一步）PUT /students/3。第二條要求 GET，不符合。第三條，/students 開頭、任何方法，對到了。結果是只有老師。
+（下一步）PUT /supplies/3。第二條要求 GET，不符合。第三條，/supplies 開頭、任何方法，對到了。結果是只有老師。
 
-（下一步）如果把第三條搬到第二條前面會怎樣？GET /students/3 會先對到「只有老師」，學生就查不到成績了。所以請記得：範圍小的規則要寫在前面，範圍大的寫在後面。anyRequest 範圍最大，永遠放最後。
+（下一步）如果把第三條搬到第二條前面會怎樣？GET /supplies/3 會先對到「只有老師」，學生就查不到成績了。所以請記得：範圍小的規則要寫在前面，範圍大的寫在後面。anyRequest 範圍最大，永遠放最後。
 -->
 
 ---
 
 # 想一想
 
-<Poll question="照剛才的四條規則，一位已經登入的「學生」送出 DELETE /students/5，會得到什麼？" options="200，刪除成功|401，因為沒有登入|403，因為身分不是老師|404，找不到這個網址" answer="3" />
+<Poll question="照剛才的四條規則，一位已經登入的「學生」送出 DELETE /supplies/5，會得到什麼？" options="200，刪除成功|401，因為沒有登入|403，因為身分不是老師|404，找不到這個網址" answer="3" />
 
 <!--
 來想一題。
 
-照剛才的四條規則，一位已經登入的學生送出 DELETE /students/5，會得到什麼？
+照剛才的四條規則，一位已經登入的學生送出 DELETE /supplies/5，會得到什麼？
 
 （等大家作答）
 
 （下一步）答案是 403。
 
-DELETE /students/5 會對到第三條，只有老師可以。他已經登入，所以不是 401。他的身分是學生，不是老師，所以是 403。
+DELETE /supplies/5 會對到第三條，只有老師可以。他已經登入，所以不是 401。他的身分是學生，不是老師，所以是 403。
 -->
 
 ---
@@ -707,26 +707,26 @@ public UserDetailsService userDetailsService(PasswordEncoder encoder) {
 
 <v-clicks>
 
-- 不帶帳號，`GET /clubs` → **200**（公開）
-- 不帶帳號，`GET /students` → **401**（第一關沒過）
-- `tom` / `tom123`，`GET /students` → **200**
-- `tom` / `tom123`，`DELETE /students/1` → **403**（第二關沒過）
-- `amy` / `amy123`，`DELETE /students/1` → **200**
+- 不帶帳號，`GET /suppliers` → **200**（公開）
+- 不帶帳號，`GET /supplies` → **401**（第一關沒過）
+- `tom` / `tom123`，`GET /supplies` → **200**
+- `tom` / `tom123`，`DELETE /supplies/1` → **403**（第二關沒過）
+- `amy` / `amy123`，`DELETE /supplies/1` → **200**
 
 </v-clicks>
 
 <!--
 重新啟動，在 Postman 的 Authorization 頁籤換不同的帳號試試看。
 
-（下一步）不帶帳號，Auth Type 選 No Auth。GET /clubs，得到 200。因為社團是公開的。
+（下一步）不帶帳號，Auth Type 選 No Auth。GET /suppliers，得到 200。因為供應商是公開的。
 
-（下一步）一樣不帶帳號，GET /students，得到 401。第一關沒過，警衛不知道你是誰。
+（下一步）一樣不帶帳號，GET /supplies，得到 401。第一關沒過，警衛不知道你是誰。
 
-（下一步）換成 tom 的帳號密碼，GET /students，得到 200。
+（下一步）換成 tom 的帳號密碼，GET /supplies，得到 200。
 
-（下一步）一樣用 tom，DELETE /students/1，得到 403。第二關沒過，學生不能刪除資料。
+（下一步）一樣用 tom，DELETE /supplies/1，得到 403。第二關沒過，學生不能刪除資料。
 
-（下一步）換成 amy 的帳號密碼，DELETE /students/1，得到 200。老師可以。
+（下一步）換成 amy 的帳號密碼，DELETE /supplies/1，得到 200。老師可以。
 
 四條規則都照我們寫的運作了。
 -->
@@ -737,7 +737,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 6
-# 把名冊放進檔案室：資料庫的帳號
+# 把名冊放進倉庫：資料庫的帳號
 
 <!--
 帳號寫死在程式裡不實用。真正的系統，帳號是放在資料庫裡的。
@@ -759,7 +759,7 @@ class: flex flex-col justify-center items-center text-center
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 這四層的分工，和第三十九章的 <code>Student</code> 完全一樣。新的東西只有一個：<code>AccountService</code> 要告訴警衛「怎麼從資料庫查出一個帳號」。
+💡 這四層的分工，和第三十九章的 <code>Supply</code> 完全一樣。新的東西只有一個：<code>AccountService</code> 要告訴警衛「怎麼從資料庫查出一個帳號」。
 </div>
 
 </v-click>
@@ -775,7 +775,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）controller 裡的 AccountController，提供註冊的 API。
 
-（下一步）這四層的分工，和第三十九章的 Student 完全一樣。新的東西只有一個：AccountService 要告訴警衛，怎麼從資料庫查出一個帳號。
+（下一步）這四層的分工，和第三十九章的 Supply 完全一樣。新的東西只有一個：AccountService 要告訴警衛，怎麼從資料庫查出一個帳號。
 
 類別取名叫 Account，不叫 User，是因為 Spring Security 已經有一個類別叫 User 了，剛才才用過。取不同的名字，才不會搞混。
 -->
@@ -806,13 +806,13 @@ public interface AccountRepository extends JpaRepository<Account, Integer> {
 ```
 
 <!--
-先看 Account。寫法和 Student 一樣：@Entity、@Table、主鍵，加上三個欄位。
+先看 Account。寫法和 Supply 一樣：@Entity、@Table、主鍵，加上三個欄位。
 
 （下一步）password 欄位，存的是攪碎後的亂碼，不是原本的密碼。
 
 （下一步）role 欄位，存身分。內容是 STUDENT 或 TEACHER。
 
-下面是 AccountRepository。除了繼承來的方法，多寫了一個 findByUsername。這是第二十八章學過的方法名稱查詢：照規則取名字，助理就會自動產生「用 username 查詢」的 SQL。查不到的時候，回傳 null。
+下面是 AccountRepository。除了繼承來的方法，多寫了一個 findByUsername。這是第二十八章學過的方法名稱查詢：照規則取名字，資深倉管就會自動產生「用 username 查詢」的 SQL。查不到的時候，回傳 null。
 
 因為設定檔有 ddl-auto=update，啟動的時候 account 資料表會自動建好。
 -->
@@ -847,7 +847,7 @@ public class AccountService implements UserDetailsService {
 
 - `implements UserDetailsService`：宣告「我是一份名冊」
 - 名冊只需要一個方法：給一個帳號名稱，回傳這個人的資料
-- 請承辦人員到資料庫查
+- 請倉管到資料庫查
 - 查不到，丟出「找不到帳號」的例外
 - 查到了，把資料抄成警衛看得懂的格式（密碼已經是亂碼，不用再攪）
 
@@ -1004,9 +1004,9 @@ AccountController 很單純。POST /register，用 @RequestBody 接收 RegisterR
 
 1. `POST /register`，Body 是 `{"username":"tom","password":"tom123"}` → 註冊成功
 2. 到 MySQL Workbench 看 `account` 資料表：`password` 欄位是一串亂碼
-3. 用 `tom` / `tom123` 送 `GET /students` → **200**；送 `DELETE /students/1` → **403**
+3. 用 `tom` / `tom123` 送 `GET /supplies` → **200**；送 `DELETE /supplies/1` → **403**
 4. 再註冊一個 `amy`，然後在 Workbench 執行下面的 SQL，把她改成老師
-5. 用 `amy` / `amy123` 送 `DELETE /students/1` → **200**
+5. 用 `amy` / `amy123` 送 `DELETE /supplies/1` → **200**
 
 </v-clicks>
 
@@ -1025,13 +1025,13 @@ UPDATE account SET role = 'TEACHER' WHERE username = 'amy';
 
 （下一步）第二步，到 MySQL Workbench 看 account 資料表。password 欄位不是 tom123，是一串錢字號開頭的亂碼。
 
-（下一步）第三步，用 tom 的帳號密碼送 GET /students，得到 200。送 DELETE /students/1，得到 403。和剛才記憶體帳號的結果一樣，只是帳號現在是從資料庫來的。
+（下一步）第三步，用 tom 的帳號密碼送 GET /supplies，得到 200。送 DELETE /supplies/1，得到 403。和剛才記憶體帳號的結果一樣，只是帳號現在是從資料庫來的。
 
 （下一步）第四步，再註冊一個 amy。註冊出來的身分都是學生，所以要到 Workbench 執行一句 UPDATE，把她的 role 改成 TEACHER。
 
 （下一步）就是這一句 SQL。
 
-（下一步）第五步，用 amy 的帳號密碼送 DELETE /students/1，得到 200。
+（下一步）第五步，用 amy 的帳號密碼送 DELETE /supplies/1，得到 200。
 
 真正的系統會有一個「管理員幫別人改身分」的功能。今天先直接改資料庫。
 -->
@@ -1172,9 +1172,9 @@ class: flex flex-col justify-center items-center text-center
 
 <v-clicks>
 
-1. **刪除**學生資料（`DELETE /students/**`）：只有 `ADMIN` 可以
+1. **刪除**學生資料（`DELETE /supplies/**`）：只有 `ADMIN` 可以
 2. 學生資料的新增、修改：維持只有 `TEACHER`
-3. 社團的新增、刪除（`POST`、`DELETE /clubs/**`）：只有 `TEACHER`
+3. 供應商的新增、刪除（`POST`、`DELETE /suppliers/**`）：只有 `TEACHER`
 4. 註冊一個帳號 `boss`，在資料庫把身分改成 `ADMIN`，測試看看
 
 </v-clicks>
@@ -1194,7 +1194,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）第二，學生資料的新增和修改，維持只有 TEACHER。
 
-（下一步）第三，社團的新增和刪除，只有 TEACHER。
+（下一步）第三，供應商的新增和刪除，只有 TEACHER。
 
 （下一步）第四，註冊一個帳號 boss，在資料庫把身分改成 ADMIN，然後測試。老師刪除學生應該得到 403，主任刪除應該成功。
 
@@ -1210,28 +1210,28 @@ class: flex flex-col justify-center items-center text-center
 ```java {4|6-7}
 .authorizeHttpRequests(auth -> auth
     .requestMatchers("/register").permitAll()
-    .requestMatchers(HttpMethod.GET, "/clubs/**").permitAll()
-    .requestMatchers(HttpMethod.DELETE, "/students/**").hasRole("ADMIN")
-    .requestMatchers(HttpMethod.GET, "/students/**").authenticated()
-    .requestMatchers("/students/**").hasRole("TEACHER")
-    .requestMatchers("/clubs/**").hasRole("TEACHER")
+    .requestMatchers(HttpMethod.GET, "/suppliers/**").permitAll()
+    .requestMatchers(HttpMethod.DELETE, "/supplies/**").hasRole("ADMIN")
+    .requestMatchers(HttpMethod.GET, "/supplies/**").authenticated()
+    .requestMatchers("/supplies/**").hasRole("TEACHER")
+    .requestMatchers("/suppliers/**").hasRole("TEACHER")
     .anyRequest().authenticated()
 )
 ```
 
 <v-clicks>
 
-- `DELETE` 那一條要放在 `/students/**` 的前面，否則會先對到「只有老師」
-- 最後一條 `/clubs/**` 不用寫方法：`GET` 已經在前面被處理掉了
+- `DELETE` 那一條要放在 `/supplies/**` 的前面，否則會先對到「只有老師」
+- 最後一條 `/suppliers/**` 不用寫方法：`GET` 已經在前面被處理掉了
 
 </v-clicks>
 
 <!--
 參考答案。
 
-（下一步）DELETE /students 這一條，只有 ADMIN。它一定要放在「/students 所有方法，只有老師」那一條的前面。否則 DELETE 會先對到老師那一條，主任反而被擋，老師反而可以刪。
+（下一步）DELETE /supplies 這一條，只有 ADMIN。它一定要放在「/supplies 所有方法，只有老師」那一條的前面。否則 DELETE 會先對到老師那一條，主任反而被擋，老師反而可以刪。
 
-（下一步）社團的規則，用和學生一樣的手法。前面已經有一條 GET /clubs 公開，所以後面這一條 /clubs 不用寫方法，剩下的 POST 和 DELETE 都會對到它。
+（下一步）供應商的規則，用和學生一樣的手法。前面已經有一條 GET /suppliers 公開，所以後面這一條 /suppliers 不用寫方法，剩下的 POST 和 DELETE 都會對到它。
 
 測試的時候，主任 boss 可以刪除學生，但是不能新增學生，因為新增只有 TEACHER 可以。一個帳號只有一個身分。
 -->

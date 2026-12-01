@@ -50,7 +50,7 @@ style: |
 
 到目前為止，我們的 API 有一個特性：每一次請求都是獨立的。伺服器處理完就忘了，不記得剛才是誰來過。
 
-今天要學的 Session，就是讓伺服器「記得這個人」的方法。今天繼續使用 school 專案。
+今天要學的 Session，就是讓伺服器「記得這個人」的方法。今天繼續使用 backroom 專案。
 -->
 
 ---
@@ -84,19 +84,19 @@ class: flex flex-col justify-center items-center text-center
 # 櫃台不認得人
 
 <!--
-先看教務處。
+先看後場。
 -->
 
 ---
 
 # 每一次來，都像第一次來
 
-教務處的櫃台，一天要接待幾百位同學：
+後場的櫃台，一天要接待幾百位同學：
 
 <v-clicks>
 
-- Tom 來了，說「我是 Tom，我要查成績」。櫃台幫他查了
-- 五分鐘後 Tom 又來：「再幫我查一下操行」
+- 燕麥奶來了，說「我是燕麥奶，我要查成績」。櫃台幫他查了
+- 五分鐘後燕麥奶又來：「再幫我查一下操行」
 - 櫃台：「請問你是哪一位？」
 
 </v-clicks>
@@ -104,21 +104,21 @@ class: flex flex-col justify-center items-center text-center
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 櫃台不是故意的。他辦完一件事就接下一位，<b>不會記得剛才辦過什麼</b>。所以 Tom 每一次來，都得重新說一次自己是誰。
+⚠️ 櫃台不是故意的。他辦完一件事就接下一位，<b>不會記得剛才辦過什麼</b>。所以燕麥奶每一次來，都得重新說一次自己是誰。
 </div>
 
 </v-click>
 
 <!--
-教務處的櫃台，一天要接待幾百位同學。
+後場的櫃台，一天要接待幾百位同學。
 
-（下一步）Tom 來了，說：我是 Tom，我要查成績。櫃台幫他查了。
+（下一步）燕麥奶來了，說：我是燕麥奶，我要查成績。櫃台幫他查了。
 
-（下一步）五分鐘後 Tom 又來：再幫我查一下操行。
+（下一步）五分鐘後燕麥奶又來：再幫我查一下操行。
 
 （下一步）櫃台卻問他：請問你是哪一位？
 
-（下一步）櫃台不是故意的。他辦完一件事就接下一位，不會記得剛才辦過什麼。所以 Tom 每一次來，都得重新說一次自己是誰。
+（下一步）櫃台不是故意的。他辦完一件事就接下一位，不會記得剛才辦過什麼。所以燕麥奶每一次來，都得重新說一次自己是誰。
 -->
 
 ---
@@ -158,22 +158,22 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 教務處的做法：號碼牌和置物櫃
+# 後場的做法：號碼牌和置物櫃
 
 <SessionTag />
 
 <!--
-教務處想了一個辦法。
+後場想了一個辦法。
 
-Tom 第一次來，告訴櫃台：我是 Tom。
+燕麥奶第一次來，告訴櫃台：我是燕麥奶。
 
-（下一步）櫃台在後面開一格置物櫃，編號 A7，把一張紙條放進去，上面寫「這位是 Tom」。
+（下一步）櫃台在後面開一格置物櫃，編號 A7，把一張紙條放進去，上面寫「這位是 燕麥奶」。
 
-（下一步）然後櫃台發一張號碼牌給 Tom。號碼牌上只有置物櫃的號碼 A7，沒有別的內容。
+（下一步）然後櫃台發一張號碼牌給燕麥奶。號碼牌上只有置物櫃的號碼 A7，沒有別的內容。
 
-（下一步）之後 Tom 每次來，都出示號碼牌。櫃台看到 A7，打開那一格置物櫃，看到紙條，就知道他是 Tom。Tom 不用再自我介紹了。
+（下一步）之後燕麥奶每次來，都出示號碼牌。櫃台看到 A7，打開那一格置物櫃，看到紙條，就知道他是燕麥奶。燕麥奶不用再自我介紹了。
 
-請注意兩件事。第一，資料是放在櫃台這一邊的置物櫃裡，不是在 Tom 身上。第二，Tom 手上只有一個號碼。
+請注意兩件事。第一，資料是放在櫃台這一邊的置物櫃裡，不是在燕麥奶身上。第二，燕麥奶手上只有一個號碼。
 -->
 
 ---
@@ -191,7 +191,7 @@ Tom 第一次來，告訴櫃台：我是 Tom。
 </v-click>
 
 <!--
-同一張圖，換成程式的名字。Tom 是瀏覽器，櫃台是伺服器。
+同一張圖，換成程式的名字。燕麥奶是瀏覽器，櫃台是伺服器。
 
 （下一步）置物櫃，叫做 Session。它是伺服器替每一位使用者準備的一塊暫存空間。
 
@@ -208,7 +208,7 @@ Tom 第一次來，告訴櫃台：我是 Tom。
 
 # 整理：Session 的三個重點
 
-<Pairs left="教務處" right="程式" rows="what,櫃台辦完就忘=code,HTTP 無狀態|cabinet,櫃台後面的置物櫃=code,Session：存在伺服器的暫存空間|card,號碼牌，只寫置物櫃的號碼=code,Cookie：JSESSIONID|you,每次來都出示號碼牌=browser,瀏覽器每次請求自動帶上 Cookie" />
+<Pairs left="咖啡店後場" right="程式" rows="what,櫃台辦完就忘=code,HTTP 無狀態|cabinet,櫃台後面的置物櫃=code,Session：存在伺服器的暫存空間|card,號碼牌，只寫置物櫃的號碼=code,Cookie：JSESSIONID|you,每次來都出示號碼牌=browser,瀏覽器每次請求自動帶上 Cookie" />
 
 <!--
 我們把對應整理一次。
@@ -226,12 +226,12 @@ Tom 第一次來，告訴櫃台：我是 Tom。
 
 # 想一想
 
-<Poll question="「這位是 Tom」這項資料，實際上存放在哪裡？" options="Tom 的瀏覽器裡|伺服器的 Session 裡|網址裡|資料庫的 student 資料表" answer="2" />
+<Poll question="「這位是 燕麥奶」這項資料，實際上存放在哪裡？" options="燕麥奶的瀏覽器裡|伺服器的 Session 裡|網址裡|資料庫的 supply 資料表" answer="2" />
 
 <!--
 來想一題。
 
-「這位是 Tom」這項資料，實際上存放在哪裡？
+「這位是 燕麥奶」這項資料，實際上存放在哪裡？
 
 （等大家作答）
 
@@ -322,15 +322,15 @@ public String info(HttpSession session) {
 <v-clicks>
 
 1. `GET /session/info` → 「尚未登入」
-2. `POST /session/login?username=Tom` → 「登入成功，號碼牌：5A3F…」
-3. `GET /session/info` → 「目前登入的是：Tom」
+2. `POST /session/login?username=燕麥奶` → 「登入成功，號碼牌：5A3F…」
+3. `GET /session/info` → 「目前登入的是：燕麥奶」
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-🔍 在 Postman 送出按鈕下方點 <b>Cookies</b>，可以看到 <code>localhost</code> 底下有一個 <code>JSESSIONID</code>，內容和第 2 步回傳的號碼一樣。第 3 步沒有帶任何參數，伺服器是靠它認出 Tom 的。
+🔍 在 Postman 送出按鈕下方點 <b>Cookies</b>，可以看到 <code>localhost</code> 底下有一個 <code>JSESSIONID</code>，內容和第 2 步回傳的號碼一樣。第 3 步沒有帶任何參數，伺服器是靠它認出燕麥奶的。
 </div>
 
 </v-click>
@@ -340,11 +340,11 @@ public String info(HttpSession session) {
 
 （下一步）第一個，直接 GET /session/info。回傳「尚未登入」。
 
-（下一步）第二個，POST /session/login，網址後面接問號 username 等於 Tom。回傳登入成功，後面是一長串號碼。
+（下一步）第二個，POST /session/login，網址後面接問號 username 等於燕麥奶。回傳登入成功，後面是一長串號碼。
 
-（下一步）第三個，再 GET /session/info 一次。這次回傳「目前登入的是：Tom」。
+（下一步）第三個，再 GET /session/info 一次。這次回傳「目前登入的是：燕麥奶」。
 
-（下一步）第三個請求沒有帶任何參數，伺服器怎麼知道是 Tom？請在 Postman 的送出按鈕下方，點 Cookies。可以看到 localhost 底下有一個 JSESSIONID，內容和第二步回傳的號碼一樣。Postman 在第二步收到號碼牌，第三步自動帶上了。伺服器就是靠它認出 Tom 的。
+（下一步）第三個請求沒有帶任何參數，伺服器怎麼知道是 燕麥奶？請在 Postman 的送出按鈕下方，點 Cookies。可以看到 localhost 底下有一個 JSESSIONID，內容和第二步回傳的號碼一樣。Postman 在第二步收到號碼牌，第三步自動帶上了。伺服器就是靠它認出燕麥奶的。
 
 可以再做一個實驗：在 Cookies 視窗把 JSESSIONID 刪掉，再查一次，就會變回「尚未登入」。號碼牌不見了，櫃台就不認得你了。
 -->
@@ -710,9 +710,9 @@ server.servlet.session.timeout=2m
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="what,櫃台辦完就忘=code,HTTP 無狀態|cabinet,置物櫃=code,Session（HttpSession）|card,號碼牌=code,Cookie：JSESSIONID|form,放東西、拿東西=code,setAttribute()、getAttribute()|no,太久沒來，自動清掉=code,server.servlet.session.timeout|lock,離開時清空、號碼牌作廢=code,invalidate()" />
+<Pairs left="咖啡店後場" right="程式" rows="what,櫃台辦完就忘=code,HTTP 無狀態|cabinet,置物櫃=code,Session（HttpSession）|card,號碼牌=code,Cookie：JSESSIONID|form,放東西、拿東西=code,setAttribute()、getAttribute()|no,太久沒來，自動清掉=code,server.servlet.session.timeout|lock,離開時清空、號碼牌作廢=code,invalidate()" />
 
 <!--
 我們用一張圖複習今天的內容。

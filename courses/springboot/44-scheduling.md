@@ -50,7 +50,7 @@ style: |
 
 到目前為止，我們寫的程式都是被動的：有人發請求，它才做事。
 
-但是有些工作沒有人會來請求，而是時間到了就要做。今天要學的排程，就是讓程式「看時間做事」。今天繼續使用 school 專案。
+但是有些工作沒有人會來請求，而是時間到了就要做。今天要學的排程，就是讓程式「看時間做事」。今天繼續使用 backroom 專案。
 -->
 
 ---
@@ -237,7 +237,7 @@ public class BellScheduler {
 - 方法**沒有回傳值、沒有參數**。因為是 Spring 自動呼叫的，沒有人可以給參數、收結果
 
 <!--
-步驟二。在 com.example.school 底下新增一個 scheduler 資料夾，建立 BellScheduler。
+步驟二。在 com.example.backroom 底下新增一個 scheduler 資料夾，建立 BellScheduler。
 
 （下一步）類別上面加 @Component，把它交給 Spring 管理。不是 Bean 的類別，裡面的 @Scheduled 不會生效。上面的 @Slf4j 是上一章學的，讓我們可以用 log。
 
@@ -454,13 +454,13 @@ class: flex flex-col justify-center items-center text-center
 public class FailingReportScheduler {
 
     @Autowired
-    private StudentService studentService;
+    private SupplyService supplyService;
 
     @Scheduled(cron = "0 30 1 * * *")
-    public void countFailingStudents() {
+    public void countFailingSupplies() {
         int count = 0;
-        for (StudentResponse student : studentService.getAllStudents()) {
-            if (student.getScore() < 60) {
+        for (SupplyResponse supply : supplyService.getAllSupplies()) {
+            if (supply.getStock() < 60) {
                 count = count + 1;
             }
         }
@@ -474,11 +474,11 @@ public class FailingReportScheduler {
 
 （下一步）類別上面一樣是 @Slf4j 和 @Component。
 
-（下一步）注入 StudentService。因為排程的類別是 Bean，所以可以注入其他的 Bean。注意這裡找的是組長，不是直接找 Repository。工友和櫃台一樣，是事情的起點，要遵守第三十六章的規則：不跨層。
+（下一步）注入 SupplyService。因為排程的類別是 Bean，所以可以注入其他的 Bean。注意這裡找的是店長，不是直接找 Repository。工友和櫃台一樣，是事情的起點，要遵守第三十六章的規則：不跨層。
 
 （下一步）@Scheduled 用 cron，每天凌晨 1 點半。統計這類工作通常安排在半夜，那時候使用的人最少。
 
-（下一步）方法的內容。請組長給所有學生的資料，用 for 迴圈一個一個看，成績小於 60 的就加 1。
+（下一步）方法的內容。請店長給所有學生的資料，用 for 迴圈一個一個看，成績小於 60 的就加 1。
 
 （下一步）最後把結果寫進日誌。真正的系統可能會把結果存進資料庫，或是寄信給導師。
 
@@ -491,7 +491,7 @@ public class FailingReportScheduler {
 
 ```java
 @Scheduled(cron = "${scheduler.failing-report.cron:0 30 1 * * *}")
-public void countFailingStudents() { … }
+public void countFailingSupplies() { … }
 ```
 
 ```properties
@@ -625,12 +625,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 練習 1：每 10 秒報告學生人數
 
-在 `scheduler` 資料夾新增 `StudentCountScheduler`：
+在 `scheduler` 資料夾新增 `SupplyCountScheduler`：
 
 <v-clicks>
 
 - 啟動之後先等 5 秒，之後每 10 秒執行一次
-- 每次用 `studentService.getAllStudents()` 取得所有學生，寫一筆 INFO：「目前學生人數：N」
+- 每次用 `supplyService.getAllSupplies()` 取得所有學生，寫一筆 INFO：「目前學生人數：N」
 - 提示：`List` 的 `size()` 可以知道裡面有幾筆
 
 </v-clicks>
@@ -644,11 +644,11 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-練習一。在 scheduler 資料夾新增一個 StudentCountScheduler。
+練習一。在 scheduler 資料夾新增一個 SupplyCountScheduler。
 
 （下一步）啟動之後先等 5 秒，之後每 10 秒執行一次。
 
-（下一步）每次用 studentService 的 getAllStudents 取得所有學生，寫一筆 INFO 的日誌：目前學生人數是多少。
+（下一步）每次用 supplyService 的 getAllSupplies 取得所有學生，寫一筆 INFO 的日誌：目前學生人數是多少。
 
 （下一步）提示：List 的 size 方法可以知道裡面有幾筆。
 
@@ -664,14 +664,14 @@ class: flex flex-col justify-center items-center text-center
 ```java
 @Slf4j
 @Component
-public class StudentCountScheduler {
+public class SupplyCountScheduler {
 
     @Autowired
-    private StudentService studentService;
+    private SupplyService supplyService;
 
     @Scheduled(fixedRate = 10000, initialDelay = 5000)
-    public void reportStudentCount() {
-        int count = studentService.getAllStudents().size();
+    public void reportSupplyCount() {
+        int count = supplyService.getAllSupplies().size();
         log.info("目前學生人數：{}", count);
     }
 }
@@ -680,7 +680,7 @@ public class StudentCountScheduler {
 <!--
 參考答案。
 
-類別加 @Slf4j 和 @Component，注入 StudentService。
+類別加 @Slf4j 和 @Component，注入 SupplyService。
 
 @Scheduled 裡寫兩個屬性，用逗號隔開。fixedRate 是 10000，每 10 秒。initialDelay 是 5000，啟動之後先等 5 秒。
 
@@ -721,13 +721,13 @@ public class StudentCountScheduler {
 @Component
 public class PassingReportScheduler {
     @Autowired
-    private StudentService studentService;
+    private SupplyService supplyService;
 
     @Scheduled(cron = "${scheduler.passing-report.cron:0 0 7 * * *}")
-    public void countPassingStudents() {
+    public void countPassingSupplies() {
         int count = 0;
-        for (StudentResponse student : studentService.getAllStudents()) {
-            if (student.getScore() >= 60) {
+        for (SupplyResponse supply : supplyService.getAllSupplies()) {
+            if (supply.getStock() >= 60) {
                 count = count + 1;
             }
         }
@@ -791,7 +791,7 @@ scheduler.passing-report.cron=0 * * * * *
 
 <v-click>
 
-下一章：同樣的問題一直被問，每次都進檔案室查，太慢了。
+下一章：同樣的問題一直被問，每次都進倉庫查，太慢了。
 
 </v-click>
 
@@ -800,7 +800,7 @@ scheduler.passing-report.cron=0 * * * * *
 
 （依序按下一步）排程是由時間觸發的工作，不需要請求。啟用的方法是啟動類別加 @EnableScheduling，方法加 @Scheduled，類別要是 Bean。fixedRate 從開始算起，fixedDelay 從做完算起，單位是毫秒。cron 有六格：秒、分、時、日、月、週。時間可以用錢字號大括號搬到設定檔。最後要注意，預設只有一個執行緒，排程的工作不要做太久。
 
-（最後一步）下一章是這個單元的最後一個主題。同樣的問題一直被問，每次都進檔案室查，太慢了。有沒有更快的辦法？
+（最後一步）下一章是這個單元的最後一個主題。同樣的問題一直被問，每次都進倉庫查，太慢了。有沒有更快的辦法？
 -->
 
 ---

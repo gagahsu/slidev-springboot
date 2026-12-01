@@ -50,7 +50,7 @@ style: |
 
 上一章我們請了警衛，用的證件是帳號和密碼，而且每一次請求都要帶。
 
-今天要換一種證件：一張蓋了鋼印的通行證。它的名字叫做 JWT。今天繼續使用 school 專案，接著上一章的程式往下改。
+今天要換一種證件：一張蓋了鋼印的通行證。它的名字叫做 JWT。今天繼續使用 backroom 專案，接著上一章的程式往下改。
 -->
 
 ---
@@ -130,7 +130,7 @@ class: flex flex-col justify-center items-center text-center
 <v-clicks>
 
 - 學校開了第二個校區，有 A、B 兩個櫃台（兩台伺服器）
-- Tom 在 A 櫃台登入，置物櫃開在 **A 櫃台後面**
+- 燕麥奶在 A 櫃台登入，置物櫃開在 **A 櫃台後面**
 - 下一次他被分到 B 櫃台。B 櫃台找不到這個號碼的置物櫃：「請問你是哪一位？」
 
 </v-clicks>
@@ -148,7 +148,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）學校開了第二個校區，有 A、B 兩個櫃台。在程式的世界，就是有兩台伺服器一起服務。使用者多的網站都是這樣。
 
-（下一步）Tom 在 A 櫃台登入。置物櫃開在 A 櫃台後面。
+（下一步）燕麥奶在 A 櫃台登入。置物櫃開在 A 櫃台後面。
 
 （下一步）下一次他被分到 B 櫃台。B 櫃台看了號碼牌，找不到這個號碼的置物櫃。只好問：請問你是哪一位？
 
@@ -164,11 +164,11 @@ class: flex flex-col justify-center items-center text-center
 <!--
 學校想了一個新的做法。
 
-Tom 到 A 櫃台，報上帳號和密碼。
+燕麥奶到 A 櫃台，報上帳號和密碼。
 
-（下一步）A 櫃台核對之後，發一張通行證給他。和號碼牌不一樣的地方是：資料直接寫在證上。姓名 Tom、身分學生、有效期限到今天下午五點。最後蓋上學校的鋼印。
+（下一步）A 櫃台核對之後，發一張通行證給他。和號碼牌不一樣的地方是：資料直接寫在證上。姓名燕麥奶、身分學生、有效期限到今天下午五點。最後蓋上學校的鋼印。
 
-（下一步）Tom 拿著通行證到 B 櫃台。B 櫃台只要檢查鋼印是不是學校的。鋼印正確，就相信證上寫的資料。不用查任何置物櫃，因為資料就在證上。
+（下一步）燕麥奶拿著通行證到 B 櫃台。B 櫃台只要檢查鋼印是不是學校的。鋼印正確，就相信證上寫的資料。不用查任何置物櫃，因為資料就在證上。
 
 （下一步）那如果有人把證上的「學生」塗改成「老師」呢？鋼印是照著原本的內容蓋的。內容一改，鋼印就對不上了，櫃台會拒絕。
 
@@ -225,7 +225,7 @@ Tom 到 A 櫃台，報上帳號和密碼。
 
 # 想一想
 
-<Poll question="B 櫃台沒有查任何置物櫃，為什麼還是敢相信通行證上寫的「身分：學生」？" options="因為 Tom 看起來很老實|因為證上有學校的鋼印，而且內容一改鋼印就對不上|因為 B 櫃台打電話問過 A 櫃台|因為通行證是加密的，沒有人看得懂" answer="2" />
+<Poll question="B 櫃台沒有查任何置物櫃，為什麼還是敢相信通行證上寫的「身分：學生」？" options="因為燕麥奶看起來很老實|因為證上有學校的鋼印，而且內容一改鋼印就對不上|因為 B 櫃台打電話問過 A 櫃台|因為通行證是加密的，沒有人看得懂" answer="2" />
 
 <!--
 來想一題。
@@ -393,7 +393,7 @@ runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 `application.properties`：
 
 ```properties
-jwt.secret=school-project-jwt-secret-key-please-change-me-2026
+jwt.secret=backroom-project-jwt-secret-key-please-change-me-2026
 ```
 
 <v-clicks>
@@ -853,9 +853,9 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter 
 
 1. `POST /auth/login`，Body 是 `{"username":"tom","password":"tom123"}` → 200，回傳 `token`
 2. 複製那一長串 Token（不含引號）
-3. 開一個新請求 `GET /students`，Authorization 頁籤選 **Bearer Token**，貼上 Token → **200**
-4. 不帶 Token 送 `GET /students` → **401**
-5. 帶 Token 送 `DELETE /students/1` → **403**（tom 是學生）
+3. 開一個新請求 `GET /supplies`，Authorization 頁籤選 **Bearer Token**，貼上 Token → **200**
+4. 不帶 Token 送 `GET /supplies` → **401**
+5. 帶 Token 送 `DELETE /supplies/1` → **403**（tom 是學生）
 6. 把 Token 隨便改掉中間幾個字再送 → **401**
 
 </v-clicks>
@@ -875,11 +875,11 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter 
 
 （下一步）第二步，複製那一長串 Token。不要複製到前後的引號。
 
-（下一步）第三步，開一個新請求 GET /students。Authorization 頁籤選 Bearer Token，把 Token 貼上去。Postman 會自動幫我們加上 Bearer 和空格。得到 200。
+（下一步）第三步，開一個新請求 GET /supplies。Authorization 頁籤選 Bearer Token，把 Token 貼上去。Postman 會自動幫我們加上 Bearer 和空格。得到 200。
 
-（下一步）第四步，Authorization 選 No Auth，不帶 Token，送 GET /students。得到 401。
+（下一步）第四步，Authorization 選 No Auth，不帶 Token，送 GET /supplies。得到 401。
 
-（下一步）第五步，帶著 Token 送 DELETE /students/1。得到 403。因為 tom 是學生。上一章寫的規則都還在運作。
+（下一步）第五步，帶著 Token 送 DELETE /supplies/1。得到 403。因為 tom 是學生。上一章寫的規則都還在運作。
 
 （下一步）第六步，把 Token 中間隨便改掉幾個字，再送一次。得到 401。鋼印對不上了。
 
@@ -890,20 +890,20 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter 
 
 # 整個流程走一次
 
-<Flow nodes="前端:Tom|AuthController:發證|JwtAuthFilter:驗證|StudentController:櫃台" steps="1>2:POST /auth/login（帳號＋密碼）|2>1:200，token|1>3:GET /students（Bearer token）|3>4:鋼印正確，這位是 tom|4>1:200，學生資料" />
+<Flow nodes="前端:燕麥奶|AuthController:發證|JwtAuthFilter:驗證|SupplyController:櫃台" steps="1>2:POST /auth/login（帳號＋密碼）|2>1:200，token|1>3:GET /supplies（Bearer token）|3>4:鋼印正確，這位是 tom|4>1:200，學生資料" />
 
 <!--
 把整個流程走一次。
 
-（下一步）Tom 送出 POST /auth/login，帶著帳號和密碼。這是密碼唯一出現的一次。
+（下一步）燕麥奶送出 POST /auth/login，帶著帳號和密碼。這是密碼唯一出現的一次。
 
 （下一步）AuthController 核對之後，回覆 200 和一張通行證。
 
-（下一步）之後 Tom 要查學生資料，送出 GET /students，Header 帶著通行證。
+（下一步）之後燕麥奶要查學生資料，送出 GET /supplies，Header 帶著通行證。
 
 （下一步）請求先經過 JwtAuthFilter。它檢查鋼印，確認這位是 tom，然後放行。
 
-（下一步）請求到達 StudentController，回覆學生資料。
+（下一步）請求到達 SupplyController，回覆學生資料。
 
 從第三步開始，都不需要密碼，伺服器也不用保管任何東西。
 -->
@@ -942,7 +942,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）第三，Payload 不放機密。任何人都看得到。
 
-（下一步）第四，一定要用 HTTPS，也就是加密的連線。通行證在路上被別人看到，就等於被偷走。誰拿著它，伺服器就認為誰是 Tom。
+（下一步）第四，一定要用 HTTPS，也就是加密的連線。通行證在路上被別人看到，就等於被偷走。誰拿著它，伺服器就認為誰是燕麥奶。
 -->
 
 ---
@@ -1197,7 +1197,7 @@ JwtAuthFilter 的 try 裡面，拿到帳號名稱之後，再拿身分。上一�
 
 <v-click>
 
-下一章：學校越來越大，一個教務處忙不過來，要拆成好幾個處室了。
+下一章：學校越來越大，一個後場忙不過來，要拆成好幾個處室了。
 
 </v-click>
 
@@ -1206,7 +1206,7 @@ JwtAuthFilter 的 try 裡面，拿到帳號名稱之後，再拿身分。上一�
 
 （依序按下一步）JWT 是資料寫在證上、由伺服器簽章的通行證，伺服器不用保管任何東西。它有三段：Header、Payload、Signature。Payload 任何人都看得到，不放機密。發證是在登入時核對密碼，用 Jwts.builder() 產生 Token。驗證是自己寫一個 Filter，從 Authorization 的 Bearer 後面拿出 Token 檢查。守則要改四個地方：無狀態、把關卡排進去、公開登入網址、拿掉 httpBasic。
 
-（最後一步）下一章，學校越來越大，一個教務處忙不過來，要拆成好幾個處室了。
+（最後一步）下一章，學校越來越大，一個後場忙不過來，要拆成好幾個處室了。
 -->
 
 ---

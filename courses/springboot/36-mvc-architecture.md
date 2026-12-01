@@ -60,7 +60,7 @@ style: |
 <v-clicks>
 
 - **為什麼要講究「架構」？** 程式變大、人變多之後，沒有分工會亂成一團
-- **MVC 和三層式架構是什麼關係？** 複習櫃台、組長、承辦人員各自的工作
+- **MVC 和三層式架構是什麼關係？** 複習櫃台、店長、倉管各自的工作
 - **分層有哪些規則？** 四條一定要遵守的規定
 
 </v-clicks>
@@ -70,7 +70,7 @@ style: |
 
 （下一步）第一，為什麼要講究架構。程式變大、一起寫的人變多之後，沒有分工會亂成一團。
 
-（下一步）第二，MVC 和三層式架構是什麼關係。我們會複習櫃台、組長、承辦人員各自的工作。
+（下一步）第二，MVC 和三層式架構是什麼關係。我們會複習櫃台、店長、倉管各自的工作。
 
 （下一步）第三，分層有哪些規則。今天會整理出四條一定要遵守的規定。
 -->
@@ -81,44 +81,44 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 教務處變大了
+# 後場變大了
 
 <!--
-先回到教務處。
+先回到後場。
 -->
 
 ---
 
-# 只有一個人的教務處
+# 只有一個人的後場
 
-學校剛成立的時候，教務處只有一位職員：
+轉角咖啡剛開幕的時候，後場只有一位員工：
 
 <v-clicks>
 
-- 同學來了，他**自己接待**
+- 咖啡師來了，他**自己接待**
 - 能不能辦、要怎麼辦，他**自己判斷**
-- 需要資料，他**自己進檔案室**翻
+- 需要資料，他**自己進倉庫**翻
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 學生只有三十個人的時候，這樣沒問題。等學生變成三千人、職員變成二十位，每個人都照自己的方式做，就沒有人說得清楚「這件事到底是誰在管」。
+⚠️ 只有一家小店的時候，這樣沒問題。等開到十家分店、員工變成二十位，每個人都照自己的方式做，就沒有人說得清楚「這件事到底是誰在管」。
 </div>
 
 </v-click>
 
 <!--
-學校剛成立的時候，教務處只有一位職員。
+轉角咖啡剛開幕的時候，後場只有一位員工。
 
-（下一步）同學來了，他自己接待。
+（下一步）咖啡師來了，他自己接待。
 
 （下一步）能不能辦、要怎麼辦，他自己判斷。
 
-（下一步）需要資料，他自己進檔案室翻。
+（下一步）需要資料，他自己進倉庫翻。
 
-（下一步）學生只有三十個人的時候，這樣完全沒問題，甚至比較快。但是等學生變成三千人、職員變成二十位，如果每個人都照自己的方式做，就沒有人說得清楚：這件事到底是誰在管？規定改了要通知誰？出錯了要找誰？
+（下一步）只有一家小店的時候，這樣完全沒問題，甚至比較快。但是等開到十家分店、員工變成二十位，如果每個人都照自己的方式做，就沒有人說得清楚：這件事到底是誰在管？規定改了要通知誰？出錯了要找誰？
 
 寫程式也一樣。我們在第二單元的時候，所有事情都寫在 Controller 裡，程式很短，沒有問題。但是真正的系統有幾萬行程式、十幾個人一起寫，就需要一套大家都同意的分工方式。
 -->
@@ -127,7 +127,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 一人包辦 vs 分工
 
-<Pairs left="一人包辦" right="分工" sign="vs" rows="you,接待、判斷、翻檔案都同一個人=clerk,櫃台、組長、承辦人員各做一件事|what,出錯了，不知道是哪個環節=ok,出錯了，知道要找哪一個人|no,規定一改，每個人都要重新學=ok,規定一改，只有組長要調整|no,新人來了，不知道從哪裡看起=ok,新人來了，看分工表就知道" />
+<Pairs left="一人包辦" right="分工" sign="vs" rows="you,接待、判斷、翻倉庫都同一個人=clerk,櫃台、店長、倉管各做一件事|what,出錯了，不知道是哪個環節=ok,出錯了，知道要找哪一個人|no,規定一改，每個人都要重新學=ok,規定一改，只有店長要調整|no,新人來了，不知道從哪裡看起=ok,新人來了，看分工表就知道" />
 
 <v-click>
 
@@ -140,11 +140,11 @@ class: flex flex-col justify-center items-center text-center
 <!--
 我們把一人包辦和分工放在一起比較。
 
-（下一步）一人包辦：接待、判斷、翻檔案都是同一個人。分工：櫃台、組長、承辦人員各做一件事。
+（下一步）一人包辦：接待、判斷、翻倉庫都是同一個人。分工：櫃台、店長、倉管各做一件事。
 
 （下一步）一人包辦，出錯了不知道是哪個環節。分工之後，出錯了知道要找哪一個人。
 
-（下一步）一人包辦，規定一改，每個人都要重新學。分工之後，規定一改，只有負責判斷的組長要調整。
+（下一步）一人包辦，規定一改，每個人都要重新學。分工之後，規定一改，只有負責判斷的店長要調整。
 
 （下一步）一人包辦，新人來了不知道從哪裡看起。分工之後，新人看分工表就知道。
 
@@ -187,9 +187,9 @@ class: flex flex-col justify-center items-center text-center
 
 # 複習：MVC
 
-第十二章在飲料店看過 MVC。換到教務處，是同一件事：
+第十二章在飲料店看過 MVC。換到後場，是同一件事：
 
-<Pairs left="教務處" right="MVC" rows="clerk,櫃台：接待同學、轉交、回覆=code,Controller（控制器）|cabinet,櫃台後面：判斷規定、存取檔案=code,Model（模型）：資料和處理規則|doc,交到同學手上的結果=code,View（視圖）：回傳給前端的 JSON" />
+<Pairs left="咖啡店後場" right="MVC" rows="clerk,櫃台：接待咖啡師、轉交、回覆=code,Controller（控制器）|cabinet,櫃台後面：判斷規定、存取倉庫=code,Model（模型）：資料和處理規則|doc,交到同學手上的結果=code,View（視圖）：回傳給前端的 JSON" />
 
 <v-click>
 
@@ -200,13 +200,13 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-第一個名詞是 MVC。我們在第十二章的飲料店看過。換到教務處，是同一件事。
+第一個名詞是 MVC。我們在第十二章的飲料店看過。換到後場，是同一件事。
 
-（下一步）櫃台負責接待同學、把事情轉交進去、再把結果回覆給同學。這是 Controller，控制器。
+（下一步）櫃台負責接待咖啡師、把事情轉交進去、再把結果回覆給咖啡師。這是 Controller，控制器。
 
-（下一步）櫃台後面的所有事情：判斷規定、存取檔案。這是 Model，模型，也就是資料和處理規則。
+（下一步）櫃台後面的所有事情：判斷規定、存取倉庫。這是 Model，模型，也就是資料和處理規則。
 
-（下一步）最後交到同學手上的結果，是 View，視圖。我們寫的是後端 API，所以 View 就是回傳給前端的 JSON。
+（下一步）最後交到咖啡師手上的結果，是 View，視圖。我們寫的是後端 API，所以 View 就是回傳給前端的 JSON。
 
 （下一步）MVC 是一種架構模式。意思是前人整理出來、大家都認識的分工方式。不過它只說「分成三個角色」，沒有規定 Model 裡面要怎麼安排。
 
@@ -232,9 +232,9 @@ Model 裡面的事情其實很多。所以在 Spring Boot 裡，我們會把它�
 
 （下一步）Controller 還是 Controller，用 @RestController 標記。
 
-（下一步）Model 裡面「處理規則」的部分，交給 Service 層，用 @Service 標記。在教務處就是組長。
+（下一步）Model 裡面「處理規則」的部分，交給 Service 層，用 @Service 標記。在後場就是店長。
 
-（下一步）Model 裡面「存取資料」的部分，交給 Dao 層，用 @Repository 標記。在教務處就是承辦人員。
+（下一步）Model 裡面「存取資料」的部分，交給 Dao 層，用 @Repository 標記。在後場就是倉管。
 
 （下一步）View 是回傳的 JSON。這個部分 Spring 會自動幫我們把物件轉成 JSON，所以不用另外寫一層。
 
@@ -245,26 +245,26 @@ Model 裡面的事情其實很多。所以在 Spring Boot 裡，我們會把它�
 
 # 複習：一個請求走過三層
 
-<Flow nodes="前端:同學|Controller:櫃台|Service:組長|Dao:承辦人員|資料庫:檔案室" steps="1>2:GET /students/3|2>3:getStudentById(3)|3>4:getStudentById(3)|4>5:SELECT …|5>4:一筆資料|4>3:Student 物件|3>2:Student 物件|2>1:JSON" />
+<Flow nodes="前端:咖啡師|Controller:櫃台|Service:店長|Dao:倉管|資料庫:倉庫" steps="1>2:GET /supplies/3|2>3:getSupplyById(3)|3>4:getSupplyById(3)|4>5:SELECT …|5>4:一筆資料|4>3:Supply 物件|3>2:Supply 物件|2>1:JSON" />
 
 <!--
 我們用一張圖複習，一個請求怎麼走過三層。
 
-（下一步）同學向櫃台提出請求：我要查 3 號同學。
+（下一步）咖啡師向櫃台提出請求：我要查 3 號原物料。
 
-（下一步）櫃台不自己處理，轉交給組長。
+（下一步）櫃台不自己處理，轉交給店長。
 
-（下一步）組長判斷可以辦，請承辦人員去拿資料。
+（下一步）店長判斷可以辦，請倉管去拿資料。
 
-（下一步）承辦人員進檔案室，執行 SQL。
+（下一步）倉管進倉庫，執行 SQL。
 
-（下一步）檔案室交出一筆資料。
+（下一步）倉庫交出一筆資料。
 
-（下一步）承辦人員把資料整理成 Student 物件，交回給組長。
+（下一步）倉管把資料整理成 Supply 物件，交回給店長。
 
-（下一步）組長再交回給櫃台。
+（下一步）店長再交回給櫃台。
 
-（下一步）櫃台把結果變成 JSON，回覆給同學。
+（下一步）櫃台把結果變成 JSON，回覆給咖啡師。
 
 請注意這條路線：進去的時候一層一層往裡面，出來的時候一層一層往外面，沒有人跳過中間的人。等一下的規則會用到這一點。
 -->
@@ -276,8 +276,8 @@ Model 裡面的事情其實很多。所以在 Spring Boot 裡，我們會把它�
 <v-clicks>
 
 - **Controller（櫃台）**：接收請求、取出參數、呼叫 Service、回傳結果
-- **Service（組長）**：判斷規定、決定流程。這些判斷有個名字，叫做**商業邏輯**
-- **Dao（承辦人員）**：和資料庫溝通，只做存和取
+- **Service（店長）**：判斷規定、決定流程。這些判斷有個名字，叫做**商業邏輯**
+- **Dao（倉管）**：和資料庫溝通，只做存和取
 
 </v-clicks>
 
@@ -285,8 +285,8 @@ Model 裡面的事情其實很多。所以在 Spring Boot 裡，我們會把它�
 
 ```java
 @RestController                    @Service                      @Repository
-public class StudentController {   public class StudentService { public class StudentDao {
-    // 只認識 StudentService          // 只認識 StudentDao           // 只認識資料庫的工具
+public class SupplyController {   public class SupplyService { public class SupplyDao {
+    // 只認識 SupplyService          // 只認識 SupplyDao           // 只認識資料庫的工具
 }                                  }                             }
 ```
 
@@ -297,9 +297,9 @@ public class StudentController {   public class StudentService { public class St
 
 （下一步）Controller，櫃台。接收請求、取出參數、呼叫 Service、回傳結果。
 
-（下一步）Service，組長。判斷規定、決定流程。例如「成績要在 0 到 100 之間」、「記過要同時扣分和寫記過簿」。這些和業務有關的判斷，有一個名字叫做商業邏輯。
+（下一步）Service，店長。判斷規定、決定流程。例如「庫存不能是負的」、「報廢要同時扣庫存和寫報廢簿」。這些和業務有關的判斷，有一個名字叫做商業邏輯。
 
-（下一步）Dao，承辦人員。和資料庫溝通，只做存和取。不管用的是 Spring JDBC、JPA 還是 MyBatis，都是 Dao 層的事。
+（下一步）Dao，倉管。和資料庫溝通，只做存和取。不管用的是 Spring JDBC、JPA 還是 MyBatis，都是 Dao 層的事。
 
 （下一步）三個類別各自掛一個標記。這三個標記我們在第一單元學過，都是在告訴 Spring：這個類別請你建立成 Bean。差別只在名字，名字讓看程式的人一眼知道它是哪一層。
 
@@ -310,18 +310,18 @@ public class StudentController {   public class StudentService { public class St
 
 # 想一想
 
-<Poll question="「成績低於 60 分的同學不能申請獎學金」，這個判斷應該寫在哪一層？" options="Controller|Service|Dao|寫在 SQL 裡就好" answer="2" />
+<Poll question="「庫存低於 10 瓶就不能再借給隔壁分店」，這個判斷應該寫在哪一層？" options="Controller|Service|Dao|寫在 SQL 裡就好" answer="2" />
 
 <!--
 確認一下。
 
-「成績低於 60 分的同學不能申請獎學金」，這個判斷應該寫在哪一層？
+「庫存低於 10 瓶就不能再借給隔壁分店」，這個判斷應該寫在哪一層？
 
 （等大家作答）
 
 （下一步）答案是 Service。
 
-這是一條學校的規定，也就是商業邏輯。判斷規定是組長的工作。櫃台只負責接待，承辦人員只負責存取。
+這是一條店裡的規定，也就是商業邏輯。判斷規定是店長的工作。櫃台只負責接待，倉管只負責存取。
 -->
 
 ---
@@ -338,17 +338,17 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 規則一：櫃台不能自己進檔案室
+# 規則一：櫃台不能自己進倉庫
 
 ```java {all|3-4|8-9}
 @RestController
-public class StudentController {
+public class SupplyController {
     @Autowired
-    private StudentDao studentDao;          // ❌ 櫃台直接找承辦人員
+    private SupplyDao supplyDao;          // ❌ 櫃台直接找倉管
 
-    @GetMapping("/students/{id}")
-    public Student getStudent(@PathVariable("id") Integer id) {
-        return studentDao.getStudentById(id);   // ❌ 跳過了組長
+    @GetMapping("/supplies/{id}")
+    public Supply getSupply(@PathVariable("id") Integer id) {
+        return supplyDao.getSupplyById(id);   // ❌ 跳過了店長
     }
 }
 ```
@@ -356,7 +356,7 @@ public class StudentController {
 <v-clicks>
 
 - 程式**可以執行**，結果也正確。所以這個錯誤很容易犯
-- 但是組長訂的規定，這條路完全沒有經過
+- 但是店長訂的規定，這條路完全沒有經過
 
 </v-clicks>
 
@@ -369,17 +369,17 @@ public class StudentController {
 </v-click>
 
 <!--
-規則一：櫃台不能自己進檔案室。
+規則一：櫃台不能自己進倉庫。
 
 請看這段程式。
 
-（下一步）Controller 直接注入了 StudentDao。也就是櫃台直接找承辦人員。
+（下一步）Controller 直接注入了 SupplyDao。也就是櫃台直接找倉管。
 
-（下一步）然後直接呼叫 Dao 的方法。組長完全被跳過了。
+（下一步）然後直接呼叫 Dao 的方法。店長完全被跳過了。
 
 （下一步）麻煩的地方在於：這段程式可以執行，結果也正確。所以這是初學者最常犯的錯誤。
 
-（下一步）但是組長訂的規定，這條路完全沒有經過。假設學校規定「畢業超過十年的資料不提供查詢」，組長那邊有檢查，可是從這條路進來的請求都不會被檢查到。
+（下一步）但是店長訂的規定，這條路完全沒有經過。假設店裡規定「進貨成本只有店長查得到」，店長那邊有檢查，可是從這條路進來的請求都不會被檢查到。
 
 （下一步）所以第一條規則：不能跨層。Controller 只能呼叫 Service，不能直接呼叫 Dao。
 
@@ -388,14 +388,14 @@ public class StudentController {
 
 ---
 
-# 規則二：承辦人員只管存取，不做決定
+# 規則二：倉管只管存取，不做決定
 
 ```java {all|4-6}
 @Repository
-public class StudentDao {
-    public void updateScore(Integer id, Integer score) {
-        if (score < 0 || score > 100) {     // ❌ 這是規定，不是存取
-            throw new IllegalArgumentException("成績要在 0 到 100 之間");
+public class SupplyDao {
+    public void updateStock(Integer id, Integer stock) {
+        if (stock < 0 || stock > 999) {     // ❌ 這是規定，不是存取
+            throw new IllegalArgumentException("庫存要在 0 到 999 之間");
         }
         // 執行 UPDATE …
     }
@@ -404,7 +404,7 @@ public class StudentDao {
 
 <v-clicks>
 
-- 「成績要在 0 到 100 之間」是學校的規定，應該放在 Service
+- 「庫存要在 0 到 999 之間」是店裡的規定，應該放在 Service
 - Dao 的方法只做一件事：照收到的內容，去資料庫存或取
 
 </v-clicks>
@@ -418,17 +418,17 @@ public class StudentDao {
 </v-click>
 
 <!--
-規則二：承辦人員只管存取，不做決定。
+規則二：倉管只管存取，不做決定。
 
 請看這個 Dao。
 
-（下一步）它在更新成績之前，先檢查成績是不是在 0 到 100 之間。
+（下一步）它在更新庫存之前，先檢查庫存是不是在 0 到 999 之間。
 
-（下一步）但是「成績要在 0 到 100 之間」是學校的規定，是商業邏輯，應該放在 Service。
+（下一步）但是「庫存要在 0 到 999 之間」是店裡的規定，是商業邏輯，應該放在 Service。
 
 （下一步）Dao 的方法只做一件事：照收到的內容，去資料庫存或取。
 
-（下一步）這條規則的好處，我們在上個單元已經體會過了。承辦人員從 Spring JDBC 換成 JPA，再換成 MyBatis，每一次 Service 和 Controller 幾乎都不用動。如果規定寫在 Dao 裡，每換一次工具就要搬一次。
+（下一步）這條規則的好處，我們在上個單元已經體會過了。倉管從 Spring JDBC 換成 JPA，再換成 MyBatis，每一次 Service 和 Controller 幾乎都不用動。如果規定寫在 Dao 裡，每換一次工具就要搬一次。
 -->
 
 ---
@@ -439,7 +439,7 @@ public class StudentDao {
 
 - Controller → Service → Dao，呼叫的方向**只有這一個**
 - Service 不能反過來呼叫 Controller；Dao 不能反過來呼叫 Service
-- 一個 Service 可以找**好幾個** Dao（第三十三章的記過：`StudentDao` + `PenaltyDao`）
+- 一個 Service 可以找**好幾個** Dao（第三十三章的記過：`SupplyDao` + `PenaltyDao`）
 
 </v-clicks>
 
@@ -456,25 +456,25 @@ public class StudentDao {
 
 （下一步）呼叫的方向只有一個：Controller 找 Service，Service 找 Dao。
 
-（下一步）反過來不行。Service 不能呼叫 Controller，Dao 不能呼叫 Service。承辦人員不會跑去指揮組長，組長也不會跑去指揮櫃台。
+（下一步）反過來不行。Service 不能呼叫 Controller，Dao 不能呼叫 Service。倉管不會跑去指揮店長，店長也不會跑去指揮櫃台。
 
-（下一步）不過同一個方向上，可以找不只一個人。一個 Service 可以找好幾個 Dao。第三十三章的記過就是這樣：組長同時用到了 StudentDao 和 PenaltyDao。
+（下一步）不過同一個方向上，可以找不只一個人。一個 Service 可以找好幾個 Dao。第三十三章的記過就是這樣：店長同時用到了 SupplyDao 和 PenaltyDao。
 
 （下一步）整理成一句話：單一方向。外層認識內層，內層不知道外層是誰。
 
-這樣的好處是，內層可以被不同的外層重複使用。同一個 StudentDao，可以被很多個 Service 用。
+這樣的好處是，內層可以被不同的外層重複使用。同一個 SupplyDao，可以被很多個 Service 用。
 -->
 
 ---
 
 # 規則四：名字要看得出是哪一層
 
-<Pairs left="層" right="類別名稱 和 標記" rows="clerk,Controller 層=code,StudentController ／ @RestController|teacher,Service 層=code,StudentService ／ @Service|staff,Dao 層=code,StudentDao 或 StudentRepository ／ @Repository" />
+<Pairs left="層" right="類別名稱 和 標記" rows="clerk,Controller 層=code,SupplyController ／ @RestController|teacher,Service 層=code,SupplyService ／ @Service|staff,Dao 層=code,SupplyDao 或 SupplyRepository ／ @Repository" />
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-📌 <b>命名一致</b>：「管理的東西 + 層的名字」。看到 <code>CourseService</code>，就知道是負責課程規定的那一位組長。
+📌 <b>命名一致</b>：「管理的東西 + 層的名字」。看到 <code>CourseService</code>，就知道是負責課程規定的那一位店長。
 </div>
 
 </v-click>
@@ -488,7 +488,7 @@ public class StudentDao {
 
 （下一步）Dao 層的類別，名字用 Dao 或是 Repository 結尾，標記是 @Repository。用 JPA 的時候習慣叫 Repository，其他時候習慣叫 Dao，指的是同一層。
 
-（下一步）命名的方式是「管理的東西，加上層的名字」。看到 CourseService，就知道是負責課程規定的那一位組長。
+（下一步）命名的方式是「管理的東西，加上層的名字」。看到 CourseService，就知道是負責課程規定的那一位店長。
 
 三個類別都要有標記，Spring 才會把它們建立成 Bean，@Autowired 才拿得到。
 -->
@@ -585,9 +585,9 @@ Controller 只剩一行：`return courseService.enroll(id);`
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="what,人多事雜，要有分工表=code,架構（軟體工程在研究的事）|clerk,櫃台、櫃台後面、交出去的結果=code,MVC：Controller、Model、View|teacher,櫃台 → 組長 → 承辦人員=code,Controller → Service → Dao|no,櫃台不能自己進檔案室=code,不能跨層呼叫|staff,承辦人員只管存取，不做決定=code,Dao 不放商業邏輯" />
+<Pairs left="咖啡店後場" right="程式" rows="what,人多事雜，要有分工表=code,架構（軟體工程在研究的事）|clerk,櫃台、櫃台後面、交出去的結果=code,MVC：Controller、Model、View|teacher,櫃台 → 店長 → 倉管=code,Controller → Service → Dao|no,櫃台不能自己進倉庫=code,不能跨層呼叫|staff,倉管只管存取，不做決定=code,Dao 不放商業邏輯" />
 
 <!--
 我們用一張圖複習今天的內容。
@@ -596,11 +596,11 @@ Controller 只剩一行：`return courseService.enroll(id);`
 
 （下一步）櫃台、櫃台後面、交出去的結果，是 MVC 的 Controller、Model、View。
 
-（下一步）櫃台、組長、承辦人員，是 Controller、Service、Dao 三層。
+（下一步）櫃台、店長、倉管，是 Controller、Service、Dao 三層。
 
-（下一步）櫃台不能自己進檔案室，是不能跨層呼叫。
+（下一步）櫃台不能自己進倉庫，是不能跨層呼叫。
 
-（下一步）承辦人員只管存取、不做決定，是 Dao 不放商業邏輯。
+（下一步）倉管只管存取、不做決定，是 Dao 不放商業邏輯。
 -->
 
 ---

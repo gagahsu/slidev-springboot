@@ -48,9 +48,9 @@ style: |
 <!--
 大家好，歡迎來到第四十一章，也是「架構與實務」這個單元的最後一章。
 
-第三十九章的最後，我們留下了一個問題：新增同學的時候，成績填 200，得到的是 500。今天就來解決它。
+第三十九章的最後，我們留下了一個問題：新增原物料的時候，庫存填 2000，得到的是 500。今天就來解決它。
 
-今天的主題是 Validation，中文叫做驗證：在資料進來的時候，先檢查它合不合規定。今天繼續使用 school 專案。
+今天的主題是 Validation，中文叫做驗證：在資料進來的時候，先檢查它合不合規定。今天繼續使用 backroom 專案。
 -->
 
 ---
@@ -87,21 +87,21 @@ class: flex flex-col justify-center items-center text-center
 # 櫃台收件，先檢查
 
 <!--
-先看教務處。
+先看後場。
 -->
 
 ---
 
 # 現在的櫃台，什麼都收
 
-用 Postman 或 Swagger UI 對 `POST /students` 試試看：
+用 Postman 或 Swagger UI 對 `POST /supplies` 試試看：
 
 <v-clicks>
 
-- `"name": ""` → 新增成功。學籍簿多了一位**沒有名字**的同學
-- `"idNumber": "A12"` → 新增成功。身分證字號只有三碼
-- `"score": 200` → 500。`ScoreVO` 擋下來了，但是前端只知道「伺服器出錯」
-- `"score"` 沒有填 → 也是 500
+- `"name": ""` → 新增成功。庫存簿多了一位**沒有名字**的原物料
+- `"contractNo": "G12"` → 新增成功。合約編號只有三碼
+- `"stock": 2000` → 500。`StockVO` 擋下來了，但是前端只知道「伺服器出錯」
+- `"stock"` 沒有填 → 也是 500
 
 </v-clicks>
 
@@ -114,33 +114,33 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-現在的櫃台，什麼都收。請用 Postman 或是上一章的 Swagger UI，對新增同學的 API 試試看。
+現在的櫃台，什麼都收。請用 Postman 或是上一章的 Swagger UI，對新增原物料的 API 試試看。
 
-（下一步）姓名給空字串。新增成功。學籍簿多了一位沒有名字的同學。
+（下一步）品名給空字串。新增成功。庫存簿多了一位沒有名字的原物料。
 
-（下一步）身分證字號只填 A12 三碼。新增成功。
+（下一步）合約編號只填 A12 三碼。新增成功。
 
-（下一步）成績填 200。得到 500。這是 ScoreVO 擋下來的，資料沒有存進去。但是前端只知道「伺服器出錯」，不知道是自己的成績填錯。
+（下一步）庫存填 2000。得到 500。這是 StockVO 擋下來的，資料沒有存進去。但是前端只知道「伺服器出錯」，不知道是自己的庫存填錯。
 
-（下一步）成績那一格乾脆不填。也是 500。
+（下一步）庫存那一格乾脆不填。也是 500。
 
 （下一步）所以有兩個問題。第一，不該收的收進來了。第二，擋下來的，沒有告訴對方哪裡填錯。
 -->
 
 ---
 
-# 教務處的做法：收件時當場檢查
+# 後場的做法：收件時當場檢查
 
 <FormCheck />
 
 <!--
-真正的教務處會怎麼做？我們看一張亂填的申請表。姓名沒寫，成績寫 200，身分證字號只有三碼。
+真正的後場會怎麼做？我們看一張亂填的登記單。品名沒寫，庫存寫 200，合約編號只有三碼。
 
-（下一步）第一，規則直接印在申請表每一格的旁邊。姓名一定要填，成績是 0 到 100，身分證字號是一個字母加九個數字。
+（下一步）第一，規則直接印在登記單每一格的旁邊。品名一定要填，庫存是 0 到 999，合約編號是一個字母加九個數字。
 
 （下一步）第二，櫃台收件的時候，當場照著規則檢查。不合規則的格子打叉。
 
-（下一步）第三，退件。而且一次告訴你哪幾格有問題，不是改一格退一次。最重要的是，這張申請表沒有往後送。組長沒看到，檔案室也沒有收到任何東西。
+（下一步）第三，退件。而且一次告訴你哪幾格有問題，不是改一格退一次。最重要的是，這張登記單沒有往後送。店長沒看到，倉庫也沒有收到任何東西。
 -->
 
 ---
@@ -173,12 +173,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 想一想
 
-<Poll question="前端傳來的成績是 200，後端最適合回覆哪一個狀態碼？" options="200 OK|400 Bad Request|404 Not Found|500 Internal Server Error" answer="2" />
+<Poll question="前端傳來的庫存是 200，後端最適合回覆哪一個狀態碼？" options="200 OK|400 Bad Request|404 Not Found|500 Internal Server Error" answer="2" />
 
 <!--
 來想一題。
 
-前端傳來的成績是 200，後端最適合回覆哪一個狀態碼？
+前端傳來的庫存是 200，後端最適合回覆哪一個狀態碼？
 
 （等大家作答）
 
@@ -268,7 +268,7 @@ implementation 'org.springframework.boot:spring-boot-starter-validation'
 
 <v-clicks>
 
-- `@Min(0)`、`@Max(100)`：數字不能小於、不能大於
+- `@Min(0)`、`@Max(999)`：數字不能小於、不能大於
 - `@Size(min = 2, max = 20)`：文字的長度，或是 List 裡的數量
 - `@Email`：要長得像電子郵件
 - `@Pattern(regexp = "…")`：要符合指定的格式
@@ -299,22 +299,22 @@ implementation 'org.springframework.boot:spring-boot-starter-validation'
 
 ---
 
-# 把規則加到申請表上
+# 把規則加到登記單上
 
 ```java {4-5|7-8|10-13|all}
 @Getter
 @Setter
-public class CreateStudentRequest {
-    @NotBlank(message = "姓名不能空白")
+public class CreateSupplyRequest {
+    @NotBlank(message = "品名不能空白")
     private String name;
 
-    @NotBlank(message = "身分證字號不能空白")
-    private String idNumber;
+    @NotBlank(message = "合約編號不能空白")
+    private String contractNo;
 
-    @NotNull(message = "成績一定要填")
-    @Min(value = 0, message = "成績不能小於 0")
-    @Max(value = 100, message = "成績不能超過 100")
-    private Integer score;
+    @NotNull(message = "庫存一定要填")
+    @Min(value = 0, message = "庫存不能小於 0")
+    @Max(value = 999, message = "庫存不能超過 999")
+    private Integer stock;
 }
 ```
 
@@ -327,13 +327,13 @@ public class CreateStudentRequest {
 </v-click>
 
 <!--
-打開 dto 裡的 CreateStudentRequest，把規則加上去。上一章加的 @Schema 可以留著，投影片上為了清楚先省略。
+打開 dto 裡的 CreateSupplyRequest，把規則加上去。上一章加的 @Schema 可以留著，投影片上為了清楚先省略。
 
-（下一步）姓名，加 @NotBlank，訊息是「姓名不能空白」。
+（下一步）品名，加 @NotBlank，訊息是「品名不能空白」。
 
-（下一步）身分證字號，也先加 @NotBlank。格式的檢查，留到後面的補充。
+（下一步）合約編號，也先加 @NotBlank。格式的檢查，留到後面的補充。
 
-（下一步）成績，加三個規則。@NotNull，一定要填。@Min 0，不能小於 0。@Max 100，不能超過 100。
+（下一步）庫存，加三個規則。@NotNull，一定要填。@Min 0，不能小於 0。@Max 100，不能超過 100。
 
 （下一步）這裡有一個容易漏掉的地方。@Min 和 @Max 遇到 null 會直接放行。它們的想法是：沒有值，就沒有東西可以比大小。所以數字如果一定要填，要另外加 @NotNull。
 
@@ -357,10 +357,10 @@ class: flex flex-col justify-center items-center text-center
 # 在參數前面加 @Valid
 
 ```java {3}
-@PostMapping("/students")
-public StudentResponse createStudent(
-        @Valid @RequestBody CreateStudentRequest req) {
-    return studentService.createStudent(req);
+@PostMapping("/supplies")
+public SupplyResponse createSupply(
+        @Valid @RequestBody CreateSupplyRequest req) {
+    return supplyService.createSupply(req);
 }
 ```
 
@@ -381,27 +381,27 @@ public StudentResponse createStudent(
 </v-click>
 
 <!--
-打開 StudentController，在新增的方法裡，@RequestBody 的前面加上 @Valid。
+打開 SupplyController，在新增的方法裡，@RequestBody 的前面加上 @Valid。
 
 （下一步）@Valid 的意思是：請 Spring 在呼叫這個方法之前，先照規則檢查這個物件。
 
 （下一步）全部通過，就照常執行方法。
 
-（下一步）有任何一條沒過，方法不會被執行，直接回覆 400。組長和承辦人員完全不知道有這件事。
+（下一步）有任何一條沒過，方法不會被執行，直接回覆 400。店長和倉管完全不知道有這件事。
 
 （下一步）請記得：規則寫在 DTO，@Valid 寫在 Controller。兩邊都要有，檢查才會發生。最常見的錯誤，就是寫了規則卻忘了加 @Valid。
 
-修改的方法 updateStudent 也收了同一張申請表，請一起加上 @Valid。
+修改的方法 updateSupply 也收了同一張登記單，請一起加上 @Valid。
 -->
 
 ---
 
-# 測試：亂填的申請表
+# 測試：亂填的登記單
 
-`POST /students`，Body：
+`POST /supplies`，Body：
 
 ```json
-{ "name": "", "idNumber": "A223456789", "score": 200 }
+{ "name": "", "contractNo": "G202405001", "stock": 2000 }
 ```
 
 回覆 **400 Bad Request**：
@@ -411,7 +411,7 @@ public StudentResponse createStudent(
   "timestamp": "2026-11-16T02:10:00.000Z",
   "status": 400,
   "error": "Bad Request",
-  "path": "/students"
+  "path": "/supplies"
 }
 ```
 
@@ -423,7 +423,7 @@ public StudentResponse createStudent(
 </v-clicks>
 
 <!--
-重新啟動，測試一下。送出一張亂填的申請表：姓名是空字串，成績是 200。
+重新啟動，測試一下。送出一張亂填的登記單：品名是空字串，庫存是 200。
 
 回覆是 400 Bad Request，內容在下面。
 
@@ -443,7 +443,7 @@ class: flex flex-col justify-center items-center text-center
 # 網址上的參數也要檢查
 
 <!--
-申請表檢查了。但是有些資料不在申請表上，而是在網址上。
+登記單檢查了。但是有些資料不在登記單上，而是在網址上。
 -->
 
 ---
@@ -453,10 +453,10 @@ class: flex flex-col justify-center items-center text-center
 ```java {2|7}
 @RestController
 @Validated
-public class StudentController {
+public class SupplyController {
 
-    @GetMapping("/students/{id}")
-    public ResponseEntity<StudentResponse> getStudentById(
+    @GetMapping("/supplies/{id}")
+    public ResponseEntity<SupplyResponse> getSupplyById(
             @PathVariable("id") @Min(value = 1, message = "編號要從 1 開始") Integer id) {
         // …
     }
@@ -467,7 +467,7 @@ public class StudentController {
 
 - 規則直接寫在參數前面，和 `@PathVariable`、`@RequestParam` 放在一起
 - 類別上面要加 `@Validated`，這些規則才會被檢查
-- 測試 `GET /students/0` → 檢查沒過。但是狀態碼是 **500**
+- 測試 `GET /supplies/0` → 檢查沒過。但是狀態碼是 **500**
 
 </v-clicks>
 
@@ -482,7 +482,7 @@ public class StudentController {
 
 （下一步）類別上面的 @Validated 不能少。有它，這些寫在參數前面的規則才會被檢查。
 
-（下一步）測試一下，GET /students/0。檢查確實沒過，方法沒有執行。但是狀態碼是 500，不是 400。
+（下一步）測試一下，GET /supplies/0。檢查確實沒過，方法沒有執行。但是狀態碼是 500，不是 400。
 
 為什麼？因為這兩種檢查，沒過的時候丟出來的例外不一樣。
 -->
@@ -550,8 +550,8 @@ class: flex flex-col justify-center items-center text-center
 ```json
 {
   "errors": [
-    { "field": "name",  "message": "姓名不能空白" },
-    { "field": "score", "message": "成績不能超過 100" }
+    { "field": "name",  "message": "品名不能空白" },
+    { "field": "stock", "message": "庫存不能超過 999" }
   ]
 }
 ```
@@ -612,7 +612,7 @@ public class ValidationExceptionHandler {
 ```
 
 <!--
-在 com.example.school 下面新增一個 exception 資料夾，建立 ValidationExceptionHandler。
+在 com.example.backroom 下面新增一個 exception 資料夾，建立 ValidationExceptionHandler。
 
 （下一步）類別上面加 @RestControllerAdvice。意思是：這個類別負責處理所有 Controller 丟出來的例外，而且回傳的東西會自動變成 JSON。它就是那個退件窗口。名字裡的 Rest，和 @RestController 一樣，代表回傳的是資料。
 
@@ -665,13 +665,13 @@ public Map<String, Object> handleParamError(ConstraintViolationException ex) {
 
 # 測試：這次有說明了
 
-`POST /students`，Body 是 `{ "name": "", "idNumber": "A223456789", "score": 200 }`：
+`POST /supplies`，Body 是 `{ "name": "", "contractNo": "G202405001", "stock": 2000 }`：
 
 ```json
 {
   "errors": [
-    { "field": "name",  "message": "姓名不能空白" },
-    { "field": "score", "message": "成績不能超過 100" }
+    { "field": "name",  "message": "品名不能空白" },
+    { "field": "stock", "message": "庫存不能超過 999" }
   ]
 }
 ```
@@ -679,21 +679,21 @@ public Map<String, Object> handleParamError(ConstraintViolationException ex) {
 <v-clicks>
 
 - 狀態碼 400；兩個問題一次列出來（順序不一定和欄位的順序相同）
-- `GET /students/0` → 也是 400：`{ "field": "getStudentById.id", "message": "編號要從 1 開始" }`
-- `ScoreVO` 裡的檢查還要留著嗎？**要**。它是組長那邊的最後一道防線
+- `GET /supplies/0` → 也是 400：`{ "field": "getSupplyById.id", "message": "編號要從 1 開始" }`
+- `StockVO` 裡的檢查還要留著嗎？**要**。它是店長那邊的最後一道防線
 
 </v-clicks>
 
 <!--
-重新啟動，再送一次同樣那張亂填的申請表。
+重新啟動，再送一次同樣那張亂填的登記單。
 
 這次回覆的內容，就是我們設計的格式。
 
 （下一步）狀態碼是 400。兩個問題一次列出來。順序不一定和欄位的順序相同，這是正常的。
 
-（下一步）GET /students/0 也變成 400 了。field 的內容是方法名稱加上參數名稱，message 是「編號要從 1 開始」。
+（下一步）GET /supplies/0 也變成 400 了。field 的內容是方法名稱加上參數名稱，message 是「編號要從 1 開始」。
 
-（下一步）最後一個問題。DTO 已經檢查過成績了，ScoreVO 裡的檢查還要留著嗎？要。櫃台的檢查是第一道，擋掉填錯的申請表。ScoreVO 是組長那邊的最後一道防線。以後如果有別的程式不經過櫃台、直接呼叫組長，資料還是會被檢查到。
+（下一步）最後一個問題。DTO 已經檢查過庫存了，StockVO 裡的檢查還要留著嗎？要。櫃台的檢查是第一道，擋掉填錯的登記單。StockVO 是店長那邊的最後一道防線。以後如果有別的程式不經過櫃台、直接呼叫店長，資料還是會被檢查到。
 -->
 
 ---
@@ -712,22 +712,22 @@ class: flex flex-col justify-center items-center text-center
 
 # 內建的規則不夠用的時候
 
-身分證字號有固定的格式：**1 個大寫英文字母 + 1 個 1 或 2 + 8 個數字**。內建的規則裡沒有「身分證字號」這一條。
+合約編號有固定的格式：**1 個大寫英文字母（供應商代號）+ 9 個數字**。內建的規則裡沒有「合約編號」這一條。
 
 自己訂規則，分三步：
 
 <v-clicks>
 
-1. 做一個新的 Annotation：`@ValidIdNumber`（規則的名字）
-2. 寫一個檢查用的類別：`IdNumberValidator`（實際怎麼檢查）
-3. 把 `@ValidIdNumber` 標在欄位上，用法和內建的一樣
+1. 做一個新的 Annotation：`@ValidContractNo`（規則的名字）
+2. 寫一個檢查用的類別：`ContractNoValidator`（實際怎麼檢查）
+3. 把 `@ValidContractNo` 標在欄位上，用法和內建的一樣
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 新增一個 <code>validation</code> 資料夾，把前兩個檔案放在裡面。這裡只檢查<b>格式</b>，不檢查最後一碼的驗算。
+💡 新增一個 <code>validation</code> 資料夾，把前兩個檔案放在裡面。這裡只檢查<b>格式</b>：1 個大寫英文字母加 9 個數字。
 </div>
 
 </v-click>
@@ -735,29 +735,29 @@ class: flex flex-col justify-center items-center text-center
 <!--
 內建的規則不夠用的時候，可以自己訂。
 
-我們用身分證字號當例子。它有固定的格式：一個大寫英文字母，接著是 1 或 2，再接八個數字。內建的規則裡沒有「身分證字號」這一條。
+我們用合約編號當例子。它有固定的格式：一個大寫英文字母，是供應商的代號，再接九個數字。內建的規則裡沒有「合約編號」這一條。
 
 自己訂規則，分三步。
 
-（下一步）第一步，做一個新的 Annotation，叫做 @ValidIdNumber。它是規則的名字。
+（下一步）第一步，做一個新的 Annotation，叫做 @ValidContractNo。它是規則的名字。
 
-（下一步）第二步，寫一個檢查用的類別，叫做 IdNumberValidator。實際怎麼檢查，寫在這裡。
+（下一步）第二步，寫一個檢查用的類別，叫做 ContractNoValidator。實際怎麼檢查，寫在這裡。
 
-（下一步）第三步，把 @ValidIdNumber 標在欄位上。用法和內建的規則完全一樣。
+（下一步）第三步，把 @ValidContractNo 標在欄位上。用法和內建的規則完全一樣。
 
-（下一步）請新增一個 validation 資料夾，把前兩個檔案放在裡面。另外說明一下，真正的身分證字號最後一碼有驗算的規則。我們這裡只檢查格式，不做驗算。
+（下一步）請新增一個 validation 資料夾，把前兩個檔案放在裡面。另外說明一下，有些編號（例如身分證字號）最後一碼有驗算的規則。我們這裡只檢查格式，不做驗算。
 -->
 
 ---
 
-# 第一步：@ValidIdNumber
+# 第一步：@ValidContractNo
 
 ```java {1-3|4|5|6-7}
 @Target({ ElementType.FIELD })
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = IdNumberValidator.class)
-public @interface ValidIdNumber {
-    String message() default "身分證字號格式不正確";
+@Constraint(validatedBy = ContractNoValidator.class)
+public @interface ValidContractNo {
+    String message() default "合約編號格式不正確";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }
@@ -774,7 +774,7 @@ public @interface ValidIdNumber {
 
 我們一路用了很多別人寫好的 Annotation，這是第一次自己做一個。寫法看起來有點陌生，不過大部分是固定的格式。
 
-前三行是標在這個 Annotation 上面的設定。@Target 說它可以標在欄位上。@Retention 說程式執行的時候還看得到它，這樣框架才讀得到。第三行 @Constraint 是最重要的一行：它指定由哪一個類別負責檢查。這裡寫 IdNumberValidator，下一頁就會建立它。
+前三行是標在這個 Annotation 上面的設定。@Target 說它可以標在欄位上。@Retention 說程式執行的時候還看得到它，這樣框架才讀得到。第三行 @Constraint 是最重要的一行：它指定由哪一個類別負責檢查。這裡寫 ContractNoValidator，下一頁就會建立它。
 
 （下一步）第四行，注意關鍵字是 @interface，這是宣告 Annotation 的寫法。
 
@@ -785,37 +785,37 @@ public @interface ValidIdNumber {
 
 ---
 
-# 第二步：IdNumberValidator
+# 第二步：ContractNoValidator
 
 ```java {1-2|4-5|6-8|9}
-public class IdNumberValidator
-        implements ConstraintValidator<ValidIdNumber, String> {
+public class ContractNoValidator
+        implements ConstraintValidator<ValidContractNo, String> {
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         if (value == null) {
             return true;
         }
-        return value.matches("^[A-Z][12]\\d{8}$");
+        return value.matches("^[A-Z]\\d{9}$");
     }
 }
 ```
 
-- `ConstraintValidator<ValidIdNumber, String>`：我負責 `@ValidIdNumber`，檢查的對象是文字
+- `ConstraintValidator<ValidContractNo, String>`：我負責 `@ValidContractNo`，檢查的對象是文字
 - `isValid()`：回傳 `true` 是通過，`false` 是沒過
 - `null` 先放行，有沒有填交給 `@NotBlank` 去管
 - `matches("…")`：檢查文字有沒有符合這個格式
 
 <!--
-第二步，建立檢查用的類別 IdNumberValidator。
+第二步，建立檢查用的類別 ContractNoValidator。
 
-前兩行，它實作 ConstraintValidator 這個介面。角括號裡放兩個東西：我負責的是哪一個 Annotation，還有檢查的對象是什麼型別。這裡是 @ValidIdNumber 和 String。
+前兩行，它實作 ConstraintValidator 這個介面。角括號裡放兩個東西：我負責的是哪一個 Annotation，還有檢查的對象是什麼型別。這裡是 @ValidContractNo 和 String。
 
 （下一步）要實作的方法只有一個，isValid。傳進來的 value 就是欄位的值。回傳 true 是通過，false 是沒過。
 
 （下一步）如果是 null，先回傳 true 放行。這是慣例：有沒有填，交給 @NotBlank 去管。每一條規則只管一件事。
 
-（下一步）最後一行是真正的檢查。matches 會檢查文字有沒有符合括號裡的格式。這一串就是正規表達式。它的意思是：開頭是一個大寫的 A 到 Z；接著是 1 或 2；接著是八個數字；然後結束。現在看不懂沒關係，知道它在描述格式就可以。
+（下一步）最後一行是真正的檢查。matches 會檢查文字有沒有符合括號裡的格式。這一串就是正規表達式。它的意思是：開頭是一個大寫的 A 到 Z；接著是九個數字；然後結束。現在看不懂沒關係，知道它在描述格式就可以。
 -->
 
 ---
@@ -823,15 +823,15 @@ public class IdNumberValidator
 # 第三步：標在欄位上
 
 ```java {2}
-@NotBlank(message = "身分證字號不能空白")
-@ValidIdNumber
-private String idNumber;
+@NotBlank(message = "合約編號不能空白")
+@ValidContractNo
+private String contractNo;
 ```
 
-測試 `POST /students`，`"idNumber": "A12"`：
+測試 `POST /supplies`，`"contractNo": "G12"`：
 
 ```json
-{ "errors": [ { "field": "idNumber", "message": "身分證字號格式不正確" } ] }
+{ "errors": [ { "field": "contractNo", "message": "合約編號格式不正確" } ] }
 ```
 
 <v-clicks>
@@ -842,13 +842,13 @@ private String idNumber;
 </v-clicks>
 
 <!--
-第三步，打開 CreateStudentRequest，在 idNumber 上面加 @ValidIdNumber。原本的 @NotBlank 留著。
+第三步，打開 CreateSupplyRequest，在 contractNo 上面加 @ValidContractNo。原本的 @NotBlank 留著。
 
-重新啟動測試。身分證字號填 A12，回覆 400，訊息是「身分證字號格式不正確」。
+重新啟動測試。合約編號填 A12，回覆 400，訊息是「合約編號格式不正確」。
 
 （下一步）請注意，剛才寫的 ValidationExceptionHandler 完全不用改。自訂的規則沒過的時候，丟出的是同一種例外，一樣會被它接手。
 
-（下一步）老實說，這個例子用內建的 @Pattern 也做得到。那為什麼要自訂？第一，它有名字，一看就知道在檢查什麼。第二，可以重複使用，很多個 DTO 都有身分證字號的時候，不用每次都抄那一串格式。第三，isValid 裡面可以寫任何程式，例如加上最後一碼的驗算。這是 @Pattern 做不到的。
+（下一步）老實說，這個例子用內建的 @Pattern 也做得到。那為什麼要自訂？第一，它有名字，一看就知道在檢查什麼。第二，可以重複使用，很多個 DTO 都有合約編號的時候，不用每次都抄那一串格式。第三，isValid 裡面可以寫任何程式，例如加上最後一碼的驗算。這是 @Pattern 做不到的。
 -->
 
 ---
@@ -865,15 +865,15 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習：幫社團的申請表加上檢查
+# 練習：幫供應商的登記單加上檢查
 
-`CreateClubRequest` 現在沒有任何檢查。請加上：
+`CreateSupplierRequest` 現在沒有任何檢查。請加上：
 
 <v-clicks>
 
 - `name`：不能空白
-- `fee`：一定要填，最小 0，最大 5000
-- `advisorPhone`：不能空白，而且要是 `09` 開頭的十個數字（提示：`@Pattern(regexp = "^09\\d{8}$")`）
+- `minOrder`：一定要填，最小 0，最大 5000
+- `contactPhone`：不能空白，而且要是 `09` 開頭的十個數字（提示：`@Pattern(regexp = "^09\\d{8}$")`）
 
 </v-clicks>
 
@@ -881,21 +881,21 @@ class: flex flex-col justify-center items-center text-center
 
 然後：
 
-1. 在 `ClubController` 的 `createClub()` 加上 `@Valid`
-2. 測試：`{"name": "", "fee": 9999, "advisorPhone": "123"}` 應該回覆 400，列出三個錯誤
+1. 在 `SupplierController` 的 `createSupplier()` 加上 `@Valid`
+2. 測試：`{"name": "", "minOrder": 9999, "contactPhone": "123"}` 應該回覆 400，列出三個錯誤
 
 </v-click>
 
 <!--
-練習題。上一章做的 CreateClubRequest，現在沒有任何檢查。請加上這些規則。
+練習題。上一章做的 CreateSupplierRequest，現在沒有任何檢查。請加上這些規則。
 
-（下一步）社團名稱，不能空白。
+（下一步）供應商名稱，不能空白。
 
-（下一步）社費，一定要填，最小 0，最大 5000。
+（下一步）最低訂購金額，一定要填，最小 0，最大 5000。
 
-（下一步）指導老師的電話，不能空白，而且要是 09 開頭的十個數字。提示是用 @Pattern，格式已經寫在投影片上了。
+（下一步）業務聯絡人的電話，不能空白，而且要是 09 開頭的十個數字。提示是用 @Pattern，格式已經寫在投影片上了。
 
-（下一步）然後做兩件事。第一，在 ClubController 的 createClub 加上 @Valid。第二，測試。送出名稱是空字串、社費 9999、電話 123 的資料，應該回覆 400，並且列出三個錯誤。
+（下一步）然後做兩件事。第一，在 SupplierController 的 createSupplier 加上 @Valid。第二，測試。送出名稱是空字串、最低訂購金額 9999、電話 123 的資料，應該回覆 400，並且列出三個錯誤。
 
 請先暫停，自己做做看。
 -->
@@ -907,53 +907,53 @@ class: flex flex-col justify-center items-center text-center
 ```java
 @Getter
 @Setter
-public class CreateClubRequest {
-    @NotBlank(message = "社團名稱不能空白")
+public class CreateSupplierRequest {
+    @NotBlank(message = "供應商名稱不能空白")
     private String name;
 
-    @NotNull(message = "社費一定要填")
-    @Min(value = 0, message = "社費不能小於 0")
-    @Max(value = 5000, message = "社費不能超過 5000")
-    private Integer fee;
+    @NotNull(message = "最低訂購金額一定要填")
+    @Min(value = 0, message = "最低訂購金額不能小於 0")
+    @Max(value = 5000, message = "最低訂購金額不能超過 5000")
+    private Integer minOrder;
 
-    @NotBlank(message = "指導老師電話不能空白")
+    @NotBlank(message = "業務聯絡人電話不能空白")
     @Pattern(regexp = "^09\\d{8}$", message = "電話要是 09 開頭的十個數字")
-    private String advisorPhone;
+    private String contactPhone;
 }
 ```
 
 ```java
-public ClubResponse createClub(@Valid @RequestBody CreateClubRequest req) { … }
+public SupplierResponse createSupplier(@Valid @RequestBody CreateSupplierRequest req) { … }
 ```
 
 <!--
 參考答案。
 
-上面是 CreateClubRequest。名稱用 @NotBlank。社費用 @NotNull 加上 @Min 和 @Max。電話用 @NotBlank 加上 @Pattern。
+上面是 CreateSupplierRequest。名稱用 @NotBlank。最低訂購金額用 @NotNull 加上 @Min 和 @Max。電話用 @NotBlank 加上 @Pattern。
 
-下面是 ClubController 的 createClub，在 @RequestBody 的前面加上 @Valid。
+下面是 SupplierController 的 createSupplier，在 @RequestBody 的前面加上 @Valid。
 
-不需要另外寫錯誤處理。因為 ValidationExceptionHandler 是處理所有 Controller 的，社團的 API 自動就會用同一種格式回覆。這就是統一處理的好處。
+不需要另外寫錯誤處理。因為 ValidationExceptionHandler 是處理所有 Controller 的，供應商的 API 自動就會用同一種格式回覆。這就是統一處理的好處。
 -->
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="form,印在格子旁邊的規則=code,@NotBlank、@NotNull、@Min、@Max…|clerk,櫃台收件時當場檢查=code,@Valid（申請表）、@Validated（網址上的參數）|no,退件，沒有往後送=code,400 Bad Request，方法沒有執行|doc,統一格式的退件單=code,@RestControllerAdvice + @ExceptionHandler|you,學校自己訂的規則=code,自訂 Annotation + ConstraintValidator" />
+<Pairs left="咖啡店後場" right="程式" rows="form,印在格子旁邊的規則=code,@NotBlank、@NotNull、@Min、@Max…|clerk,櫃台收件時當場檢查=code,@Valid（登記單）、@Validated（網址上的參數）|no,退件，沒有往後送=code,400 Bad Request，方法沒有執行|doc,統一格式的退件單=code,@RestControllerAdvice + @ExceptionHandler|you,學校自己訂的規則=code,自訂 Annotation + ConstraintValidator" />
 
 <!--
 我們用一張圖複習今天的內容。
 
 （下一步）印在格子旁邊的規則，是 @NotBlank、@NotNull、@Min、@Max 這些 Annotation。
 
-（下一步）櫃台收件時當場檢查，是 @Valid 和 @Validated。前者檢查申請表，後者讓網址上的參數也能檢查。
+（下一步）櫃台收件時當場檢查，是 @Valid 和 @Validated。前者檢查登記單，後者讓網址上的參數也能檢查。
 
 （下一步）退件、沒有往後送，是回覆 400，方法沒有執行。
 
 （下一步）統一格式的退件單，是 @RestControllerAdvice 加上 @ExceptionHandler。
 
-（下一步）學校自己訂的規則，是自訂的 Annotation 加上 ConstraintValidator。
+（下一步）店裡自己訂的規則，是自訂的 Annotation 加上 ConstraintValidator。
 -->
 
 ---

@@ -50,7 +50,7 @@ style: |
 
 今天的主題是 Cache，中文叫做快取。它要解決的問題很單純：同樣的東西一直被查，每次都去資料庫拿，太慢了。
 
-今天繼續使用 school 專案。
+今天繼續使用 backroom 專案。
 -->
 
 ---
@@ -87,7 +87,7 @@ class: flex flex-col justify-center items-center text-center
 # 櫃台上的便利貼
 
 <!--
-先看教務處。
+先看後場。
 -->
 
 ---
@@ -97,8 +97,8 @@ class: flex flex-col justify-center items-center text-center
 <v-clicks>
 
 - 放榜那一天，同一位同學的成績單，他自己查、爸媽查、導師也查
-- 每一次，櫃台都要請組長、組長請承辦人員、承辦人員**進檔案室翻**
-- 檔案室很遠，翻一次要好幾分鐘。而答案每一次都一樣
+- 每一次，櫃台都要請店長、店長請倉管、倉管**進倉庫翻**
+- 倉庫很遠，翻一次要好幾分鐘。而答案每一次都一樣
 
 </v-clicks>
 
@@ -115,27 +115,27 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）放榜那一天，同一位同學的成績單，他自己查、爸媽查、導師也查。
 
-（下一步）每一次，櫃台都要請組長，組長請承辦人員，承辦人員進檔案室翻。
+（下一步）每一次，櫃台都要請店長，店長請倉管，倉管進倉庫翻。
 
-（下一步）檔案室很遠，翻一次要好幾分鐘。而答案每一次都一樣。
+（下一步）倉庫很遠，翻一次要好幾分鐘。而答案每一次都一樣。
 
 （下一步）對應到程式。資料庫的查詢，是整個系統裡比較慢的一環。同樣的查詢重複做一百次，是在浪費時間，也讓資料庫更忙。
 -->
 
 ---
 
-# 教務處的做法：便利貼
+# 後場的做法：便利貼
 
 <StickyNote />
 
 <!--
-教務處的做法是便利貼。
+後場的做法是便利貼。
 
-第一次有人問 3 號同學的成績單。櫃台上沒有現成的答案，只好請人進檔案室查，要等一陣子。
+第一次有人問 3 號同學的成績單。櫃台上沒有現成的答案，只好請人進倉庫查，要等一陣子。
 
 （下一步）查到之後，順手把答案抄在一張便利貼上，貼在櫃台。
 
-（下一步）第二次有人問 3 號。櫃台看一眼便利貼，直接回答。沒有人進檔案室。這一次非常快。
+（下一步）第二次有人問 3 號。櫃台看一眼便利貼，直接回答。沒有人進倉庫。這一次非常快。
 
 （下一步）後來，3 號同學的資料被修改了。便利貼上的內容變成舊的。所以要把舊的便利貼撕掉。下次有人問，再重新查、重新抄。
 
@@ -159,7 +159,7 @@ class: flex flex-col justify-center items-center text-center
 <!--
 同一張圖，換成程式的名字。
 
-櫃台上那一塊貼便利貼的地方，是一個 Cache，我們幫它取名叫 students。進檔案室查，是執行方法的本體、查資料庫。
+櫃台上那一塊貼便利貼的地方，是一個 Cache，我們幫它取名叫 supplies。進倉庫查，是執行方法的本體、查資料庫。
 
 （下一步）查完抄下來，是把結果存進 Cache。
 
@@ -187,7 +187,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）答案是：修改之前的舊成績。
 
-因為櫃台看到有便利貼，就直接照著回答，不會進檔案室。這是用 Cache 最需要小心的地方：資料變了，Cache 要跟著處理。
+因為櫃台看到有便利貼，就直接照著回答，不會進倉庫。這是用 Cache 最需要小心的地方：資料變了，Cache 要跟著處理。
 -->
 
 ---
@@ -244,13 +244,13 @@ public class SchoolApplication { … }
 
 # @Cacheable：先看便利貼
 
-打開 `StudentService`，在 `getStudentById()` 上面加一行：
+打開 `SupplyService`，在 `getSupplyById()` 上面加一行：
 
 ```java {1|3|all}
-@Cacheable(value = "students", key = "#p0", unless = "#result == null")
-public StudentResponse getStudentById(Integer id) {
-    log.info("進檔案室查詢，id={}", id);
-    Student po = studentRepository.findById(id).orElse(null);
+@Cacheable(value = "supplies", key = "#p0", unless = "#result == null")
+public SupplyResponse getSupplyById(Integer id) {
+    log.info("進倉庫查詢，id={}", id);
+    Supply po = supplyRepository.findById(id).orElse(null);
     if (po == null) {
         return null;
     }
@@ -258,35 +258,35 @@ public StudentResponse getStudentById(Integer id) {
 }
 ```
 
-- `value = "students"`：便利貼要貼在哪一區（Cache 的名字）
+- `value = "supplies"`：便利貼要貼在哪一區（Cache 的名字）
 - `key = "#p0"`：用**第 0 個參數**（也就是 `id`）當作便利貼的編號
 - `unless = "#result == null"`：如果結果是 `null`，就**不要**抄下來
 
 <!--
-第一個 Annotation，@Cacheable。打開 StudentService，在 getStudentById 上面加一行。
+第一個 Annotation，@Cacheable。打開 SupplyService，在 getSupplyById 上面加一行。
 
-（下一步）括號裡有三個設定。value 是 Cache 的名字，也就是便利貼要貼在哪一區。我們取名叫 students。
+（下一步）括號裡有三個設定。value 是 Cache 的名字，也就是便利貼要貼在哪一區。我們取名叫 supplies。
 
 key 是便利貼的編號，用來找的。井字號 p0 的意思是第 0 個參數。程式裡數東西習慣從 0 開始，所以第 0 個就是第一個，也就是 id。查 3 號，key 就是 3。
 
 unless 是「除非」。井字號 result 是方法回傳的結果。整句的意思是：如果結果是 null，就不要抄下來。因為查不到的時候我們回傳 null。如果把「查不到」也抄成便利貼，之後這位同學真的被新增了，櫃台還是會回答查不到。
 
-（下一步）另外在方法的第一行加一筆日誌。它是用來觀察的：這一行有印出來，代表真的進了檔案室。
+（下一步）另外在方法的第一行加一筆日誌。它是用來觀察的：這一行有印出來，代表真的進了倉庫。
 
-（下一步）加了 @Cacheable 之後，Spring 會在呼叫這個方法之前，先去 students 這一區找有沒有編號是 id 的便利貼。有，直接回傳，方法不執行。沒有，才執行方法，並且把結果抄下來。這個「在方法前後插入動作」的做法，就是第十一章學的 AOP。
+（下一步）加了 @Cacheable 之後，Spring 會在呼叫這個方法之前，先去 supplies 這一區找有沒有編號是 id 的便利貼。有，直接回傳，方法不執行。沒有，才執行方法，並且把結果抄下來。這個「在方法前後插入動作」的做法，就是第十一章學的 AOP。
 -->
 
 ---
 
-# 觀察：第二次沒有進檔案室
+# 觀察：第二次沒有進倉庫
 
-重新啟動，用 Postman 連續送三次 `GET /students/1`：
+重新啟動，用 Postman 連續送三次 `GET /supplies/1`：
 
 <v-clicks>
 
-- **第一次**：console 出現「進檔案室查詢，id=1」，還有一句 `select …` 的 SQL
+- **第一次**：console 出現「進倉庫查詢，id=1」，還有一句 `select …` 的 SQL
 - **第二次、第三次**：console **什麼都沒有**。但是 Postman 一樣拿到結果
-- 換成 `GET /students/2`：又出現一次「進檔案室查詢，id=2」。不同的 key 是不同的便利貼
+- 換成 `GET /supplies/2`：又出現一次「進倉庫查詢，id=2」。不同的 key 是不同的便利貼
 
 </v-clicks>
 
@@ -299,13 +299,13 @@ unless 是「除非」。井字號 result 是方法回傳的結果。整句的�
 </v-click>
 
 <!--
-重新啟動，用 Postman 連續送三次 GET /students/1。
+重新啟動，用 Postman 連續送三次 GET /supplies/1。
 
-（下一步）第一次。console 出現我們寫的那筆日誌「進檔案室查詢」，還有一句 select 開頭的 SQL。
+（下一步）第一次。console 出現我們寫的那筆日誌「進倉庫查詢」，還有一句 select 開頭的 SQL。
 
 （下一步）第二次、第三次。console 什麼都沒有。但是 Postman 一樣拿到結果，而且回應的時間通常更短。
 
-（下一步）換成 GET /students/2。又出現一次日誌。因為 key 不一樣，2 號是另一張便利貼，還沒有抄過。
+（下一步）換成 GET /supplies/2。又出現一次日誌。因為 key 不一樣，2 號是另一張便利貼，還沒有抄過。
 
 （下一步）所以判斷的方法是：沒有印出日誌，代表方法沒有執行，也就是沒有查資料庫。這就是 Cache Hit。
 -->
@@ -316,9 +316,9 @@ unless 是「除非」。井字號 result 是方法回傳的結果。整句的�
 
 <v-clicks>
 
-1. `GET /students/1` → 成績 85（抄了便利貼）
-2. `PUT /students/1`，把成績改成 95 → 資料庫裡已經是 95
-3. `GET /students/1` → **還是 85**
+1. `GET /supplies/1` → 成績 85（抄了便利貼）
+2. `PUT /supplies/1`，把成績改成 95 → 資料庫裡已經是 95
+3. `GET /supplies/1` → **還是 85**
 
 </v-clicks>
 
@@ -333,11 +333,11 @@ unless 是「除非」。井字號 result 是方法回傳的結果。整句的�
 <!--
 但是現在有一個問題。請照順序試。
 
-（下一步）第一步，GET /students/1。成績是 85。這時候便利貼抄好了。
+（下一步）第一步，GET /supplies/1。成績是 85。這時候便利貼抄好了。
 
-（下一步）第二步，PUT /students/1，把成績改成 95。到 Workbench 看，資料庫裡已經是 95。
+（下一步）第二步，PUT /supplies/1，把成績改成 95。到 Workbench 看，資料庫裡已經是 95。
 
-（下一步）第三步，再 GET /students/1。還是 85。
+（下一步）第三步，再 GET /supplies/1。還是 85。
 
 （下一步）這就是剛才想一想的那一題。資料改了，便利貼沒換，櫃台照著舊的便利貼回答。
 
@@ -349,9 +349,9 @@ unless 是「除非」。井字號 result 是方法回傳的結果。整句的�
 # @CacheEvict：撕掉便利貼
 
 ```java {1}
-@CacheEvict(value = "students", key = "#p0")
-public void deleteStudent(Integer id) {
-    studentRepository.deleteById(id);
+@CacheEvict(value = "supplies", key = "#p0")
+public void deleteSupply(Integer id) {
+    supplyRepository.deleteById(id);
     log.info("已刪除學生，id={}", id);
 }
 ```
@@ -360,7 +360,7 @@ public void deleteStudent(Integer id) {
 
 - Evict 是「趕出去」的意思。方法**執行完之後**，把這個 key 的便利貼撕掉
 - `value` 和 `key` 要和 `@Cacheable` 那邊**一模一樣**，才撕得到同一張
-- 想一次全部撕光：`@CacheEvict(value = "students", allEntries = true)`
+- 想一次全部撕光：`@CacheEvict(value = "supplies", allEntries = true)`
 
 </v-clicks>
 
@@ -381,10 +381,10 @@ public void deleteStudent(Integer id) {
 # @CachePut：換一張新的
 
 ```java {1}
-@CachePut(value = "students", key = "#p0", unless = "#result == null")
-public StudentResponse updateStudent(Integer id, CreateStudentRequest req) {
+@CachePut(value = "supplies", key = "#p0", unless = "#result == null")
+public SupplyResponse updateSupply(Integer id, CreateSupplyRequest req) {
     // …（內容不變）
-    return toResponse(studentRepository.save(po));
+    return toResponse(supplyRepository.save(po));
 }
 ```
 
@@ -392,7 +392,7 @@ public StudentResponse updateStudent(Integer id, CreateStudentRequest req) {
 
 - 方法**每一次都會執行**（修改一定要真的做）
 - 做完之後，把**回傳的結果**抄成新的便利貼，蓋掉舊的
-- 所以方法回傳的東西，要和 `getStudentById()` 回傳的是同一種（都是 `StudentResponse`）
+- 所以方法回傳的東西，要和 `getSupplyById()` 回傳的是同一種（都是 `SupplyResponse`）
 
 </v-clicks>
 
@@ -401,11 +401,11 @@ public StudentResponse updateStudent(Integer id, CreateStudentRequest req) {
 
 （下一步）它和 @Cacheable 最大的不同是：方法每一次都會執行。因為修改一定要真的做，不能看到有便利貼就跳過。
 
-（下一步）做完之後，把方法回傳的結果抄成新的便利貼，蓋掉舊的。所以下一次查詢，直接就有最新的答案，不用再進檔案室。
+（下一步）做完之後，把方法回傳的結果抄成新的便利貼，蓋掉舊的。所以下一次查詢，直接就有最新的答案，不用再進倉庫。
 
-（下一步）因為抄的是回傳的結果，所以這個方法回傳的東西，要和 getStudentById 回傳的是同一種。我們兩邊都是 StudentResponse，沒有問題。unless 一樣是：結果是 null 就不要抄。
+（下一步）因為抄的是回傳的結果，所以這個方法回傳的東西，要和 getSupplyById 回傳的是同一種。我們兩邊都是 SupplyResponse，沒有問題。unless 一樣是：結果是 null 就不要抄。
 
-加好之後，重做一次剛才的實驗。查詢是 85，修改成 95，再查詢。這次是 95 了，而且第三步沒有印出「進檔案室查詢」。
+加好之後，重做一次剛才的實驗。查詢是 85，修改成 95，再查詢。這次是 95 了，而且第三步沒有印出「進倉庫查詢」。
 -->
 
 ---
@@ -433,7 +433,7 @@ public StudentResponse updateStudent(Integer id, CreateStudentRequest req) {
 
 （下一步）便利貼的編號是 key。三個地方的 value 和 key 要一致，才是在處理同一張便利貼。
 
-（下一步）如果不確定修改該用哪一個，用 @CacheEvict 撕掉最保險。頂多下一次查詢要進一次檔案室，慢一點，但是資料一定是對的。
+（下一步）如果不確定修改該用哪一個，用 @CacheEvict 撕掉最保險。頂多下一次查詢要進一次倉庫，慢一點，但是資料一定是對的。
 -->
 
 ---
@@ -519,7 +519,7 @@ spring.cache.caffeine.spec=maximumSize=500,expireAfterWrite=10m
 
 - `maximumSize=500`：最多 500 張。滿了之後，丟掉最少被用到的
 - `expireAfterWrite=10m`：抄下來 10 分鐘之後自動作廢
-- `StudentService` 裡的三個 Annotation **完全不用改**
+- `SupplyService` 裡的三個 Annotation **完全不用改**
 
 </v-clicks>
 
@@ -534,9 +534,9 @@ spring.cache.caffeine.spec=maximumSize=500,expireAfterWrite=10m
 
 （下一步）expireAfterWrite=10m。抄下來 10 分鐘之後自動作廢。m 是分鐘，也可以用 s 代表秒、h 代表小時。
 
-（下一步）最重要的一點：StudentService 裡的三個 Annotation 完全不用改。我們只換了底下的工具，上面的寫法一樣。
+（下一步）最重要的一點：SupplyService 裡的三個 Annotation 完全不用改。我們只換了底下的工具，上面的寫法一樣。
 
-要觀察過期的效果，可以暫時把 10m 改成 30s。查詢一次，等超過 30 秒再查，會看到又進了一次檔案室。
+要觀察過期的效果，可以暫時把 10m 改成 30s。查詢一次，等超過 30 秒再查，會看到又進了一次倉庫。
 -->
 
 ---
@@ -596,7 +596,7 @@ spring.data.redis.port=6379
 
 （下一步）Caffeine 的便利貼，是貼在自己這台伺服器的記憶體裡。
 
-（下一步）系統變大之後，同一個程式可能同時開好幾台，一起分擔請求。就像教務處開了好幾個櫃台。每個櫃台各有各的便利貼，內容可能不一樣。A 櫃台撕了，B 櫃台還貼著。
+（下一步）系統變大之後，同一個程式可能同時開好幾台，一起分擔請求。就像後場開了好幾個櫃台。每個櫃台各有各的便利貼，內容可能不一樣。A 櫃台撕了，B 櫃台還貼著。
 
 （下一步）這時候會改用 Redis。它是一個獨立的服務，專門用來存這種暫時的資料。像是大家共用的公佈欄，所有的櫃台都看同一塊。
 
@@ -722,26 +722,26 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習 1：幫社團加上 Cache
+# 練習 1：幫供應商加上 Cache
 
-1. `ClubService` 新增 `getClubById(Integer id)`：查不到回傳 `null`，方法開頭寫一筆日誌
-2. `ClubController` 新增 `GET /clubs/{id}`，查不到回覆 404
-3. `getClubById()` 加上 `@Cacheable`，Cache 的名字叫 `clubs`
-4. `deleteClub()` 加上 `@CacheEvict`
-5. 測試：連續查兩次同一個社團，日誌只出現一次；刪除之後再查，得到 404
+1. `SupplierService` 新增 `getSupplierById(Integer id)`：查不到回傳 `null`，方法開頭寫一筆日誌
+2. `SupplierController` 新增 `GET /suppliers/{id}`，查不到回覆 404
+3. `getSupplierById()` 加上 `@Cacheable`，Cache 的名字叫 `suppliers`
+4. `deleteSupplier()` 加上 `@CacheEvict`
+5. 測試：連續查兩次同一個供應商，日誌只出現一次；刪除之後再查，得到 404
 
 <!--
-練習一。幫第三十九章的社團加上 Cache。
+練習一。幫第三十九章的供應商加上 Cache。
 
-第一，ClubService 新增一個 getClubById。查不到回傳 null。方法開頭寫一筆日誌，方便觀察。
+第一，SupplierService 新增一個 getSupplierById。查不到回傳 null。方法開頭寫一筆日誌，方便觀察。
 
-第二，ClubController 新增 GET /clubs/ 加上編號。查不到回覆 404。
+第二，SupplierController 新增 GET /suppliers/ 加上編號。查不到回覆 404。
 
-第三，getClubById 加上 @Cacheable。Cache 的名字叫 clubs。
+第三，getSupplierById 加上 @Cacheable。Cache 的名字叫 suppliers。
 
-第四，deleteClub 加上 @CacheEvict。
+第四，deleteSupplier 加上 @CacheEvict。
 
-第五，測試。連續查兩次同一個社團，日誌只出現一次。刪除之後再查，得到 404。如果刪除之後還查得到，就是便利貼沒有撕掉。
+第五，測試。連續查兩次同一個供應商，日誌只出現一次。刪除之後再查，得到 404。如果刪除之後還查得到，就是便利貼沒有撕掉。
 
 請先暫停，自己試試看。
 -->
@@ -751,34 +751,34 @@ class: flex flex-col justify-center items-center text-center
 # 練習 1：參考答案
 
 ```java
-@Cacheable(value = "clubs", key = "#p0", unless = "#result == null")
-public ClubResponse getClubById(Integer id) {
-    log.info("進檔案室查詢社團，id={}", id);
-    Club po = clubRepository.findById(id).orElse(null);
+@Cacheable(value = "suppliers", key = "#p0", unless = "#result == null")
+public SupplierResponse getSupplierById(Integer id) {
+    log.info("進倉庫查詢供應商，id={}", id);
+    Supplier po = supplierRepository.findById(id).orElse(null);
     if (po == null) {
         return null;
     }
     return toResponse(po);
 }
 
-@CacheEvict(value = "clubs", key = "#p0")
-public void deleteClub(Integer id) {
-    clubRepository.deleteById(id);
+@CacheEvict(value = "suppliers", key = "#p0")
+public void deleteSupplier(Integer id) {
+    supplierRepository.deleteById(id);
 }
 ```
 
-Controller 的寫法和 `StudentController` 的 `getStudentById()` 一樣。
+Controller 的寫法和 `SupplyController` 的 `getSupplyById()` 一樣。
 
 <!--
 參考答案。
 
-getClubById，結構和 getStudentById 一樣。@Cacheable 的 value 是 clubs，key 是第 0 個參數，結果是 null 就不抄。
+getSupplierById，結構和 getSupplyById 一樣。@Cacheable 的 value 是 suppliers，key 是第 0 個參數，結果是 null 就不抄。
 
-deleteClub，加上 @CacheEvict，value 和 key 與上面一致。
+deleteSupplier，加上 @CacheEvict，value 和 key 與上面一致。
 
-Controller 的寫法和 StudentController 的 getStudentById 一樣：結果是 null 回覆 404，否則回覆 200。
+Controller 的寫法和 SupplyController 的 getSupplyById 一樣：結果是 null 回覆 404，否則回覆 200。
 
-記得 ClubService 要先準備好 log，用 @Slf4j 最快。
+記得 SupplierService 要先準備好 log，用 @Slf4j 最快。
 -->
 
 ---
@@ -787,9 +787,9 @@ Controller 的寫法和 StudentController 的 getStudentById 一樣：結果是 
 
 結合上一章的排程：
 
-1. `StudentService` 新增一個方法 `clearStudentCache()`，把 `students` 這一區的便利貼**全部**撕掉
+1. `SupplyService` 新增一個方法 `clearSupplyCache()`，把 `supplies` 這一區的便利貼**全部**撕掉
 2. 在 `scheduler` 資料夾新增 `CacheCleanScheduler`，每天凌晨 **3 點**呼叫它，並寫一筆日誌
-3. 測試時先改成每分鐘執行一次：查詢 → 等排程跑過 → 再查詢，應該會重新進檔案室
+3. 測試時先改成每分鐘執行一次：查詢 → 等排程跑過 → 再查詢，應該會重新進倉庫
 
 <v-click>
 
@@ -802,11 +802,11 @@ Controller 的寫法和 StudentController 的 getStudentById 一樣：結果是 
 <!--
 練習二。結合上一章的排程。
 
-第一，StudentService 新增一個方法 clearStudentCache，把 students 這一區的便利貼全部撕掉。
+第一，SupplyService 新增一個方法 clearSupplyCache，把 supplies 這一區的便利貼全部撕掉。
 
 第二，在 scheduler 資料夾新增 CacheCleanScheduler。每天凌晨 3 點呼叫剛才那個方法，並且寫一筆日誌。
 
-第三，測試的時候先改成每分鐘執行一次。查詢一次，等排程跑過，再查詢一次。應該會重新進檔案室。
+第三，測試的時候先改成每分鐘執行一次。查詢一次，等排程跑過，再查詢一次。應該會重新進倉庫。
 
 （下一步）提示：全部撕掉用 allEntries = true。方法的內容可以是空的，重點在上面的 Annotation。
 
@@ -818,9 +818,9 @@ Controller 的寫法和 StudentController 的 getStudentById 一樣：結果是 
 # 練習 2：參考答案
 
 ```java
-// StudentService
-@CacheEvict(value = "students", allEntries = true)
-public void clearStudentCache() {
+// SupplyService
+@CacheEvict(value = "supplies", allEntries = true)
+public void clearSupplyCache() {
 }
 ```
 
@@ -829,12 +829,12 @@ public void clearStudentCache() {
 @Component
 public class CacheCleanScheduler {
     @Autowired
-    private StudentService studentService;
+    private SupplyService supplyService;
 
     @Scheduled(cron = "0 0 3 * * *")
     public void cleanCache() {
-        studentService.clearStudentCache();
-        log.info("已清空 students 的 Cache");
+        supplyService.clearSupplyCache();
+        log.info("已清空 supplies 的 Cache");
     }
 }
 ```
@@ -850,20 +850,20 @@ public class CacheCleanScheduler {
 <!--
 參考答案。
 
-上面是 StudentService 新增的方法。方法裡面是空的。它的作用完全在上面那一行：把 students 這一區全部清空。
+上面是 SupplyService 新增的方法。方法裡面是空的。它的作用完全在上面那一行：把 supplies 這一區全部清空。
 
-下面是排程。注入 StudentService，cron 是每天凌晨 3 點：秒 0、分 0、時 3。方法裡呼叫組長的 clearStudentCache，再寫一筆日誌。
+下面是排程。注入 SupplyService，cron 是每天凌晨 3 點：秒 0、分 0、時 3。方法裡呼叫店長的 clearSupplyCache，再寫一筆日誌。
 
-（下一步）為什麼要多寫一個方法，而不是把 @CacheEvict 直接加在排程的方法上？因為從別的類別呼叫，Cache 的 Annotation 一定會生效。這就是剛才講的第三個陷阱。也剛好符合分層的規矩：工友負責「什麼時候做」，組長負責「做什麼」。
+（下一步）為什麼要多寫一個方法，而不是把 @CacheEvict 直接加在排程的方法上？因為從別的類別呼叫，Cache 的 Annotation 一定會生效。這就是剛才講的第三個陷阱。也剛好符合分層的規矩：工友負責「什麼時候做」，店長負責「做什麼」。
 
 每天清空一次，是一種簡單的保險。就算有哪裡漏了撕便利貼，舊資料最多也只會留到隔天凌晨。
 -->
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="doc,櫃台上的便利貼=code,Cache（快取）|ok,有就直接用；沒有才去查，查完抄下來=code,@Cacheable|no,撕掉=code,@CacheEvict|ok,換一張新的=code,@CachePut|what,便利貼會過期、桌面有限=code,Caffeine：expireAfterWrite、maximumSize|shop,所有櫃台共用的公佈欄=code,Redis" />
+<Pairs left="咖啡店後場" right="程式" rows="doc,櫃台上的便利貼=code,Cache（快取）|ok,有就直接用；沒有才去查，查完抄下來=code,@Cacheable|no,撕掉=code,@CacheEvict|ok,換一張新的=code,@CachePut|what,便利貼會過期、桌面有限=code,Caffeine：expireAfterWrite、maximumSize|shop,所有櫃台共用的公佈欄=code,Redis" />
 
 <!--
 我們用一張圖複習今天的內容。
@@ -916,7 +916,7 @@ public class CacheCleanScheduler {
 
 <v-click>
 
-下一個單元是「安全與微服務」。第一站：誰可以進教務處、誰可以辦哪些事。
+下一個單元是「安全與微服務」。第一站：誰可以進後場、誰可以辦哪些事。
 
 </v-click>
 
@@ -925,7 +925,7 @@ public class CacheCleanScheduler {
 
 （依序按下一步）第四十二章，號碼牌和置物櫃，是 Session。第四十三章，演練清單和值班日誌，是單元測試和 Log。第四十四章，工友的時間表，是排程。今天，櫃台上的便利貼，是 Cache。
 
-（最後一步）這四樣東西，都不是「新的功能」，而是讓系統更好用、更可靠、更快的工具。下一個單元是安全與微服務。第一站要談的是：誰可以進教務處、誰可以辦哪些事。
+（最後一步）這四樣東西，都不是「新的功能」，而是讓系統更好用、更可靠、更快的工具。下一個單元是安全與微服務。第一站要談的是：誰可以進後場、誰可以辦哪些事。
 -->
 
 ---

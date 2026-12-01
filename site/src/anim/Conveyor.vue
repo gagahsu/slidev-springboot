@@ -1,27 +1,27 @@
 <script setup lang="ts">
 import { useFixedSteps } from '../lib/steps'
 
-// ch38 story: a stack of student cards goes onto a conveyor belt with three stations:
+// ch38 story (café back room): a stack of item cards goes onto a conveyor belt with three stations:
 // pick (filter), rewrite (map), gather (toList).
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['把一疊資料卡放上輸送帶', '第一站「挑」：只留下及格的，Amy 的卡片被拿走', '第二站「改」：每一張卡片，只抄下名字', '第三站「收」：把輸送帶上剩下的東西，收成一份新的清單']
-const cards = [{ name: 'Tom', score: 85, ok: true }, { name: 'Amy', score: 52, ok: false }, { name: 'Bob', score: 70, ok: true }]
+const captions = ['把一疊品項卡放上輸送帶', '第一站「挑」：只留下庫存不到 10 的，燕麥奶的卡片被拿走', '第二站「改」：每一張卡片，只抄下品名', '第三站「收」：把輸送帶上剩下的東西，收成一份叫貨清單']
+const cards = [{ name: '全脂牛奶', score: 8, ok: true }, { name: '燕麥奶', score: 25, ok: false }, { name: '焦糖糖漿', score: 3, ok: true }]
 </script>
 
 <template>
   <div class="anim-stage conveyor">
-    <div class="st s0"><h4>一疊資料卡<em v-if="terms">students.stream()</em></h4></div>
-    <div class="st s1" :class="{ on: at(1) }"><h4>① 挑<em v-if="terms">.filter(s -> s.getScore() >= 60)</em></h4><small>只留下及格的</small></div>
-    <div class="st s2" :class="{ on: at(2) }"><h4>② 改<em v-if="terms">.map(s -> s.getName())</em></h4><small>只抄下名字</small></div>
+    <div class="st s0"><h4>一疊品項卡<em v-if="terms">supplies.stream()</em></h4></div>
+    <div class="st s1" :class="{ on: at(1) }"><h4>① 挑<em v-if="terms">.filter(s -> s.getStock() &lt; 10)</em></h4><small>只留下快沒了的</small></div>
+    <div class="st s2" :class="{ on: at(2) }"><h4>② 改<em v-if="terms">.map(s -> s.getName())</em></h4><small>只抄下品名</small></div>
     <div class="st s3" :class="{ on: at(3) }"><h4>③ 收<em v-if="terms">.toList()</em></h4><small>收成新的清單</small></div>
     <div class="belt">
       <div v-for="c in cards" :key="c.name" class="card" :class="{ gone: at(1) && !c.ok, small: at(2), done: at(3) }">
-        <b>{{ c.name }}</b><span v-if="!at(2)">{{ c.score }} 分</span>
+        <b>{{ c.name }}</b><span v-if="!at(2)">{{ c.score }} 瓶</span>
       </div>
     </div>
-    <p class="out" :class="{ off: !at(3) }">新的清單：<b>[Tom, Bob]</b><em v-if="terms">List&lt;String&gt;</em></p>
+    <p class="out" :class="{ off: !at(3) }">叫貨清單：<b>[全脂牛奶, 焦糖糖漿]</b><em v-if="terms">List&lt;String&gt;</em></p>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>
   </div>
 </template>

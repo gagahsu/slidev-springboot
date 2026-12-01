@@ -48,9 +48,9 @@ style: |
 <!--
 大家好，歡迎來到第四十章。
 
-上一章我們做出了一套完整的學生管理 API。今天不寫新的功能，而是解決一個合作上的問題：別人要怎麼知道我們的 API 怎麼用？
+上一章我們做出了一套完整的庫存管理 API。今天不寫新的功能，而是解決一個合作上的問題：別人要怎麼知道我們的 API 怎麼用？
 
-今天繼續使用上一章的 school 專案。
+今天繼續使用上一章的 backroom 專案。
 -->
 
 ---
@@ -84,26 +84,26 @@ class: flex flex-col justify-center items-center text-center
 # 櫃台前的辦事指南
 
 <!--
-先看教務處。
+先看後場。
 -->
 
 ---
 
 # 每個人都來問同樣的問題
 
-教務處的櫃台，每天被問一樣的事：
+後場的櫃台，每天被新來的咖啡師問一樣的事：
 
 <v-clicks>
 
 - 「這裡可以辦哪些事？」
-- 「辦入學要帶什麼？要填哪些格子？」
+- 「登記新品要寫什麼？要填哪些格子？」
 - 「辦完會拿到什麼？」
 
 </v-clicks>
 
 <v-click>
 
-所以教務處在櫃台前貼了一張**辦事指南**。
+所以後場在櫃台前貼了一張**辦事指南**。
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
 💡 我們的 API 也一樣。前端的同事要知道：有哪些網址、用什麼方法、要帶什麼參數、會回傳什麼。寫下這些事的東西，叫做 <b>API 文件</b>。
@@ -112,15 +112,15 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-教務處的櫃台，每天被問一樣的事。
+後場的櫃台，每天被新來的咖啡師問一樣的事。
 
 （下一步）這裡可以辦哪些事？
 
-（下一步）辦入學要帶什麼？要填哪些格子？
+（下一步）登記新品要寫什麼？要填哪些格子？
 
 （下一步）辦完會拿到什麼？
 
-（下一步）一直回答同樣的問題太沒效率。所以教務處在櫃台前貼了一張辦事指南，把這些事寫清楚。
+（下一步）一直回答同樣的問題太沒效率。所以後場在櫃台前貼了一張辦事指南，把這些事寫清楚。
 
 我們的 API 也一樣。使用 API 的人，通常是前端的同事。他要知道：有哪些網址、用什麼方法、要帶什麼參數、會回傳什麼。寫下這些事的東西，叫做 API 文件。
 
@@ -152,7 +152,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）每多一項業務，就要記得去改指南。很花時間，而且沒有人喜歡做。
 
-（下一步）規定改了，指南忘了改。同學照著指南準備，反而被退件。
+（下一步）規定改了，指南忘了改。原物料照著指南準備，反而被退件。
 
 （下一步）指南只能看，不能試。想知道實際辦起來怎麼樣，還是得去排隊。
 
@@ -191,7 +191,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 三個名字
 
-<Pairs left="教務處" right="程式" rows="form,全國統一的指南格式=code,OpenAPI：描述 API 的標準格式|shop,貼在牆上、可以直接試辦的指南=browser,Swagger UI：把文件顯示成網頁|staff,自動讀櫃台、寫出指南的助手=code,springdoc-openapi：Spring Boot 用的套件" />
+<Pairs left="咖啡店後場" right="程式" rows="form,全國統一的指南格式=code,OpenAPI：描述 API 的標準格式|shop,貼在牆上、可以直接試辦的指南=browser,Swagger UI：把文件顯示成網頁|staff,自動讀櫃台、寫出指南的助手=code,springdoc-openapi：Spring Boot 用的套件" />
 
 <v-click>
 
@@ -204,7 +204,7 @@ class: flex flex-col justify-center items-center text-center
 <!--
 這裡會出現三個名字，我們一次分清楚。
 
-（下一步）第一個，OpenAPI。它是一種描述 API 的標準格式。就像全國統一的指南格式，每一間學校都照同樣的欄位寫。因為格式統一，所以各種工具都讀得懂。
+（下一步）第一個，OpenAPI。它是一種描述 API 的標準格式。就像全國統一的指南格式，每一家店都照同樣的欄位寫。因為格式統一，所以各種工具都讀得懂。
 
 （下一步）第二個，Swagger UI。它是一個網頁，把 OpenAPI 格式的文件顯示得漂漂亮亮，而且可以直接在上面發請求。就像貼在牆上、可以直接試辦的指南。
 
@@ -289,7 +289,7 @@ implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-✅ 上一章寫的五支學生 API 和三支社團 API，全部已經列在上面了。springdoc 會自動找出所有的 <code>@RestController</code>。
+✅ 上一章寫的五支原物料 API 和三支供應商 API，全部已經列在上面了。springdoc 會自動找出所有的 <code>@RestController</code>。
 </div>
 
 </v-click>
@@ -301,7 +301,7 @@ implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
 
 （下一步）第二個，localhost:8080/v3/api-docs。這是 OpenAPI 格式的文件本體，是一大段 JSON。它是給工具讀的，我們平常不會直接看它。Swagger UI 顯示的內容，就是從這裡來的。
 
-（下一步）打開 Swagger UI，你會看到上一章寫的五支學生 API，還有練習做的三支社團 API，全部已經列在上面了。我們什麼都沒寫。springdoc 會自動找出所有的 @RestController，把裡面的每一個方法整理出來。
+（下一步）打開 Swagger UI，你會看到上一章寫的五支原物料 API，還有練習做的三支供應商 API，全部已經列在上面了。我們什麼都沒寫。springdoc 會自動找出所有的 @RestController，把裡面的每一個方法整理出來。
 -->
 
 ---
@@ -310,7 +310,7 @@ implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
 
 <v-clicks>
 
-1. 點開 `POST /students` 那一列
+1. 點開 `POST /supplies` 那一列
 2. 按右邊的 **Try it out**
 3. 在 Request body 填入 JSON
 4. 按 **Execute**
@@ -329,11 +329,11 @@ implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
 <!--
 Swagger UI 不只可以看，還可以直接試。
 
-（下一步）第一步，點開 POST /students 那一列。
+（下一步）第一步，點開 POST /supplies 那一列。
 
 （下一步）第二步，按右邊的 Try it out。
 
-（下一步）第三步，在 Request body 的格子裡填入 JSON。它已經幫你放好一個範本，有 name、idNumber、score 三個欄位，改成你要的值就可以。
+（下一步）第三步，在 Request body 的格子裡填入 JSON。它已經幫你放好一個範本，有 name、contractNo、stock 三個欄位，改成你要的值就可以。
 
 （下一步）第四步，按 Execute，送出請求。
 
@@ -391,9 +391,9 @@ springdoc 提供了一組 Annotation，讓我們補上說明。常用的有五�
 # @Tag：幫 Controller 取名字
 
 ```java {1}
-@Tag(name = "學生管理", description = "新增、查詢、修改、刪除學生資料")
+@Tag(name = "原物料管理", description = "新增、查詢、修改、刪除原物料資料")
 @RestController
-public class StudentController {
+public class SupplyController {
     // …
 }
 ```
@@ -402,7 +402,7 @@ public class StudentController {
 
 - `name`：分類的名稱。Swagger UI 會用它把 API 分組
 - `description`：這一組 API 的說明
-- 沒加的時候，顯示的是 `student-controller`
+- 沒加的時候，顯示的是 `supply-controller`
 
 </v-clicks>
 
@@ -413,7 +413,7 @@ public class StudentController {
 
 （下一步）description 是這一組 API 的說明。
 
-（下一步）沒有加 @Tag 的時候，分組的名稱是 springdoc 用類別名稱自動取的，叫做 student-controller。加了之後，就會顯示「學生管理」，後面跟著說明。
+（下一步）沒有加 @Tag 的時候，分組的名稱是 springdoc 用類別名稱自動取的，叫做 supply-controller。加了之後，就會顯示「原物料管理」，後面跟著說明。
 
 加完重新啟動，重新整理 Swagger UI，就可以看到變化。
 -->
@@ -423,10 +423,10 @@ public class StudentController {
 # @Operation：說明一支 API
 
 ```java {1}
-@Operation(summary = "查詢所有學生", description = "回傳所有學生的成績單，不含身分證字號")
-@GetMapping("/students")
-public List<StudentResponse> getAllStudents() {
-    return studentService.getAllStudents();
+@Operation(summary = "查詢所有原物料", description = "回傳所有原物料的庫存報表，不含合約編號")
+@GetMapping("/supplies")
+public List<SupplyResponse> getAllSupplies() {
+    return supplyService.getAllSupplies();
 }
 ```
 
@@ -452,12 +452,12 @@ summary 建議每一支 API 都寫，這樣整個列表掃過去，就知道每�
 # @ApiResponse 和 @Parameter
 
 ```java {2-3|6}
-@Operation(summary = "用編號查詢一位學生")
+@Operation(summary = "用編號查詢一項原物料")
 @ApiResponse(responseCode = "200", description = "查詢成功")
-@ApiResponse(responseCode = "404", description = "沒有這位學生")
-@GetMapping("/students/{id}")
-public ResponseEntity<StudentResponse> getStudentById(
-        @Parameter(description = "學生的編號", example = "1")
+@ApiResponse(responseCode = "404", description = "沒有這一項")
+@GetMapping("/supplies/{id}")
+public ResponseEntity<SupplyResponse> getSupplyById(
+        @Parameter(description = "原物料的編號", example = "1")
         @PathVariable("id") Integer id) {
     // …
 }
@@ -469,7 +469,7 @@ public ResponseEntity<StudentResponse> getStudentById(
 <!--
 第三和第四個，一起看。我們加在「用編號查詢」這支 API 上。
 
-第二、三行是 @ApiResponse。這支 API 可能回覆兩種狀態碼：200 查詢成功，404 沒有這位學生。一個狀態碼寫一個 @ApiResponse。要注意 responseCode 是文字，所以數字的外面要加雙引號。
+第二、三行是 @ApiResponse。這支 API 可能回覆兩種狀態碼：200 查詢成功，404 沒有這一項。一個狀態碼寫一個 @ApiResponse。要注意 responseCode 是文字，所以數字的外面要加雙引號。
 
 如果沒有寫，文件上只會出現 200。前端的同事不會知道這支 API 可能回覆 404。
 
@@ -483,22 +483,22 @@ public ResponseEntity<StudentResponse> getStudentById(
 ```java {4,7,10}
 @Getter
 @Setter
-public class CreateStudentRequest {
-    @Schema(description = "學生姓名", example = "Judy")
+public class CreateSupplyRequest {
+    @Schema(description = "原物料的品名", example = "全脂牛奶")
     private String name;
 
-    @Schema(description = "身分證字號：1 個英文字母加 9 個數字", example = "A223456789")
-    private String idNumber;
+    @Schema(description = "合約編號：1 個英文字母加 9 個數字", example = "G202405001")
+    private String contractNo;
 
-    @Schema(description = "成績，0 到 100 之間", example = "85")
-    private Integer score;
+    @Schema(description = "庫存數量，0 到 999 之間", example = "85")
+    private Integer stock;
 }
 ```
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-✅ 加了之後，Swagger UI 裡 Request body 的範本會變成 <code>{"name": "Judy", "idNumber": "A223456789", "score": 85}</code>，可以直接送出。
+✅ 加了之後，Swagger UI 裡 Request body 的範本會變成 <code>{"name": "全脂牛奶", "contractNo": "G202405001", "stock": 85}</code>，可以直接送出。
 </div>
 
 </v-click>
@@ -510,7 +510,7 @@ public class CreateStudentRequest {
 
 （下一步）加了之後有兩個效果。第一，文件最下面的 Schemas 區塊，會顯示每個欄位的說明。第二，Swagger UI 裡 Request body 的範本，會從原本沒有意義的 "string" 和 0，變成我們給的範例值，可以直接送出。
 
-StudentResponse 的欄位也可以用同樣的方式加上說明。
+SupplyResponse 的欄位也可以用同樣的方式加上說明。
 -->
 
 ---
@@ -557,7 +557,7 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
             .info(new Info()
-                .title("教務處學生管理 API")
+                .title("後場庫存管理 API")
                 .version("1.0.0")
                 .description("Spring Boot 課程的練習專案"));
     }
@@ -571,7 +571,7 @@ public class OpenApiConfig {
 <!--
 Swagger UI 最上面的標題，預設是 OpenAPI definition。我們可以換成自己的。
 
-在 com.example.school 下面新增一個 config 資料夾，專門放設定用的類別。在裡面建立 OpenApiConfig。
+在 com.example.backroom 下面新增一個 config 資料夾，專門放設定用的類別。在裡面建立 OpenApiConfig。
 
 （下一步）類別上面加 @Configuration，意思是：這是一個放設定的類別。
 
@@ -591,7 +591,7 @@ Swagger UI 最上面的標題，預設是 OpenAPI definition。我們可以換�
 <v-clicks>
 
 - 貼在櫃台的指南，是給**自己人**看的
-- 如果整份貼到校門口，路過的人都知道教務處有哪些業務、每一格怎麼填
+- 如果整份貼到校門口，路過的人都知道後場有哪些業務、每一格怎麼填
 - 想動歪腦筋的人，等於拿到一張地圖
 
 </v-clicks>
@@ -614,7 +614,7 @@ springdoc.api-docs.enabled=false
 
 （下一步）貼在櫃台的指南，是給自己人看的。
 
-（下一步）如果整份貼到校門口，路過的人都知道教務處有哪些業務、每一格怎麼填。
+（下一步）如果整份貼到校門口，路過的人都知道後場有哪些業務、每一格怎麼填。
 
 （下一步）想動歪腦筋的人，等於拿到一張地圖。
 
@@ -637,28 +637,28 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習：幫社團 API 補上說明
+# 練習：幫供應商 API 補上說明
 
-替上一章練習的 `ClubController` 和 DTO 加上文件說明：
+替上一章練習的 `SupplierController` 和 DTO 加上文件說明：
 
-1. `ClubController` 加 `@Tag`：名稱「社團管理」
+1. `SupplierController` 加 `@Tag`：名稱「供應商管理」
 2. 三個方法各加 `@Operation`，寫上 `summary`
-3. `deleteClub()` 的參數加 `@Parameter`，說明是「社團的編號」，範例值 `1`
-4. `CreateClubRequest` 的三個欄位各加 `@Schema`，寫上說明和範例值
-5. 重新啟動，打開 Swagger UI，用 **Try it out** 新增一個社團
+3. `deleteSupplier()` 的參數加 `@Parameter`，說明是「供應商的編號」，範例值 `1`
+4. `CreateSupplierRequest` 的三個欄位各加 `@Schema`，寫上說明和範例值
+5. 重新啟動，打開 Swagger UI，用 **Try it out** 新增一個供應商
 
 <!--
-練習題。請替上一章練習做的 ClubController 和 DTO，加上文件說明。
+練習題。請替上一章練習做的 SupplierController 和 DTO，加上文件說明。
 
-第一，ClubController 加 @Tag，名稱是「社團管理」。
+第一，SupplierController 加 @Tag，名稱是「供應商管理」。
 
 第二，三個方法各加 @Operation，寫上 summary。
 
-第三，deleteClub 的參數加 @Parameter，說明是「社團的編號」，範例值是 1。
+第三，deleteSupplier 的參數加 @Parameter，說明是「供應商的編號」，範例值是 1。
 
-第四，CreateClubRequest 的三個欄位各加 @Schema，寫上說明和範例值。
+第四，CreateSupplierRequest 的三個欄位各加 @Schema，寫上說明和範例值。
 
-第五，重新啟動，打開 Swagger UI。這次不用 Postman，直接用 Try it out 新增一個社團。
+第五，重新啟動，打開 Swagger UI。這次不用 Postman，直接用 Try it out 新增一個供應商。
 
 請先暫停，自己做做看。
 -->
@@ -668,45 +668,45 @@ class: flex flex-col justify-center items-center text-center
 # 練習：參考答案
 
 ```java
-@Tag(name = "社團管理", description = "查詢、新增、刪除社團")
+@Tag(name = "供應商管理", description = "查詢、新增、刪除供應商")
 @RestController
-public class ClubController {
-    @Operation(summary = "查詢所有社團")
-    @GetMapping("/clubs")
-    public List<ClubResponse> getAllClubs() { … }
+public class SupplierController {
+    @Operation(summary = "查詢所有供應商")
+    @GetMapping("/suppliers")
+    public List<SupplierResponse> getAllSuppliers() { … }
 
-    @Operation(summary = "新增社團")
-    @PostMapping("/clubs")
-    public ClubResponse createClub(@RequestBody CreateClubRequest req) { … }
+    @Operation(summary = "新增供應商")
+    @PostMapping("/suppliers")
+    public SupplierResponse createSupplier(@RequestBody CreateSupplierRequest req) { … }
 
-    @Operation(summary = "刪除社團")
-    @DeleteMapping("/clubs/{id}")
-    public void deleteClub(
-            @Parameter(description = "社團的編號", example = "1")
+    @Operation(summary = "刪除供應商")
+    @DeleteMapping("/suppliers/{id}")
+    public void deleteSupplier(
+            @Parameter(description = "供應商的編號", example = "1")
             @PathVariable("id") Integer id) { … }
 }
 ```
 
 ```java
-@Schema(description = "社團名稱", example = "攝影社")
+@Schema(description = "供應商名稱", example = "攝影社")
 private String name;
 ```
 
 <!--
 參考答案。
 
-上面是 ClubController。類別上面加 @Tag。三個方法各加一個 @Operation。deleteClub 的參數前面加 @Parameter。方法的內容都沒有變，投影片上省略了。
+上面是 SupplierController。類別上面加 @Tag。三個方法各加一個 @Operation。deleteSupplier 的參數前面加 @Parameter。方法的內容都沒有變，投影片上省略了。
 
-下面是 CreateClubRequest 其中一個欄位的寫法。另外兩個欄位 fee 和 advisorPhone 也是同樣的方式。
+下面是 CreateSupplierRequest 其中一個欄位的寫法。另外兩個欄位 minOrder 和 contactPhone 也是同樣的方式。
 
-做完之後打開 Swagger UI，應該會看到「社團管理」這一組，每支 API 旁邊都有標題。點開新增社團，按 Try it out，範本裡已經是你給的範例值。
+做完之後打開 Swagger UI，應該會看到「供應商管理」這一組，每支 API 旁邊都有標題。點開新增供應商，按 Try it out，範本裡已經是你給的範例值。
 -->
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="doc,辦事指南=code,API 文件|form,全國統一的指南格式=code,OpenAPI|shop,貼在牆上、可以試辦的指南=browser,Swagger UI（/swagger-ui/index.html）|staff,自動寫指南的助手=code,springdoc-openapi|you,在指南上補幾句說明=code,@Tag、@Operation、@ApiResponse、@Parameter、@Schema|key,指南不要貼到校門口=code,上線時關閉 springdoc" />
+<Pairs left="咖啡店後場" right="程式" rows="doc,辦事指南=code,API 文件|form,全國統一的指南格式=code,OpenAPI|shop,貼在牆上、可以試辦的指南=browser,Swagger UI（/swagger-ui/index.html）|staff,自動寫指南的助手=code,springdoc-openapi|you,在指南上補幾句說明=code,@Tag、@Operation、@ApiResponse、@Parameter、@Schema|key,指南不要貼到校門口=code,上線時關閉 springdoc" />
 
 <!--
 我們用一張圖複習今天的內容。
@@ -740,7 +740,7 @@ private String name;
 
 <v-click>
 
-下一章：同學亂填申請表怎麼辦？讓櫃台在收件的時候就檢查。
+下一章：原物料亂填登記單怎麼辦？讓櫃台在收件的時候就檢查。
 
 </v-click>
 
@@ -749,7 +749,7 @@ private String name;
 
 （依序按下一步）API 文件告訴使用的人，有哪些 API、怎麼用。OpenAPI 是格式，Swagger UI 是網頁，springdoc-openapi 是自動產生文件的套件。加一行依賴，打開 Swagger UI 的網址就有文件，還能直接試。補充說明用五個 Annotation。上線前，不需要公開的話，用設定把文件關掉。
 
-（最後一步）還記得上一章，成績填 200 會得到 500 嗎？下一章就來解決它：讓櫃台在收件的時候就檢查申請表。
+（最後一步）還記得上一章，庫存填 2000 會得到 500 嗎？下一章就來解決它：讓櫃台在收件的時候就檢查登記單。
 -->
 
 ---
