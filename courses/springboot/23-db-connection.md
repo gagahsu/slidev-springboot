@@ -48,9 +48,9 @@ style: |
 <!--
 大家好，歡迎來到第二十三章。
 
-上一章我們認識了教務處的檔案室，也就是資料庫；還有負責跑檔案室的承辦人員，Spring JDBC。
+上一章我們認識了轉角咖啡後場的倉庫，也就是資料庫；還有負責跑倉庫的倉管，Spring JDBC。
 
-但是承辦人員現在還進不了檔案室：他不知道檔案室在哪裡，也沒有門禁卡。今天就來把這些準備好。
+但是倉管現在還進不了倉庫：他不知道倉庫在哪裡，也沒有鑰匙。今天就來把這些準備好。
 -->
 
 ---
@@ -59,8 +59,8 @@ style: |
 
 <v-clicks>
 
-- **整理檔案室**：在 MySQL 裡開一個檔案櫃、放一本學籍簿
-- **申請門禁**：告訴 Spring Boot 檔案室在哪裡、帳號密碼是什麼
+- **整理倉庫**：在 MySQL 裡劃出我們的一區、放一本庫存簿
+- **拿到鑰匙**：告訴 Spring Boot 倉庫在哪裡、帳號密碼是什麼
 - **裝一扇觀察窗**：在 Eclipse 裡直接看資料庫的內容
 
 </v-clicks>
@@ -68,9 +68,9 @@ style: |
 <!--
 今天是設定的一章，要完成三件事。
 
-（下一步）第一，整理檔案室。在 MySQL 裡開一個檔案櫃、放一本學籍簿。
+（下一步）第一，整理倉庫。在 MySQL 裡劃出我們的一區、放一本庫存簿。
 
-（下一步）第二，申請門禁。告訴 Spring Boot 檔案室在哪裡、帳號密碼是什麼。
+（下一步）第二，拿到鑰匙。告訴 Spring Boot 倉庫在哪裡、帳號密碼是什麼。
 
 （下一步）第三，裝一扇觀察窗。讓我們在 Eclipse 裡就能直接看資料庫的內容。
 
@@ -83,7 +83,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 進檔案室之前，要準備什麼？
+# 進倉庫之前，要準備什麼？
 
 <!--
 先用故事看一下，今天到底在準備什麼。
@@ -91,9 +91,9 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 承辦人員第一天上班
+# 倉管第一天上班
 
-<Pairs left="教務處" right="程式" rows="cabinet,檔案室裡專屬我們的一個檔案櫃=server,Schema（一個資料庫）：myjdbc|book,檔案櫃裡的學籍簿，先畫好欄位=doc,Table（資料表）：student，有 id 和 name|shop,檔案室的地址=code,連線網址（url）|key,門禁卡的帳號和密碼=code,username、password" />
+<Pairs left="咖啡店後場" right="程式" rows="cabinet,倉庫裡劃給我們的一區=server,Schema（一個資料庫）：myjdbc|book,那一區裡的庫存簿，先畫好欄位=doc,Table（資料表）：supply，有 id 和 name|shop,倉庫的地址=code,連線網址（url）|key,鑰匙：帳號和密碼=code,username、password" />
 
 <v-click>
 
@@ -104,15 +104,15 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-承辦人員第一天上班，要先準備四樣東西。
+倉管第一天上班，要先準備四樣東西。
 
-（下一步）第一，檔案室很大，很多單位共用。我們要先有一個專屬的檔案櫃。對應到 MySQL，這叫 Schema，也就是一個資料庫。我們取名叫 myjdbc。
+（下一步）第一，倉庫很大，可以分成很多區。我們要先劃出專屬的一區。對應到 MySQL，這叫 Schema，也就是一個資料庫。我們取名叫 myjdbc。
 
-（下一步）第二，檔案櫃裡要有一本學籍簿，而且要先畫好欄位。對應到資料表 Table。我們建一張 student 表，有 id 和 name 兩個欄位。
+（下一步）第二，那一區裡要有一本庫存簿，而且要先畫好欄位。對應到資料表 Table。我們建一張 supply 表，記原物料，有 id 和 name 兩個欄位。supply 是原物料的英文。
 
-（下一步）第三，承辦人員要知道檔案室的地址，這是連線網址。
+（下一步）第三，倉管要知道倉庫的地址，這是連線網址。
 
-（下一步）第四，門禁卡的帳號和密碼。
+（下一步）第四，開門的鑰匙，也就是帳號和密碼。
 
 （下一步）前兩項是在 MySQL 裡準備，後兩項是寫在 Spring Boot 的設定檔裡。我們照這個順序來做。
 -->
@@ -123,10 +123,10 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 2
-# 整理檔案室：建立 Schema 和 Table
+# 整理倉庫：建立 Schema 和 Table
 
 <!--
-先到 MySQL 裡，把檔案櫃和學籍簿準備好。我們用 MySQL Workbench 這個工具。
+先到 MySQL 裡，把我們的那一區和庫存簿準備好。我們用 MySQL Workbench 這個工具。
 -->
 
 ---
@@ -197,16 +197,16 @@ class: flex flex-col justify-center items-center text-center
 # 建立 Table（1）：開啟建立視窗
 
 1. 左側展開 `myjdbc` → 在 `Tables` 上按右鍵 → **Create Table...**
-2. `Table Name` 填 `student`
+2. `Table Name` 填 `supply`
 
 <img src="/screenshots/ch23-workbench-create-table.png" class="rounded border mt-4 mx-auto" style="max-height: 320px;" />
 
 <!--
-檔案櫃有了，接著放一本學籍簿進去。
+我們的那一區有了，接著放一本庫存簿進去。
 
 在左邊找到 myjdbc，展開它。在 Tables 上按右鍵，選 Create Table。
 
-Table Name 填 student。之後寫 SQL 的時候，用的就是這個名字。
+Table Name 填 supply。之後寫 SQL 的時候，用的就是這個名字。
 -->
 
 ---
@@ -220,34 +220,34 @@ Table Name 填 student。之後寫 SQL 的時候，用的就是這個名字。
 <img src="/screenshots/ch23-workbench-table-columns.png" class="rounded border mt-3 mx-auto" style="max-height: 220px;" />
 
 <!--
-接著畫學籍簿的欄位。
+接著畫庫存簿的欄位。
 
 新增兩個欄位：id 和 name。
 
-id 那一列要勾兩個選項。PK 是 Primary Key，意思是這個欄位用來辨認每一筆資料，不能重複，就像學號。AI 是 Auto Increment，意思是自動編號，新增資料的時候不用自己填，資料庫會自動給下一個號碼。
+id 那一列要勾兩個選項。PK 是 Primary Key，意思是這個欄位用來辨認每一筆資料，不能重複，就像每一項原物料的編號。AI 是 Auto Increment，意思是自動編號，新增資料的時候不用自己填，資料庫會自動給下一個號碼。
 
 設定好之後一樣按 Apply、Apply、Finish。
 -->
 
 ---
 
-# 建立 Table（3）：我們的學籍簿
+# 建立 Table（3）：我們的庫存簿
 
 | 欄位 | 資料型態 | 設定 | 說明 |
 | --- | --- | --- | --- |
-| `id` | `INT` | PK、AI | 學號：可以不填，資料庫會自動編號 |
-| `name` | `VARCHAR(256)` | | 學生姓名 |
+| `id` | `INT` | PK、AI | 編號：可以不填，資料庫會自動編號 |
+| `name` | `VARCHAR(256)` | | 原物料的品名，例如「燕麥奶」 |
 
 <img src="/screenshots/ch23-workbench-table-result.png" class="rounded border mt-4 mx-auto" style="max-height: 250px;" />
 
 <!--
-這就是我們的學籍簿，接下來好幾章都會用它。
+這就是我們的庫存簿，接下來好幾章都會用它。
 
 id 是整數，設定了 PK 和 AI，所以是自動編號。
 
-name 是文字，最多 256 個字，用來放學生姓名。
+name 是文字，最多 256 個字，用來放原物料的品名。
 
-因為 id 設定了自動編號，新增學生的時候就算不給 id，資料庫也會自動給一個號碼。
+因為 id 設定了自動編號，新增原物料的時候就算不給 id，資料庫也會自動給一個號碼。
 -->
 
 ---
@@ -256,10 +256,10 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 3
-# 申請門禁：設定資料庫連線
+# 拿到鑰匙：設定資料庫連線
 
 <!--
-檔案室整理好了。接著回到 Spring Boot，幫承辦人員申請門禁。
+倉庫整理好了。接著回到 Spring Boot，幫倉管拿到鑰匙。
 -->
 
 ---
@@ -273,7 +273,7 @@ implementation 'com.mysql:mysql-connector-j'
 
 <v-clicks>
 
-- `spring-boot-starter-jdbc`：承辦人員本人，也就是 Spring JDBC
+- `spring-boot-starter-jdbc`：倉管本人，也就是 Spring JDBC
 - `mysql-connector-j`：MySQL 的**驅動程式**（Driver），像一位翻譯，讓 Java 能和 MySQL 溝通
 
 </v-clicks>
@@ -289,7 +289,7 @@ implementation 'com.mysql:mysql-connector-j'
 <!--
 第一步，在 build.gradle 的 dependencies 裡加入兩行。
 
-（下一步）第一行是 spring-boot-starter-jdbc。它就是承辦人員本人，加了它才有 Spring JDBC 可以用。
+（下一步）第一行是 spring-boot-starter-jdbc。它就是倉管本人，加了它才有 Spring JDBC 可以用。
 
 （下一步）第二行是 mysql-connector-j。它是 MySQL 的驅動程式，英文叫 Driver。可以把它想成一位翻譯：Java 和 MySQL 講的話不一樣，要靠它居中溝通。
 
@@ -298,7 +298,7 @@ implementation 'com.mysql:mysql-connector-j'
 
 ---
 
-# Step 2：填寫門禁申請表
+# Step 2：寫下倉庫地址和鑰匙
 
 在 `src/main/resources/application.properties` 加入四行：
 
@@ -312,29 +312,29 @@ spring.datasource.password=（你的 MySQL 密碼）
 ```
 
 - 用哪一位翻譯：固定寫法，照抄就好
-- 檔案室的地址：下一頁拆開來看
-- 門禁卡的帳號和密碼
+- 倉庫的地址：下一頁拆開來看
+- 鑰匙：帳號和密碼
 - Spring Boot 啟動時會讀這四行，自動連上資料庫
 
 </CodeSteps>
 
 <!--
-第二步，填寫門禁申請表。這張表就是 application.properties 這個設定檔，位置在 src/main/resources 底下。加入四行。
+第二步，寫下倉庫的地址和鑰匙。寫在 application.properties 這個設定檔，位置在 src/main/resources 底下。加入四行。
 
 （下一步）第一行，driver-class-name，指定用哪一位翻譯。這是固定寫法，照抄就好。
 
-（下一步）第二行，url，是檔案室的地址。這一行比較長，下一頁拆開來看。
+（下一步）第二行，url，是倉庫的地址。這一行比較長，下一頁拆開來看。
 
-（下一步）第三、第四行是門禁卡的帳號和密碼。帳號用 root，密碼填你安裝 MySQL 時自己設定的那一組。
+（下一步）第三、第四行是鑰匙，也就是帳號和密碼。帳號用 root，密碼填你安裝 MySQL 時自己設定的那一組。
 
 （下一步）Spring Boot 啟動的時候會讀這四行，自動連上資料庫。我們不用再寫任何連線的程式。
 -->
 
 ---
 
-# 把檔案室的地址拆開來看
+# 把倉庫的地址拆開來看
 
-<UrlParts parts="jdbc:mysql://;;連線方式;;怎麼去;;用 JDBC 連一個 MySQL 資料庫。固定寫法||localhost;;主機;;哪一棟樓;;MySQL 裝在哪一台電腦。localhost 是「我自己這台」||:3306;;埠號;;幾號門;;MySQL 預設開在 3306 這個門||/myjdbc;;Schema;;哪一個檔案櫃;;剛才在 Workbench 建立的 myjdbc，名字要一模一樣||?serverTimezone=…;;參數;;備註;;兩個常用的備註：時區用台北、文字用 utf-8，避免時間錯誤和中文亂碼" />
+<UrlParts parts="jdbc:mysql://;;連線方式;;怎麼去;;用 JDBC 連一個 MySQL 資料庫。固定寫法||localhost;;主機;;哪一棟樓;;MySQL 裝在哪一台電腦。localhost 是「我自己這台」||:3306;;埠號;;幾號門;;MySQL 預設開在 3306 這個門||/myjdbc;;Schema;;倉庫裡的哪一區;;剛才在 Workbench 建立的 myjdbc，名字要一模一樣||?serverTimezone=…;;參數;;備註;;兩個常用的備註：時區用台北、文字用 utf-8，避免時間錯誤和中文亂碼" />
 
 <!--
 這一行地址，和第十四章學的網址長得很像。我們一段一段拆開。
@@ -345,7 +345,7 @@ spring.datasource.password=（你的 MySQL 密碼）
 
 （下一步）3306 是埠號。MySQL 預設開在 3306 這個門。
 
-（下一步）/myjdbc 是 Schema 的名字，也就是哪一個檔案櫃。它要和剛才在 Workbench 建立的名字一模一樣。
+（下一步）/myjdbc 是 Schema 的名字，也就是倉庫裡的哪一區。它要和剛才在 Workbench 建立的名字一模一樣。
 
 （下一步）問號後面是兩個備註。serverTimezone 把時區設成台北，避免時間差八小時。characterEncoding 設成 utf-8，避免中文變成亂碼。這兩個幾乎每次都會加。
 -->
@@ -390,7 +390,7 @@ logging.level.org.springframework.jdbc.core.StatementCreatorUtils=TRACE
 <!--
 最後多加兩行設定，之後找問題會很方便。
 
-（下一步）第一行讓 Spring JDBC 每次執行 SQL 的時候，都把那一句 SQL 印在 Console。等於承辦人員每送一張申請單，都唸給我們聽。
+（下一步）第一行讓 Spring JDBC 每次執行 SQL 的時候，都把那一句 SQL 印在 Console。等於倉管每送一張領貨單，都唸給我們聽。
 
 （下一步）第二行會連帶入的參數值也一起印出來。
 
@@ -410,7 +410,7 @@ class: flex flex-col justify-center items-center text-center
 # 裝一扇觀察窗：Data Source Explorer
 
 <!--
-門禁申請好了。最後在 Eclipse 裡裝一扇觀察窗，讓我們隨時能看檔案室裡的資料。
+鑰匙拿到了。最後在 Eclipse 裡裝一扇觀察窗，讓我們隨時能看倉庫裡的資料。
 -->
 
 ---
@@ -580,41 +580,41 @@ Database 填 myjdbc。URL 填 jdbc:mysql://localhost:3306/myjdbc。帳號 root�
 
 ---
 
-# 看看檔案室裡的資料
+# 看看倉庫裡的資料
 
-1. 展開連線 → `myjdbc` → 找到 `student` 資料表
+1. 展開連線 → `myjdbc` → 找到 `supply` 資料表
 2. 在資料表上按右鍵 → **Edit**，就能看到裡面的資料
 
 <img src="/screenshots/ch23-data-source-edit.png" class="rounded border mt-3 mx-auto" style="max-height: 150px;" />
 
 <div class="mt-4 p-3 bg-green-50 border-l-4 border-green-400 text-gray-700 text-left">
-✅ 下一章用程式新增學生之後，就可以來這裡確認資料有沒有真的存進去。
+✅ 下一章用程式新增原物料之後，就可以來這裡確認資料有沒有真的存進去。
 </div>
 
 <!--
-連線成功之後，展開它，找到 myjdbc，再找到 student 資料表。
+連線成功之後，展開它，找到 myjdbc，再找到 supply 資料表。
 
 在資料表上按右鍵，選 Edit，就能看到裡面的資料，也可以直接在這裡新增或修改。
 
-現在資料表是空的。下一章我們用程式新增學生之後，就可以來這裡確認資料有沒有真的存進去。
+現在資料表是空的。下一章我們用程式新增原物料之後，就可以來這裡確認資料有沒有真的存進去。
 -->
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="cabinet,專屬的檔案櫃=server,Schema：myjdbc|book,畫好欄位的學籍簿=doc,Table：student（id、name）|staff,翻譯=code,Driver：mysql-connector-j|key,門禁申請表：地址、帳號、密碼=code,application.properties 的四行設定|what,觀察窗=code,Data Source Explorer" />
+<Pairs left="咖啡店後場" right="程式" rows="cabinet,倉庫裡劃給我們的一區=server,Schema：myjdbc|book,畫好欄位的庫存簿=doc,Table：supply（id、name）|staff,翻譯=code,Driver：mysql-connector-j|key,地址和鑰匙：地址、帳號、密碼=code,application.properties 的四行設定|what,觀察窗=code,Data Source Explorer" />
 
 <!--
 我們用一張圖複習今天做的事。
 
-（下一步）專屬的檔案櫃，是 Schema，名字叫 myjdbc。
+（下一步）倉庫裡劃給我們的一區，是 Schema，名字叫 myjdbc。
 
-（下一步）畫好欄位的學籍簿，是 student 資料表，有 id 和 name。
+（下一步）畫好欄位的庫存簿，是 supply 資料表，有 id 和 name。
 
 （下一步）翻譯，是 MySQL 的 Driver。
 
-（下一步）門禁申請表，是 application.properties 裡的四行設定。
+（下一步）倉庫的地址和鑰匙，是 application.properties 裡的四行設定。
 
 （下一步）觀察窗，是 Eclipse 的 Data Source Explorer。
 -->
@@ -625,7 +625,7 @@ Database 填 myjdbc。URL 填 jdbc:mysql://localhost:3306/myjdbc。帳號 root�
 
 <v-clicks>
 
-- **MySQL**：用 Workbench 建立 Schema `myjdbc` 和資料表 `student`
+- **MySQL**：用 Workbench 建立 Schema `myjdbc` 和資料表 `supply`
 - **build.gradle**：加入 `spring-boot-starter-jdbc` 和 `mysql-connector-j`
 - **application.properties**：driver、url、username、password 四行
 - **url 的格式**：`jdbc:mysql://主機:埠號/Schema名稱?參數`
@@ -636,7 +636,7 @@ Database 填 myjdbc。URL 填 jdbc:mysql://localhost:3306/myjdbc。帳號 root�
 
 <v-click>
 
-下一章，承辦人員正式上工：用 Spring JDBC 新增、修改、刪除資料。
+下一章，倉管正式上工：用 Spring JDBC 新增、修改、刪除資料。
 
 </v-click>
 
@@ -645,7 +645,7 @@ Database 填 myjdbc。URL 填 jdbc:mysql://localhost:3306/myjdbc。帳號 root�
 
 （依序按下一步）在 MySQL 建立 Schema 和資料表。在 build.gradle 加入兩個工具。在 application.properties 寫四行連線設定。url 的格式是主機、埠號、Schema 名稱，再加參數。想看執行的 SQL，就加 logging 的設定。想看資料，用 Data Source Explorer 或 Workbench 都可以。
 
-（最後一步）下一章，承辦人員正式上工：我們要用 Spring JDBC 新增、修改、刪除資料。
+（最後一步）下一章，倉管正式上工：我們要用 Spring JDBC 新增、修改、刪除資料。
 -->
 
 ---
@@ -659,7 +659,7 @@ layout: end
 <!--
 今天的內容到這邊。
 
-課後請確認兩件事：Spring Boot 可以正常啟動、沒有連線的錯誤；而且你有辦法看到 student 這張資料表。這樣下一章就可以直接開始寫程式。
+課後請確認兩件事：Spring Boot 可以正常啟動、沒有連線的錯誤；而且你有辦法看到 supply 這張資料表。這樣下一章就可以直接開始寫程式。
 
 有任何問題歡迎提出來。
 -->

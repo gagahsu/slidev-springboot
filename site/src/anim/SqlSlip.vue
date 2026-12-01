@@ -2,32 +2,32 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch24 story: a request slip (SQL) with the values written in can only ever create the same
-// student. Leave named blanks (:studentId, :studentName) instead, bring a separate fill-in sheet
-// (Map), and the clerk (update()) fills the blanks and files the slip.
+// ch24 story (café back room): a stock slip (SQL) with the values written in can only ever register the
+// same supply. Leave named blanks (:supplyId, :supplyName) instead, bring a separate fill-in sheet
+// (Map), and the storekeeper (update()) fills the blanks and files the slip.
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['把值直接寫死在申請單上：這張單永遠只能建「1 號 Judy」', '改成留空格，而且每個空格都取一個名字', '另外準備一張對照表：哪個空格要填什麼', '承辦人員照著對照表把空格填好，再送進檔案室']
+const captions = ['把值直接寫死在領貨單上：這張單永遠只能登記「1 號全脂牛奶」', '改成留空格，而且每個空格都取一個名字', '另外準備一張對照表：哪個空格要填什麼', '倉管照著對照表把空格填好，再送進倉庫']
 </script>
 
 <template>
   <div class="anim-stage sql-slip">
     <div class="slip">
-      <h4><Art name="form" size="26" />申請單<em v-if="terms">SQL</em></h4>
-      <pre>INSERT INTO student(id, name)
-VALUES (<span class="hole" :class="{ named: at(1), filled: at(3) }"><b v-if="!at(1) || at(3)">1</b><i v-if="at(1) && !at(3)">:studentId</i></span>, <span class="hole" :class="{ named: at(1), filled: at(3) }"><b v-if="!at(1) || at(3)">'Judy'</b><i v-if="at(1) && !at(3)">:studentName</i></span>)</pre>
+      <h4><Art name="form" size="26" />領貨單<em v-if="terms">SQL</em></h4>
+      <pre>INSERT INTO supply(id, name)
+VALUES (<span class="hole" :class="{ named: at(1), filled: at(3) }"><b v-if="!at(1) || at(3)">1</b><i v-if="at(1) && !at(3)">:supplyId</i></span>, <span class="hole" :class="{ named: at(1), filled: at(3) }"><b v-if="!at(1) || at(3)">'全脂牛奶'</b><i v-if="at(1) && !at(3)">:supplyName</i></span>)</pre>
       <p class="tag" :class="{ off: !at(1) }">有名字的空格<em v-if="terms">具名參數</em></p>
     </div>
     <div class="sheet" :class="{ off: !at(2) }">
       <h4><Art name="doc" size="26" />填空對照表<em v-if="terms">Map</em></h4>
-      <p><span>studentId</span><i>→</i><b>1</b></p>
-      <p><span>studentName</span><i>→</i><b>"Judy"</b></p>
+      <p><span>supplyId</span><i>→</i><b>1</b></p>
+      <p><span>supplyName</span><i>→</i><b>"全脂牛奶"</b></p>
       <small>名字要和空格一模一樣</small>
     </div>
     <div class="go" :class="{ off: !at(3) }">
       <Art name="staff" size="64" />
-      <b>承辦人員填好、送件<em v-if="terms">update(sql, map)</em></b>
+      <b>倉管填好、送件<em v-if="terms">update(sql, map)</em></b>
       <Art name="cabinet" size="64" />
     </div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>

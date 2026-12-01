@@ -48,9 +48,9 @@ style: |
 <!--
 大家好，歡迎來到第二十四章。
 
-上一章我們幫承辦人員申請好門禁，Spring Boot 已經連得上資料庫了。
+上一章我們幫倉管拿到了倉庫的鑰匙，Spring Boot 已經連得上資料庫了。
 
-今天承辦人員正式上工。我們要學怎麼用 Spring JDBC 新增、修改、刪除資料。調閱，也就是查詢，留到下一章。
+今天倉管正式上工。我們要學怎麼用 Spring JDBC 新增、修改、刪除資料。查詢，也就是查詢，留到下一章。
 -->
 
 ---
@@ -59,23 +59,23 @@ style: |
 
 <v-clicks>
 
-- **承辦人員會三種工作**：`execute()`、`update()`、`query()`
-- **申請單上要留空格**：具名參數和 `Map`
-- **誰叫承辦人員去做事？** 櫃台 → 組長 → 承辦人員，三層式架構
-- **一疊申請單一次送**：`batchUpdate()`
+- **倉管會三種工作**：`execute()`、`update()`、`query()`
+- **領貨單上要留空格**：具名參數和 `Map`
+- **誰叫倉管去做事？** 櫃台 → 店長 → 倉管，三層式架構
+- **一疊領貨單一次送**：`batchUpdate()`
 
 </v-clicks>
 
 <!--
 今天的內容比較多，但是只有四個重點。
 
-（下一步）第一，承辦人員會三種工作，對應三個方法：execute、update、query。
+（下一步）第一，倉管會三種工作，對應三個方法：execute、update、query。
 
-（下一步）第二，申請單上要留空格。這是今天最重要的觀念，對應到具名參數和 Map。
+（下一步）第二，領貨單上要留空格。這是今天最重要的觀念，對應到具名參數和 Map。
 
-（下一步）第三，誰叫承辦人員去做事。櫃台交給組長，組長交給承辦人員，這叫三層式架構。
+（下一步）第三，誰叫倉管去做事。櫃台交給店長，店長交給倉管，這叫三層式架構。
 
-（下一步）第四，一疊申請單一次送，batchUpdate。
+（下一步）第四，一疊領貨單一次送，batchUpdate。
 -->
 
 ---
@@ -84,17 +84,17 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 承辦人員的三種工作
+# 倉管的三種工作
 
 <!--
-先看承辦人員到底會做哪些事。
+先看倉管到底會做哪些事。
 -->
 
 ---
 
 # 三種工作，三個方法
 
-<Pairs left="教務處" right="Spring JDBC 的方法" rows="book,準備一本新的簿子=code,execute()：執行 CREATE TABLE 這類 SQL|doc,改動簿子的內容：建檔、更正、註銷=code,update()：執行 INSERT、UPDATE、DELETE|card,調閱：只看不改=code,query()：執行 SELECT（下一章）" />
+<Pairs left="咖啡店後場" right="Spring JDBC 的方法" rows="book,準備一本新的簿子=code,execute()：執行 CREATE TABLE 這類 SQL|doc,改動簿子的內容：登記、更正、刪除=code,update()：執行 INSERT、UPDATE、DELETE|card,查詢：只看不改=code,query()：執行 SELECT（下一章）" />
 
 <v-click>
 
@@ -105,13 +105,13 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-承辦人員會三種工作，Spring JDBC 也剛好提供三個方法。
+倉管會三種工作，Spring JDBC 也剛好提供三個方法。
 
 （下一步）第一種，準備一本新的簿子。對應 execute()，用來執行 CREATE TABLE 這類建立資料表的 SQL。
 
-（下一步）第二種，改動簿子的內容，包括建檔、更正、註銷。對應 update()，用來執行 INSERT、UPDATE、DELETE。
+（下一步）第二種，改動簿子的內容，包括登記、更正、刪除。對應 update()，用來執行 INSERT、UPDATE、DELETE。
 
-（下一步）第三種，調閱，只看不改。對應 query()，用來執行 SELECT。這個下一章學。
+（下一步）第三種，查詢，只看不改。對應 query()，用來執行 SELECT。這個下一章學。
 
 （下一步）提醒一下，update() 這個名字容易誤會。它不是只能執行 UPDATE。只要是會改動資料的 SQL，新增、修改、刪除，都用它。
 -->
@@ -122,19 +122,19 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 2
-# 教務處的分工：三層式架構
+# 後場的分工：三層式架構
 
 <!--
-開始寫程式之前，先把教務處的分工講清楚。
+開始寫程式之前，先把後場的分工講清楚。
 -->
 
 ---
 
-# 先準備一張學生資料卡
+# 先準備一張品項卡
 
 ```java
 @Data
-public class Student {
+public class Supply {
     private Integer id;
     private String name;
 }
@@ -142,76 +142,76 @@ public class Student {
 
 <v-clicks>
 
-- 這個單元管的是學生，所以先建立 `Student` 類別
-- 兩個變數，對應 `student` 資料表的兩個欄位：`id`、`name`
+- 這個單元管的是後場的原物料，所以先建立 `Supply` 類別（supply：原物料）
+- 兩個變數，對應 `supply` 資料表的兩個欄位：`id`、`name`
 - `@Data` 是第十六章學過的 Lombok，自動產生 Getter 和 Setter
 
 </v-clicks>
 
 <!--
-這個單元管的是學生資料，所以先建立一個 Student 類別。可以把它想成一張學生資料卡。
+這個單元管的是後場的原物料，所以先建立一個 Supply 類別，supply 就是原物料的英文。可以把它想成一張品項卡。
 
-（下一步）上個單元我們用的是 Drink 和 Order，這個單元換成 Student。
+（下一步）上個單元我們用的是 Drink 和 Order，這個單元換成 Supply。
 
-（下一步）它有兩個變數，id 和 name，剛好對應 student 資料表的兩個欄位。
+（下一步）它有兩個變數，id 和 name，剛好對應 supply 資料表的兩個欄位。
 
 （下一步）上面的 @Data 是第十六章學過的 Lombok，會自動產生 Getter 和 Setter。
 -->
 
 ---
 
-# 教務處的三個角色
+# 後場的三個角色
 
-<Pairs left="教務處" right="程式" rows="clerk,櫃台：接待來的人、回覆結果=code,Controller：@RestController|teacher,組長：決定事情該怎麼辦=code,Service：@Service|staff,承辦人員：唯一會進檔案室的人=code,Dao：@Repository" />
+<Pairs left="咖啡店後場" right="程式" rows="clerk,櫃台：接待來的人、回覆結果=code,Controller：@RestController|teacher,店長：決定事情該怎麼辦=code,Service：@Service|staff,倉管：唯一會進倉庫的人=code,Dao：@Repository" />
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 順序固定是 <b>Controller → Service → Dao → 資料庫</b>。櫃台不會自己跑進檔案室，一定經過組長。
+💡 順序固定是 <b>Controller → Service → Dao → 資料庫</b>。櫃台不會自己跑進倉庫，一定經過店長。
 </div>
 
 </v-click>
 
 <!--
-教務處有三個角色，各做各的事。
+後場有三個角色，各做各的事。
 
 （下一步）櫃台，負責接待來的人、回覆結果。對應 Controller，上面加 @RestController，這是上個單元學的。
 
-（下一步）組長，負責決定事情該怎麼辦，例如要不要先檢查資料。對應 Service，上面加 @Service。
+（下一步）店長，負責決定事情該怎麼辦，例如要不要先檢查資料。對應 Service，上面加 @Service。
 
-（下一步）承辦人員，是唯一會進檔案室的人。對應 Dao，上面加 @Repository。
+（下一步）倉管，是唯一會進倉庫的人。對應 Dao，上面加 @Repository。
 
 @Service 和 @Repository 的效果，都和第六章學的 @Component 一樣：請 Spring 把這個類別變成 Bean。只是名字不同，讓人一眼看出它是哪一層。
 
-（下一步）順序固定是 Controller、Service、Dao，最後才是資料庫。櫃台不會自己跑進檔案室，一定經過組長。
+（下一步）順序固定是 Controller、Service、Dao，最後才是資料庫。櫃台不會自己跑進倉庫，一定經過店長。
 
-現在組長的工作很少，只是把事情轉交給承辦人員。之後的章節，檢查和計算都會放在這一層。
+現在店長的工作很少，只是把事情轉交給倉管。之後的章節，檢查和計算都會放在這一層。
 -->
 
 ---
 
-# execute()：請承辦人員準備一本簿子
+# execute()：請倉管準備一本簿子
 
 <CodeSteps>
 
 ```java {1-2|3-7|9-13|all}
 @Repository
-public class StudentDao {
+public class SupplyDao {
     private final JdbcTemplate jdbcTemplate;
 
-    public StudentDao(JdbcTemplate jdbcTemplate) {
+    public SupplyDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
     public void createTable() {
-        String sql = "CREATE TABLE IF NOT EXISTS student " +
+        String sql = "CREATE TABLE IF NOT EXISTS supply " +
                      "(id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50))";
         jdbcTemplate.execute(sql);
     }
 }
 ```
 
-- `@Repository`：這個類別是承辦人員（Dao），請 Spring 把它變成 Bean
+- `@Repository`：這個類別是倉管（Dao），請 Spring 把它變成 Bean
 - 用建構子注入 `JdbcTemplate`：Spring 給我們的工具，用來執行 SQL
 - 把 SQL 寫成字串，交給 `execute()` 執行
 - `execute()` 沒有回傳值，適合「不用填任何資料」的 SQL
@@ -219,13 +219,13 @@ public class StudentDao {
 </CodeSteps>
 
 <!--
-先看最簡單的 execute()。我們建立 StudentDao 這個類別。
+先看最簡單的 execute()。我們建立 SupplyDao 這個類別。
 
-（下一步）類別上面加 @Repository，表示它是承辦人員，也就是 Dao。
+（下一步）類別上面加 @Repository，表示它是倉管，也就是 Dao。
 
 （下一步）用建構子注入 JdbcTemplate。這是第五章學的寫法。JdbcTemplate 是 Spring 給我們的工具，專門用來執行 SQL。因為上一章加了 spring-boot-starter-jdbc，Spring 已經把它準備好了。
 
-（下一步）createTable 這個方法裡，把 SQL 寫成一個字串，再交給 execute() 執行。這句 SQL 的意思是：如果 student 表不存在，就建立它。
+（下一步）createTable 這個方法裡，把 SQL 寫成一個字串，再交給 execute() 執行。這句 SQL 的意思是：如果 supply 表不存在，就建立它。
 
 （下一步）execute() 沒有回傳值，適合這種「不用填任何資料」的 SQL。
 
@@ -234,84 +234,84 @@ public class StudentDao {
 
 ---
 
-# 組長：把事情交給承辦人員
+# 店長：把事情交給倉管
 
 <CodeSteps>
 
 ```java {1-2|3-7|9-11|all}
 @Service
-public class StudentService {
-    private final StudentDao studentDao;
+public class SupplyService {
+    private final SupplyDao supplyDao;
 
-    public StudentService(StudentDao studentDao) {
-        this.studentDao = studentDao;
+    public SupplyService(SupplyDao supplyDao) {
+        this.supplyDao = supplyDao;
     }
 
     public void createTable() {
-        studentDao.createTable();
+        supplyDao.createTable();
     }
 }
 ```
 
-- `@Service`：這個類別是組長（Service）
-- 用建構子注入 `StudentDao`：組長認識承辦人員
-- 方法裡只做一件事：請承辦人員去做
-- 現在組長只是轉交，之後的檢查和計算都會放在這一層
+- `@Service`：這個類別是店長（Service）
+- 用建構子注入 `SupplyDao`：店長認識倉管
+- 方法裡只做一件事：請倉管去做
+- 現在店長只是轉交，之後的檢查和計算都會放在這一層
 
 </CodeSteps>
 
 <!--
-承辦人員的方法寫好了，但是沒有人叫他，他不會自己動。所以要補上組長和櫃台。先看組長。
+倉管的方法寫好了，但是沒有人叫他，他不會自己動。所以要補上店長和櫃台。先看店長。
 
-（下一步）建立 StudentService，類別上加 @Service。
+（下一步）建立 SupplyService，類別上加 @Service。
 
-（下一步）用建構子注入 StudentDao，意思是組長認識承辦人員。
+（下一步）用建構子注入 SupplyDao，意思是店長認識倉管。
 
-（下一步）createTable 方法裡只做一件事：請承辦人員去做。
+（下一步）createTable 方法裡只做一件事：請倉管去做。
 
-（下一步）現在組長只是轉交。之後的章節，檢查和計算都會放在這一層。
+（下一步）現在店長只是轉交。之後的章節，檢查和計算都會放在這一層。
 -->
 
 ---
 
-# 櫃台：收到請求，交給組長
+# 櫃台：收到請求，交給店長
 
 <CodeSteps>
 
 ```java {1-2|3-7|9-13|all}
 @RestController
-public class StudentController {
-    private final StudentService studentService;
+public class SupplyController {
+    private final SupplyService supplyService;
 
-    public StudentController(StudentService studentService) {
-        this.studentService = studentService;
+    public SupplyController(SupplyService supplyService) {
+        this.supplyService = supplyService;
     }
 
-    @PostMapping("/students/table")
+    @PostMapping("/supplies/table")
     public String createTable() {
-        studentService.createTable();
+        supplyService.createTable();
         return "資料表建立成功";
     }
 }
 ```
 
 - `@RestController`：櫃台，上個單元學過
-- 用建構子注入 `StudentService`：櫃台只認識組長
-- 收到 `POST /students/table`，就交給組長，再回覆一句話
-- 測試：用 Postman 發送 `POST http://localhost:8080/students/table`
+- 用建構子注入 `SupplyService`：櫃台只認識店長
+- 收到 `POST /supplies/table`，就交給店長，再回覆一句話
+- 測試：用 Postman 發送 `POST http://localhost:8080/supplies/table`
 
 </CodeSteps>
 
 <!--
 再看櫃台。
 
-（下一步）建立 StudentController，類別上加 @RestController。
+（下一步）建立 SupplyController，類別上加 @RestController。
 
-（下一步）用建構子注入 StudentService。櫃台只認識組長，不認識承辦人員。
+（下一步）用建構子注入 SupplyService。櫃台只認識店長，不認識倉管。
 
-（下一步）收到 POST /students/table 這個請求，就交給組長，最後回覆一句話。
+（下一步）收到 POST /supplies/table 這個請求，就交給店長，最後回覆一句話。
 
-（下一步）啟動之後，用 Postman 發送這個請求，就會一路從櫃台、組長、承辦人員走到資料庫。
+（下一步）啟動之後，用 Postman 發送這個請求，就會一路從櫃台、店長、倉管走到資料庫。
 -->
 
 ---
@@ -322,7 +322,7 @@ public class StudentController {
 // 寫法一：建構子注入（官方建議，這門課用這個）
 private final JdbcTemplate jdbcTemplate;
 
-public StudentDao(JdbcTemplate jdbcTemplate) {
+public SupplyDao(JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
 }
 
@@ -359,7 +359,7 @@ private final JdbcTemplate jdbcTemplate;
 
 （下一步）答案是 Controller、Service、Dao，最後到資料庫。
 
-櫃台、組長、承辦人員，再到檔案室。
+櫃台、店長、倉管，再到倉庫。
 -->
 
 ---
@@ -368,7 +368,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 3
-# 申請單上的空格
+# 領貨單上的空格
 
 <!--
 接下來是今天最重要的觀念。
@@ -376,22 +376,22 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 一張寫死的申請單
+# 一張寫死的領貨單
 
 <SqlSlip />
 
 <!--
-承辦人員要建檔，得先有一張申請單，也就是一句 INSERT 的 SQL。
+倉管要登記，得先有一張領貨單，也就是一句 INSERT 的 SQL。
 
-如果把值直接寫死在申請單上，像畫面這樣，這張單永遠只能建立「1 號 Judy」這位同學。下一位同學來，又要重寫一張。
+如果把值直接寫死在領貨單上，像畫面這樣，這張單永遠只能登記「1 號全脂牛奶」這一項。下一項原物料進來，又要重寫一張。
 
-（下一步）所以我們改成留空格，而且每個空格都取一個名字：冒號 studentId、冒號 studentName。
+（下一步）所以我們改成留空格，而且每個空格都取一個名字：冒號 supplyId、冒號 supplyName。
 
-（下一步）另外準備一張對照表，寫清楚哪個空格要填什麼：studentId 填 1，studentName 填 Judy。
+（下一步）另外準備一張對照表，寫清楚哪個空格要填什麼：supplyId 填 1，supplyName 填全脂牛奶。
 
-（下一步）承辦人員照著對照表把空格填好，再送進檔案室。
+（下一步）倉管照著對照表把空格填好，再送進倉庫。
 
-這樣同一張申請單就可以重複使用，每次只要換一張對照表。
+這樣同一張領貨單就可以重複使用，每次只要換一張對照表。
 -->
 
 ---
@@ -411,13 +411,13 @@ class: flex flex-col justify-center items-center text-center
 <!--
 同一張圖，換上程式的名字。
 
-申請單是 SQL 字串。
+領貨單是 SQL 字串。
 
 （下一步）有名字的空格，叫做具名參數。寫法是冒號加上名字。
 
 （下一步）填空對照表，是 Java 的 Map。Map 存的是一組一組的 key 和 value，key 是空格的名字，value 是要填的值。
 
-（下一步）承辦人員填好、送件，就是呼叫 update()，把 SQL 和 Map 一起交給它。
+（下一步）倉管填好、送件，就是呼叫 update()，把 SQL 和 Map 一起交給它。
 
 （下一步）能處理這種空格的工具，叫做 NamedParameterJdbcTemplate。名字很長，但是意思很直白：Named Parameter 就是具名參數。它和剛才的 JdbcTemplate 是同一家的，Spring 也已經準備好了。
 -->
@@ -431,7 +431,7 @@ class: flex flex-col justify-center items-center text-center
 <v-clicks>
 
 - **問號**：`VALUES (?, ?)`，值要照順序給，順序錯了就填錯格
-- **取名字**：`VALUES (:studentId, :studentName)`，照名字填，不怕順序錯
+- **取名字**：`VALUES (:supplyId, :supplyName)`，照名字填，不怕順序錯
 - 欄位一多，取名字的寫法清楚很多，所以這門課用它
 
 </v-clicks>
@@ -448,24 +448,24 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 建檔：INSERT 的四個步驟
+# 登記：INSERT 的四個步驟
 
 <CodeSteps>
 
 ```java {3-7|9-10|11-13|14|all}
 @Repository
-public class StudentDao {
+public class SupplyDao {
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-    public StudentDao(NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
+    public SupplyDao(NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
         this.namedParameterJdbcTemplate = namedParameterJdbcTemplate;
     }
 
-    public void createStudent(Student student) {
-        String sql = "INSERT INTO student(id, name) VALUES (:studentId, :studentName)";
+    public void createSupply(Supply supply) {
+        String sql = "INSERT INTO supply(id, name) VALUES (:supplyId, :supplyName)";
         Map<String, Object> map = new HashMap<>();
-        map.put("studentId", student.getId());
-        map.put("studentName", student.getName());
+        map.put("supplyId", supply.getId());
+        map.put("supplyName", supply.getName());
         namedParameterJdbcTemplate.update(sql, map);
     }
 }
@@ -480,13 +480,13 @@ public class StudentDao {
 </CodeSteps>
 
 <!--
-來看建檔的程式。把剛才的 StudentDao 改成這樣，總共四個步驟。
+來看登記的程式。把剛才的 SupplyDao 改成這樣，總共四個步驟。
 
 （下一步）Step 1，用建構子注入 NamedParameterJdbcTemplate。
 
-（下一步）Step 2，寫 SQL。INSERT INTO student，括號裡是欄位 id 和 name；VALUES 後面是要填的值，這裡用冒號加名字留兩個空格。
+（下一步）Step 2，寫 SQL。INSERT INTO supply，括號裡是欄位 id 和 name；VALUES 後面是要填的值，這裡用冒號加名字留兩個空格。
 
-（下一步）Step 3，建立一個 Map，這就是填空對照表。map.put 的第一個是空格的名字，第二個是要填的值。值從傳進來的 student 物件拿。
+（下一步）Step 3，建立一個 Map，這就是填空對照表。map.put 的第一個是空格的名字，第二個是要填的值。值從傳進來的 supply 物件拿。
 
 （下一步）Step 4，呼叫 update，把 SQL 和 Map 一起交出去。
 
@@ -499,12 +499,12 @@ public class StudentDao {
 
 # 想一想
 
-<Poll question="SQL 寫的是 :studentName，下面哪一行可以正確把值填進去？" options='map.put("name", student.getName());|map.put("studentName", student.getName());|map.put(":studentName", student.getName());|map.put("StudentName", student.getName());' answer="2" />
+<Poll question="SQL 寫的是 :supplyName，下面哪一行可以正確把值填進去？" options='map.put("name", supply.getName());|map.put("supplyName", supply.getName());|map.put(":supplyName", supply.getName());|map.put("SupplyName", supply.getName());' answer="2" />
 
 <!--
 確認一下。
 
-SQL 裡寫的是冒號 studentName。下面哪一行可以正確把值填進去？
+SQL 裡寫的是冒號 supplyName。下面哪一行可以正確把值填進去？
 
 （等大家作答）
 
@@ -524,11 +524,11 @@ UPDATE 資料表 SET 欄位 = 新的值 WHERE 條件
 <CodeSteps>
 
 ```java {2|3-5|6|all}
-public void updateStudent(Student student) {
-    String sql = "UPDATE student SET name = :studentName WHERE id = :studentId";
+public void updateSupply(Supply supply) {
+    String sql = "UPDATE supply SET name = :supplyName WHERE id = :supplyId";
     Map<String, Object> map = new HashMap<>();
-    map.put("studentId", student.getId());
-    map.put("studentName", student.getName());
+    map.put("supplyId", supply.getId());
+    map.put("supplyName", supply.getName());
     namedParameterJdbcTemplate.update(sql, map);
 }
 ```
@@ -543,7 +543,7 @@ public void updateStudent(Student student) {
 <!--
 接著是更正，對應 UPDATE。語法是：UPDATE 資料表，SET 欄位等於新的值，WHERE 條件。
 
-在 StudentDao 裡加一個 updateStudent 方法。
+在 SupplyDao 裡加一個 updateSupply 方法。
 
 （下一步）SQL 裡，SET 後面是「改成什麼」，把 name 改成新的名字。WHERE 後面是「改哪一筆」，id 等於幾號的那一筆。
 
@@ -551,12 +551,12 @@ public void updateStudent(Student student) {
 
 （下一步）一樣呼叫 update()。
 
-（下一步）一定要注意：UPDATE 沒有寫 WHERE 的話，整張表的每一筆都會被改掉。等於全校同學都改成同一個名字。
+（下一步）一定要注意：UPDATE 沒有寫 WHERE 的話，整張表的每一筆都會被改掉。等於倉庫裡每一項原物料都改成同一個名字。
 -->
 
 ---
 
-# 註銷：DELETE
+# 刪除：DELETE
 
 ```sql
 DELETE FROM 資料表 WHERE 條件
@@ -565,10 +565,10 @@ DELETE FROM 資料表 WHERE 條件
 <CodeSteps>
 
 ```java {2|3-4|5|all}
-public void deleteStudent(Integer studentId) {
-    String sql = "DELETE FROM student WHERE id = :studentId";
+public void deleteSupply(Integer supplyId) {
+    String sql = "DELETE FROM supply WHERE id = :supplyId";
     Map<String, Object> map = new HashMap<>();
-    map.put("studentId", studentId);
+    map.put("supplyId", supplyId);
     namedParameterJdbcTemplate.update(sql, map);
 }
 ```
@@ -581,7 +581,7 @@ public void deleteStudent(Integer studentId) {
 </CodeSteps>
 
 <!--
-最後是註銷，對應 DELETE。語法是：DELETE FROM 資料表，WHERE 條件。
+最後是刪除，對應 DELETE。語法是：DELETE FROM 資料表，WHERE 條件。
 
 （下一步）SQL 裡只有一個空格：要刪哪一筆。
 
@@ -637,111 +637,111 @@ class: flex flex-col justify-center items-center text-center
 # 把三層接起來
 
 <!--
-承辦人員的三個方法寫好了。接著補上組長和櫃台。
+倉管的三個方法寫好了。接著補上店長和櫃台。
 -->
 
 ---
 
-# 組長：StudentService
+# 店長：SupplyService
 
 <CodeSteps>
 
 ```java {1-3|5-7|9-12|all}
-public void createStudent(Student student) {
-    studentDao.createStudent(student);
+public void createSupply(Supply supply) {
+    supplyDao.createSupply(supply);
 }
 
-public void deleteStudent(Integer studentId) {
-    studentDao.deleteStudent(studentId);
+public void deleteSupply(Integer supplyId) {
+    supplyDao.deleteSupply(supplyId);
 }
 
-public void updateStudent(Integer studentId, Student student) {
-    student.setId(studentId);
-    studentDao.updateStudent(student);
+public void updateSupply(Integer supplyId, Supply supply) {
+    supply.setId(supplyId);
+    supplyDao.updateSupply(supply);
 }
 ```
 
-- 新增：直接交給承辦人員
+- 新增：直接交給倉管
 - 刪除：也是直接轉交
-- 修改：先把網址上的 id 寫進資料卡，再交給承辦人員
-- 「改哪一筆」來自網址，「改成什麼」來自 Body，由組長合在一起
+- 修改：先把網址上的 id 寫進品項卡，再交給倉管
+- 「改哪一筆」來自網址，「改成什麼」來自 Body，由店長合在一起
 
 </CodeSteps>
 
 <!--
-在 StudentService 裡加三個方法。
+在 SupplyService 裡加三個方法。
 
-（下一步）新增，直接交給承辦人員。
+（下一步）新增，直接交給倉管。
 
 （下一步）刪除，也是直接轉交。
 
-（下一步）修改多做一件事。等一下會看到，要改哪一筆的 id 是寫在網址上的，要改成什麼名字是寫在 Body 裡的。組長先用 setId 把網址上的 id 寫進學生資料卡，再把完整的資料卡交給承辦人員。
+（下一步）修改多做一件事。等一下會看到，要改哪一筆的 id 是寫在網址上的，要改成什麼名字是寫在 Body 裡的。店長先用 setId 把網址上的 id 寫進品項卡，再把完整的品項卡交給倉管。
 
-（下一步）所以「改哪一筆」來自網址，「改成什麼」來自 Body，由組長合在一起。這就是組長「決定事情怎麼辦」的一個小例子。
+（下一步）所以「改哪一筆」來自網址，「改成什麼」來自 Body，由店長合在一起。這就是店長「決定事情怎麼辦」的一個小例子。
 -->
 
 ---
 
-# 櫃台：StudentController
+# 櫃台：SupplyController
 
 <CodeSteps>
 
 ```java {1-5|7-12|14-18|all}
-@PostMapping("/students")
-public String create(@RequestBody Student student) {
-    studentService.createStudent(student);
+@PostMapping("/supplies")
+public String create(@RequestBody Supply supply) {
+    supplyService.createSupply(supply);
     return "新增成功";
 }
 
-@PutMapping("/students/{studentId}")
-public String update(@PathVariable(name = "studentId") Integer studentId,
-                     @RequestBody Student student) {
-    studentService.updateStudent(studentId, student);
+@PutMapping("/supplies/{supplyId}")
+public String update(@PathVariable(name = "supplyId") Integer supplyId,
+                     @RequestBody Supply supply) {
+    supplyService.updateSupply(supplyId, supply);
     return "修改成功";
 }
 
-@DeleteMapping("/students/{studentId}")
-public String delete(@PathVariable(name = "studentId") Integer studentId) {
-    studentService.deleteStudent(studentId);
+@DeleteMapping("/supplies/{supplyId}")
+public String delete(@PathVariable(name = "supplyId") Integer supplyId) {
+    supplyService.deleteSupply(supplyId);
     return "刪除成功";
 }
 ```
 
-- 新增：`@RequestBody` 把 JSON 變成 `Student` 物件，交給組長
+- 新增：`@RequestBody` 把 JSON 變成 `Supply` 物件，交給店長
 - 修改：`@PathVariable` 讀網址上的 id，`@RequestBody` 讀新的資料
 - 刪除：只需要網址上的 id
-- 櫃台只找組長，不直接找承辦人員
+- 櫃台只找店長，不直接找倉管
 
 </CodeSteps>
 
 <!--
-最後是櫃台，在 StudentController 裡加三個方法。這些寫法都是上個單元學過的。
+最後是櫃台，在 SupplyController 裡加三個方法。這些寫法都是上個單元學過的。
 
-（下一步）新增，POST /students。@RequestBody 把前端的 JSON 變成 Student 物件，交給組長。
+（下一步）新增，POST /supplies。@RequestBody 把前端的 JSON 變成 Supply 物件，交給店長。
 
-（下一步）修改，PUT /students/ 加上編號。@PathVariable 讀網址上的 id，@RequestBody 讀新的資料，兩個都交給組長。
+（下一步）修改，PUT /supplies/ 加上編號。@PathVariable 讀網址上的 id，@RequestBody 讀新的資料，兩個都交給店長。
 
-（下一步）刪除，DELETE /students/ 加上編號。只需要網址上的 id。
+（下一步）刪除，DELETE /supplies/ 加上編號。只需要網址上的 id。
 
-（下一步）注意，櫃台只找組長，不直接找承辦人員。
+（下一步）注意，櫃台只找店長，不直接找倉管。
 -->
 
 ---
 
 # 一個請求走完全程
 
-<Flow nodes="Postman|Controller:櫃台|Service:組長|Dao:承辦人員|MySQL:檔案室" steps="1>2:PUT /students/1 + {name:John}|2>3:updateStudent(1, student)|3>4:updateStudent(student)|4>5:UPDATE student SET …|5>4:1（動到一筆）|2>1:修改成功" />
+<Flow nodes="Postman|Controller:櫃台|Service:店長|Dao:倉管|MySQL:倉庫" steps="1>2:PUT /supplies/1 + {name:低脂牛奶}|2>3:updateSupply(1, supply)|3>4:updateSupply(supply)|4>5:UPDATE supply SET …|5>4:1（動到一筆）|2>1:修改成功" />
 
 <!--
-我們用「修改 1 號同學」走一次全程。
+我們用「修改 1 號原物料」走一次全程。
 
-（下一步）Postman 發出 PUT /students/1，Body 裡的 name 是 John。
+（下一步）Postman 發出 PUT /supplies/1，Body 裡的 name 是低脂牛奶。
 
-（下一步）櫃台讀出 id 和資料，呼叫組長的 updateStudent。
+（下一步）櫃台讀出 id 和資料，呼叫店長的 updateSupply。
 
-（下一步）組長把 id 寫進資料卡，呼叫承辦人員的 updateStudent。
+（下一步）店長把 id 寫進品項卡，呼叫倉管的 updateSupply。
 
-（下一步）承辦人員把值填進申請單的空格，執行 UPDATE。
+（下一步）倉管把值填進領貨單的空格，執行 UPDATE。
 
 （下一步）資料庫回報動到一筆。
 
@@ -754,16 +754,16 @@ public String delete(@PathVariable(name = "studentId") Integer studentId) {
 
 <v-clicks>
 
-- **新增**：`POST /students`，Body：`{"id": 1, "name": "Judy"}` → 資料表多一筆 Judy
-- **修改**：`PUT /students/1`，Body：`{"name": "John"}` → 1 號的名字變成 John
-- **刪除**：`DELETE /students/1` → 1 號那一筆消失
+- **新增**：`POST /supplies`，Body：`{"id": 1, "name": "全脂牛奶"}` → 資料表多一筆全脂牛奶
+- **修改**：`PUT /supplies/1`，Body：`{"name": "低脂牛奶"}` → 1 號的名字變成低脂牛奶
+- **刪除**：`DELETE /supplies/1` → 1 號那一筆消失
 
 </v-clicks>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-green-50 border-l-4 border-green-400 text-gray-700 text-left">
-✅ 每做完一步，就到 Workbench 或 Data Source Explorer 看一下 <code>student</code> 資料表。也看看 Console，上一章設定的 SQL 紀錄會印出來。
+✅ 每做完一步，就到 Workbench 或 Data Source Explorer 看一下 <code>supply</code> 資料表。也看看 Console，上一章設定的 SQL 紀錄會印出來。
 </div>
 
 </v-click>
@@ -771,15 +771,15 @@ public String delete(@PathVariable(name = "studentId") Integer studentId) {
 <!--
 啟動 Spring Boot，用 Postman 依序測試三個 API。
 
-（下一步）新增：POST /students，Body 是 id 1、name Judy。資料表會多一筆 Judy。
+（下一步）新增：POST /supplies，Body 是 id 1、name 全脂牛奶。資料表會多一筆全脂牛奶。
 
-（下一步）修改：PUT /students/1，Body 是 name John。1 號的名字會變成 John。
+（下一步）修改：PUT /supplies/1，Body 是 name 低脂牛奶。1 號的名字會變成低脂牛奶。
 
-（下一步）刪除：DELETE /students/1。1 號那一筆會消失。
+（下一步）刪除：DELETE /supplies/1。1 號那一筆會消失。
 
-（下一步）每做完一步，就到 Workbench 或 Data Source Explorer 看一下 student 資料表，確認資料真的變了。也看看 Console，上一章設定的 SQL 紀錄會印出來。
+（下一步）每做完一步，就到 Workbench 或 Data Source Explorer 看一下 supply 資料表，確認資料真的變了。也看看 Console，上一章設定的 SQL 紀錄會印出來。
 
-還可以試一件事：把 Spring Boot 停掉再啟動，資料還在。這就是有檔案室的好處。
+還可以試一件事：把 Spring Boot 停掉再啟動，資料還在。這就是有倉庫的好處。
 -->
 
 ---
@@ -788,7 +788,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 5
-# 一疊申請單，一次送
+# 一疊領貨單，一次送
 
 <!--
 最後一個主題：一次要建很多筆資料的時候怎麼辦。
@@ -796,14 +796,14 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 新生入學：一次要建 1000 筆
+# 開新店：一次要登記 1000 筆
 
-<Pairs left="一張一張送" right="整疊一次送" sign="vs" rows="staff,每建一筆，就跑一趟檔案室=ok,1000 張申請單疊好，只跑一趟|what,跑 1000 趟，大部分時間花在走路=ok,省下來回的時間|code,用迴圈呼叫 1000 次 update()=code,呼叫 1 次 batchUpdate()" />
+<Pairs left="一張一張送" right="整疊一次送" sign="vs" rows="staff,每建一筆，就跑一趟倉庫=ok,1000 張領貨單疊好，只跑一趟|what,跑 1000 趟，大部分時間花在走路=ok,省下來回的時間|code,用迴圈呼叫 1000 次 update()=code,呼叫 1 次 batchUpdate()" />
 
 <!--
-新生入學，教務處一次要建一千筆學生資料。
+轉角咖啡要開第二家店，倉庫一次要登記一千筆原物料。
 
-（下一步）一張一張送：每建一筆，承辦人員就跑一趟檔案室。整疊一次送：把一千張申請單疊好，只跑一趟。
+（下一步）一張一張送：每建一筆，倉管就跑一趟倉庫。整疊一次送：把一千張領貨單疊好，只跑一趟。
 
 （下一步）跑一千趟，大部分時間都花在走路。一次送，就省下來回的時間。
 
@@ -817,10 +817,10 @@ class: flex flex-col justify-center items-center text-center
 <CodeSteps>
 
 ```java {2|3-9|10-11|all}
-public int[] batchInsert(List<Student> list) {
-    String sql = "INSERT INTO student(id, name) VALUES (:id, :name)";
+public int[] batchInsert(List<Supply> list) {
+    String sql = "INSERT INTO supply(id, name) VALUES (:id, :name)";
     List<Map<String, Object>> batchParams = new ArrayList<>();
-    for (Student s : list) {
+    for (Supply s : list) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", s.getId());
         map.put("name", s.getName());
@@ -831,19 +831,19 @@ public int[] batchInsert(List<Student> list) {
 }
 ```
 
-- 申請單（SQL）只有一張，一樣留空格
-- 每位學生各準備一張對照表（`Map`），收進一個 `List`
+- 領貨單（SQL）只有一張，一樣留空格
+- 每一項原物料各準備一張對照表（`Map`），收進一個 `List`
 - 把 SQL 和整疊對照表交給 `batchUpdate()`，一次送出
 - 回傳 `int[]`：每一筆各自動到幾筆資料
 
 </CodeSteps>
 
 <!--
-在 StudentDao 裡加一個 batchInsert 方法，參數是一串學生。
+在 SupplyDao 裡加一個 batchInsert 方法，參數是一串原物料。
 
-（下一步）申請單，也就是 SQL，只有一張，一樣留空格。
+（下一步）領貨單，也就是 SQL，只有一張，一樣留空格。
 
-（下一步）用迴圈，替每位學生各準備一張對照表 Map，再收進一個 List。所以最後手上是一疊對照表。
+（下一步）用迴圈，替每一項原物料各準備一張對照表 Map，再收進一個 List。所以最後手上是一疊對照表。
 
 （下一步）把 SQL 和整疊對照表交給 batchUpdate()，一次送出。後面的 toArray 是把 List 轉成陣列，因為 batchUpdate 要的是陣列，照著寫就好。
 
@@ -852,58 +852,58 @@ public int[] batchInsert(List<Student> list) {
 
 ---
 
-# 組長和櫃台也補上
+# 店長和櫃台也補上
 
 ```java
-// StudentService
-public void batchInsert(List<Student> list) {
-    studentDao.batchInsert(list);
+// SupplyService
+public void batchInsert(List<Supply> list) {
+    supplyDao.batchInsert(list);
 }
 
-// StudentController
-@PostMapping("/students/batch")
-public String batchCreate(@RequestBody List<Student> list) {
-    studentService.batchInsert(list);
+// SupplyController
+@PostMapping("/supplies/batch")
+public String batchCreate(@RequestBody List<Supply> list) {
+    supplyService.batchInsert(list);
     return "批次新增成功";
 }
 ```
 
 <v-click>
 
-測試：`POST /students/batch`，Body 是一個 JSON **陣列**：
+測試：`POST /supplies/batch`，Body 是一個 JSON **陣列**：
 
 ```json
-[{"id": 2, "name": "Tom"}, {"id": 3, "name": "Amy"}]
+[{"id": 2, "name": "燕麥奶"}, {"id": 3, "name": "焦糖糖漿"}]
 ```
 
 </v-click>
 
 <!--
-組長和櫃台也各補一個方法，結構和前面完全一樣。
+店長和櫃台也各補一個方法，結構和前面完全一樣。
 
-組長直接轉交。櫃台用 POST /students/batch 接收。這裡的參數是 List，所以 @RequestBody 會把 JSON 的陣列，自動變成一串 Student。
+店長直接轉交。櫃台用 POST /supplies/batch 接收。這裡的參數是 List，所以 @RequestBody 會把 JSON 的陣列，自動變成一串 Supply。
 
-（下一步）測試的時候，Body 要給一個 JSON 陣列，也就是用中括號包起來的好幾筆資料。送出之後，資料表會同時多出 Tom 和 Amy 兩筆。
+（下一步）測試的時候，Body 要給一個 JSON 陣列，也就是用中括號包起來的好幾筆資料。送出之後，資料表會同時多出燕麥奶和焦糖糖漿兩筆。
 -->
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="clerk,櫃台 → 組長 → 承辦人員=code,Controller → Service → Dao|form,申請單=code,SQL 字串|what,有名字的空格=code,具名參數：:studentName|doc,填空對照表=code,Map|staff,送件：建檔、更正、註銷=code,update(sql、map)|ok,一疊一次送=code,batchUpdate()" />
+<Pairs left="咖啡店後場" right="程式" rows="clerk,櫃台 → 店長 → 倉管=code,Controller → Service → Dao|form,領貨單=code,SQL 字串|what,有名字的空格=code,具名參數：:supplyName|doc,填空對照表=code,Map|staff,送件：登記、更正、刪除=code,update(sql、map)|ok,一疊一次送=code,batchUpdate()" />
 
 <!--
 我們用一張圖複習今天的內容。
 
-（下一步）櫃台、組長、承辦人員，是 Controller、Service、Dao。
+（下一步）櫃台、店長、倉管，是 Controller、Service、Dao。
 
-（下一步）申請單，是 SQL 字串。
+（下一步）領貨單，是 SQL 字串。
 
 （下一步）有名字的空格，是具名參數。
 
 （下一步）填空對照表，是 Map。
 
-（下一步）送件，不管是建檔、更正還是註銷，都是 update()。
+（下一步）送件，不管是登記、更正還是刪除，都是 update()。
 
 （下一步）一疊一次送，是 batchUpdate()。
 -->
@@ -925,7 +925,7 @@ public String batchCreate(@RequestBody List<Student> list) {
 
 <v-click>
 
-下一章學第三個方法 `query()`：把資料從檔案室調出來。
+下一章學第三個方法 `query()`：把資料從倉庫調出來。
 
 </v-click>
 
@@ -934,7 +934,7 @@ public String batchCreate(@RequestBody List<Student> list) {
 
 （依序按下一步）三個方法：建表用 execute，改資料用 update，查資料用 query。三層式架構是 Controller、Service、Dao。update 的四個步驟：注入工具、寫 SQL 留空格、建立 Map、呼叫 update。Map 的 key 要和空格的名字完全相同。UPDATE 和 DELETE 一定要有 WHERE。大量新增用 batchUpdate。
 
-（最後一步）下一章學第三個方法 query()：把資料從檔案室調出來。
+（最後一步）下一章學第三個方法 query()：把資料從倉庫調出來。
 -->
 
 ---

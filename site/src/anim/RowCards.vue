@@ -2,20 +2,20 @@
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch25 story: what comes back from the file room is a table, row by row. Someone has to copy
-// every row onto a student card (RowMapper.mapRow is called once per row); the stack of cards
-// is the List<Student>. `terms` adds the programming names.
+// ch25 story (café back room): what comes back from the storeroom is a table, row by row. Someone has to copy
+// every row onto an item card (RowMapper.mapRow is called once per row); the stack of cards
+// is the List<Supply>. `terms` adds the programming names.
 defineProps<{ terms?: boolean }>()
-const rows = [{ id: 1, name: 'Judy' }, { id: 2, name: 'Tom' }, { id: 3, name: 'Amy' }]
+const rows = [{ id: 1, name: '全脂牛奶' }, { id: 2, name: '燕麥奶' }, { id: 3, name: '焦糖糖漿' }]
 const { local, live } = useFixedSteps(4)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['檔案室交回來的，是一張一列一列的表格', '照著抄寫規則，把第 1 列抄成一張學生資料卡', '第 2 列，再抄一張', '第 3 列，再抄一張：有幾列就抄幾次', '最後把資料卡疊成一疊，交回去']
+const captions = ['倉庫交回來的，是一張一列一列的表格', '照著抄寫規則，把第 1 列抄成一張品項卡', '第 2 列，再抄一張', '第 3 列，再抄一張：有幾列就抄幾次', '最後把品項卡疊成一疊，交回去']
 </script>
 
 <template>
   <div class="anim-stage row-cards">
     <div class="table">
-      <h4><Art name="cabinet" size="26" />調閱回來的表格<em v-if="terms">ResultSet</em></h4>
+      <h4><Art name="cabinet" size="26" />查回來的表格<em v-if="terms">ResultSet</em></h4>
       <p class="head"><span>id</span><span>name</span></p>
       <p v-for="(r, n) in rows" :key="r.id" :class="{ hot: live && local === n + 1, done: at(n + 1) }"><span>{{ r.id }}</span><span>{{ r.name }}</span></p>
     </div>
@@ -25,11 +25,11 @@ const captions = ['檔案室交回來的，是一張一列一列的表格', '照
       <small>id 欄 → 卡片的 id<br>name 欄 → 卡片的 name</small>
     </div>
     <div class="cards" :class="{ stacked: at(4) }">
-      <h4 :class="{ off: !at(4) }">一疊資料卡<em v-if="terms">List&lt;Student&gt;</em></h4>
+      <h4 :class="{ off: !at(4) }">一疊品項卡<em v-if="terms">List&lt;Supply&gt;</em></h4>
       <div v-for="(r, n) in rows" :key="r.id" class="card" :class="{ off: !at(n + 1) }" :style="{ '--n': n }">
         <Art name="card" size="40" /><span>id：{{ r.id }}<br>name：{{ r.name }}</span>
       </div>
-      <i v-if="terms" class="one" :class="{ off: !at(1) || at(4) }">一張卡 = 一個 Student 物件</i>
+      <i v-if="terms" class="one" :class="{ off: !at(1) || at(4) }">一張卡 = 一個 Supply 物件</i>
     </div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>
   </div>

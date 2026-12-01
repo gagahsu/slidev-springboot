@@ -26,7 +26,7 @@ import ShopLayout from './anim/ShopLayout.vue'
 import UrlParts from './anim/UrlParts.vue'
 import Dispatch from './anim/Dispatch.vue'
 import CupLabel from './anim/CupLabel.vue'
-import FileRoom from './anim/FileRoom.vue'
+import Storeroom from './anim/Storeroom.vue'
 import SqlSlip from './anim/SqlSlip.vue'
 import RowCards from './anim/RowCards.vue'
 import PaperTrail from './anim/PaperTrail.vue'
@@ -115,7 +115,7 @@ createApp(App)
   .component('UrlParts', UrlParts)
   .component('Dispatch', Dispatch)
   .component('CupLabel', CupLabel)
-  .component('FileRoom', FileRoom)
+  .component('Storeroom', Storeroom)
   .component('SqlSlip', SqlSlip)
   .component('RowCards', RowCards)
   .component('PaperTrail', PaperTrail)

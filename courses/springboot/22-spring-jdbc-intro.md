@@ -50,7 +50,7 @@ style: |
 
 上一個單元，我們在手搖飲店學會了怎麼接請求、怎麼回傳 JSON。但是有一件事一直沒處理：那些訂單，程式一關就全部不見了。
 
-從這一章開始，我們換一個新的場景：學校的教務處。這個單元要學的，是怎麼把資料好好存起來。
+從這一章開始，我們走進轉角咖啡的後場：倉庫、倉管和店長。這個單元要學的，是怎麼把資料好好存起來。
 -->
 
 ---
@@ -59,20 +59,20 @@ style: |
 
 <v-clicks>
 
-- **資料要存在哪裡？** 教務處後面的那間檔案室
-- **誰負責跑檔案室？** 一位叫 Spring JDBC 的承辦人員
-- **對資料能做哪些事？** 建檔、調閱、更正、註銷，合稱 CRUD
+- **資料要存在哪裡？** 後場最裡面的倉庫
+- **誰負責跑倉庫？** 一位叫 Spring JDBC 的倉管
+- **對資料能做哪些事？** 登記、查詢、更正、刪除，合稱 CRUD
 
 </v-clicks>
 
 <!--
 今天沒有程式碼，只有觀念。要搞懂三件事。
 
-（下一步）第一，資料要存在哪裡。答案是教務處後面的那間檔案室。
+（下一步）第一，資料要存在哪裡。答案是後場最裡面的倉庫。
 
-（下一步）第二，誰負責跑檔案室。是一位叫 Spring JDBC 的承辦人員。
+（下一步）第二，誰負責跑倉庫。是一位叫 Spring JDBC 的倉管。
 
-（下一步）第三，對資料能做哪些事。建檔、調閱、更正、註銷，這四件事合起來叫 CRUD。
+（下一步）第三，對資料能做哪些事。登記、查詢、更正、刪除，這四件事合起來叫 CRUD。
 -->
 
 ---
@@ -84,25 +84,25 @@ class: flex flex-col justify-center items-center text-center
 # 資料記在哪裡？
 
 <!--
-先來看教務處發生的一件小事。
+先來看轉角咖啡後場發生的一件小事。
 -->
 
 ---
 
 # 記在腦子裡的資料
 
-<FileRoom mode="lost" />
+<Storeroom mode="lost" />
 
 <!--
-這個單元的場景是學校的教務處，教務處負責管全校學生的資料。
+這個單元的場景是轉角咖啡的後場。前面是吧台，後面有一間倉庫，放牛奶、糖漿、杯子這些原物料，由倉管負責管理。
 
-今天有一位新同學小美轉進來。老師到教務處說：新同學小美，三年二班，請記一下。承辦人員聽到了，先記在腦子裡。
+今天進了一批貨。咖啡師跑來說：今天進了 12 瓶燕麥奶，請記一下。倉管聽到了，先記在腦子裡。
 
-（下一步）下班了，辦公室關燈。
+（下一步）打烊了，店裡關燈。
 
-（下一步）隔天老師來問：小美是哪一班？承辦人員想了很久：我忘了。
+（下一步）隔天咖啡師來問：燕麥奶還有幾瓶？倉管想了很久：我忘了。
 
-（下一步）所以教務處需要一間檔案室。資料寫下來、放進檔案櫃，就算關燈下班，隔天也還在。
+（下一步）所以後場需要一間倉庫，裡面放一本庫存簿。數量寫下來、放進倉庫，就算關燈打烊，隔天也還在。
 -->
 
 ---
@@ -120,14 +120,14 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）答案是不見了。
 
-我們之前的資料只放在程式的記憶體裡，就像記在承辦人員的腦子裡。程式一關，等於下班關燈，資料就消失了。
+我們之前的資料只放在程式的記憶體裡，就像記在倉管的腦子裡。程式一關，等於打烊關燈，資料就消失了。
 -->
 
 ---
 
 # 把故事對應到程式
 
-<Pairs left="教務處" right="程式" rows="staff,記在腦子裡=code,放在程式的記憶體：程式一關就消失|cabinet,檔案室=server,資料庫（Database）|book,檔案櫃裡的一本學籍簿=doc,一張資料表（Table）|card,學籍簿裡的一行=doc,一筆資料" />
+<Pairs left="咖啡店後場" right="程式" rows="staff,記在腦子裡=code,放在程式的記憶體：程式一關就消失|cabinet,倉庫=server,資料庫（Database）|book,倉庫裡的一本庫存簿=doc,一張資料表（Table）|card,庫存簿裡的一行=doc,一筆資料" />
 
 <v-click>
 
@@ -142,11 +142,11 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）記在腦子裡，就是把資料放在程式的記憶體。程式一關就消失。
 
-（下一步）檔案室，對應到資料庫，英文是 Database。
+（下一步）倉庫，對應到資料庫，英文是 Database。
 
-（下一步）檔案櫃裡的一本學籍簿，對應到一張資料表，英文是 Table。一本簿子只記一種東西，例如學生。
+（下一步）倉庫裡的一本庫存簿，對應到一張資料表，英文是 Table。一本簿子只記一種東西，例如原物料。
 
-（下一步）學籍簿裡的一行，就是一筆資料，例如小美這位同學。
+（下一步）庫存簿裡的一行，就是一筆資料，例如燕麥奶這一項。
 
 （下一步）這門課用的資料庫叫 MySQL。它是另一個獨立執行的軟體，不在 Spring Boot 裡面。所以 Spring Boot 關掉了，MySQL 裡的資料還在。
 -->
@@ -157,40 +157,40 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 2
-# 誰去檔案室拿資料？
+# 誰去倉庫拿資料？
 
 <!--
-有了檔案室，接下來的問題是：誰去拿？
+有了倉庫，接下來的問題是：誰去拿？
 -->
 
 ---
 
-# 教務處的一次調閱
+# 後場的一次查詢
 
-<FileRoom />
+<Storeroom />
 
 <!--
-來看教務處平常怎麼運作。教務處有櫃台、有承辦人員，後面還有一間檔案室。
+來看後場平常怎麼運作。後場有一個櫃台、有一位倉管，最裡面是倉庫。
 
-（下一步）老師到櫃台說：我要查 3 號同學的資料。
+（下一步）咖啡師到後場櫃台說：我要查 3 號原物料的庫存。
 
-（下一步）櫃台的人不會自己進檔案室。他把事情交給承辦人員，承辦人員走進檔案室。
+（下一步）櫃台店員不會自己進倉庫。他把事情交給倉管，倉管走進倉庫。
 
-（下一步）承辦人員從檔案櫃找出 3 號同學的資料卡。
+（下一步）倉管從庫存簿找出 3 號那一項：焦糖糖漿。
 
-（下一步）資料卡一路交回來，最後到老師手上。
+（下一步）資料一路交回來，最後到咖啡師手上。
 -->
 
 ---
 
 # 同一張圖，換成程式的名字
 
-<FileRoom terms />
+<Storeroom terms />
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 上一個單元學的全部都是<b>櫃台</b>（Spring MVC）。這個單元要學的是<b>承辦人員</b>和<b>檔案室</b>。
+💡 上一個單元學的全部都是<b>櫃台</b>（Spring MVC）。這個單元要學的是<b>倉管</b>和<b>倉庫</b>。
 </div>
 
 </v-click>
@@ -198,11 +198,11 @@ class: flex flex-col justify-center items-center text-center
 <!--
 同一張圖，我們換上程式的名字。
 
-老師是前端。櫃台是 Spring MVC，也就是上一個單元學的 Controller，負責接請求、回傳結果。承辦人員是 Spring JDBC。檔案室是資料庫。
+咖啡師是前端。後場櫃台是 Spring MVC，也就是上一個單元學的 Controller，負責接請求、回傳結果。倉管是 Spring JDBC。倉庫是資料庫。
 
 （依序按下一步，把流程再走一次）前端發請求，Spring MVC 接到，交給 Spring JDBC，Spring JDBC 去資料庫拿資料，再一路回傳。
 
-（最後一步）上一個單元學的全部都是櫃台的工作。這個單元要學的，是承辦人員和檔案室。
+（最後一步）上一個單元學的全部都是櫃台的工作。這個單元要學的，是倉管和倉庫。
 -->
 
 ---
@@ -229,25 +229,25 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）Java 本來就有 JDBC，但是直接用很囉嗦：要自己開連線、自己關連線、自己處理錯誤。Spring JDBC 把這些囉嗦的部分包起來了。
 
-（下一步）所以我們要做的只有一件事：把 SQL 寫好，交給它去執行。就像把申請單寫好，交給承辦人員去跑檔案室。
+（下一步）所以我們要做的只有一件事：把 SQL 寫好，交給它去執行。就像把領貨單寫好，交給倉管去跑倉庫。
 -->
 
 ---
 
 # 想一想
 
-<Poll question="在教務處的故事裡，Spring JDBC 對應到誰？" options="來查資料的老師|櫃台|跑檔案室的承辦人員|檔案室" answer="3" />
+<Poll question="在咖啡店後場的故事裡，Spring JDBC 對應到誰？" options="來查庫存的咖啡師|後場櫃台|跑倉庫的倉管|倉庫" answer="3" />
 
 <!--
 確認一下。
 
-在教務處的故事裡，Spring JDBC 對應到誰？
+在咖啡店後場的故事裡，Spring JDBC 對應到誰？
 
 （等大家作答）
 
-（下一步）答案是跑檔案室的承辦人員。
+（下一步）答案是跑倉庫的倉管。
 
-老師是前端，櫃台是 Spring MVC，檔案室是資料庫。Spring JDBC 是中間那位幫忙跑腿的人。
+咖啡師是前端，後場櫃台是 Spring MVC，倉庫是資料庫。Spring JDBC 是中間那位幫忙跑腿的人。
 -->
 
 ---
@@ -259,14 +259,14 @@ class: flex flex-col justify-center items-center text-center
 # 對資料能做的四件事
 
 <!--
-承辦人員進檔案室，能做哪些事？其實只有四種。
+倉管進倉庫，能做哪些事？其實只有四種。
 -->
 
 ---
 
 # 四件事，合稱 CRUD
 
-<Pairs left="教務處" right="資料庫的指令" rows="form,建檔：新同學入學，多一筆資料=code,Create → INSERT|card,調閱：把資料找出來看=code,Read → SELECT|doc,更正：把寫錯的資料改掉=code,Update → UPDATE|no,註銷：把一筆資料移除=code,Delete → DELETE" />
+<Pairs left="咖啡店後場" right="資料庫的指令" rows="form,登記：進了一種新原物料，多一筆資料=code,Create → INSERT|card,查詢：把資料找出來看=code,Read → SELECT|doc,更正：把記錯的數量改掉=code,Update → UPDATE|no,刪除：不再使用的原物料移除=code,Delete → DELETE" />
 
 <v-click>
 
@@ -277,15 +277,15 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-承辦人員進檔案室能做的事，只有四種。
+倉管進倉庫能做的事，只有四種。
 
-（下一步）建檔。新同學入學，學籍簿多一筆資料。英文是 Create，對應的 SQL 是 INSERT。
+（下一步）登記。店裡開始用一種新的原物料，庫存簿多一筆資料。英文是 Create，對應的 SQL 是 INSERT。
 
-（下一步）調閱。把資料找出來看。英文是 Read，對應的 SQL 是 SELECT。
+（下一步）查詢。把資料找出來看。英文是 Read，對應的 SQL 是 SELECT。
 
-（下一步）更正。把寫錯的資料改掉。英文是 Update，SQL 也叫 UPDATE。
+（下一步）更正。把記錯的數量改掉。英文是 Update，SQL 也叫 UPDATE。
 
-（下一步）註銷。把一筆資料移除。英文是 Delete，SQL 也叫 DELETE。
+（下一步）刪除。店裡不再使用的原物料，從簿子上移除。英文是 Delete，SQL 也叫 DELETE。
 
 （下一步）CRUD 就是這四個英文字的開頭，第二十章提過一次。後端工程師每天做的事，大部分都是這四種。
 -->
@@ -294,7 +294,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 前後兩個單元接起來了
 
-<Pairs left="櫃台收到的請求" right="承辦人員執行的 SQL" sign="→" rows="form,POST /students=code,INSERT：建檔|card,GET /students/3=code,SELECT：調閱|doc,PUT /students/3=code,UPDATE：更正|no,DELETE /students/3=code,DELETE：註銷" />
+<Pairs left="櫃台收到的請求" right="倉管執行的 SQL" sign="→" rows="form,POST /supplies=code,INSERT：登記|card,GET /supplies/3=code,SELECT：查詢|doc,PUT /supplies/3=code,UPDATE：更正|no,DELETE /supplies/3=code,DELETE：刪除" />
 
 <v-click>
 
@@ -307,13 +307,13 @@ class: flex flex-col justify-center items-center text-center
 <!--
 這四件事，剛好和上一個單元的 RESTful API 一一對應。
 
-（下一步）櫃台收到 POST /students，承辦人員就執行 INSERT，建一筆檔。
+（下一步）櫃台收到 POST /supplies，倉管就執行 INSERT，登記一筆。supplies 是原物料的英文複數。
 
-（下一步）收到 GET /students/3，就執行 SELECT，把 3 號同學調出來。
+（下一步）收到 GET /supplies/3，就執行 SELECT，把 3 號原物料查出來。
 
-（下一步）收到 PUT /students/3，就執行 UPDATE。
+（下一步）收到 PUT /supplies/3，就執行 UPDATE。
 
-（下一步）收到 DELETE /students/3，就執行 DELETE。
+（下一步）收到 DELETE /supplies/3，就執行 DELETE。
 
 （下一步）所以上一個單元的 RESTful API，加上這個單元的資料庫操作，就是一個完整的後端。
 -->
@@ -332,15 +332,15 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 三位可以幫忙跑檔案室的人
+# 三位可以幫忙跑倉庫的人
 
 Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單元會認識三位：
 
 <v-clicks>
 
-- **Spring JDBC**：申請單（SQL）自己寫，拿回來的資料也自己整理。最貼近原理，**先學這個**
-- **Spring Data JPA**：資深助理。只要說「存這位同學」，申請單他自己寫
-- **MyBatis**：申請單自己寫，但是送件和整理資料都交給他
+- **Spring JDBC**：領貨單（SQL）自己寫，拿回來的資料也自己整理。最貼近原理，**先學這個**
+- **Spring Data JPA**：資深倉管。只要說「存這項原物料」，領貨單他自己寫
+- **MyBatis**：領貨單自己寫，但是送件和整理資料都交給他
 
 </v-clicks>
 
@@ -355,11 +355,11 @@ Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單�
 <!--
 在 Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單元會認識三位。
 
-（下一步）第一位是 Spring JDBC。申請單，也就是 SQL，要自己寫；拿回來的資料也要自己整理。它最貼近原理，所以我們先學這個。
+（下一步）第一位是 Spring JDBC。領貨單，也就是 SQL，要自己寫；拿回來的資料也要自己整理。它最貼近原理，所以我們先學這個。
 
-（下一步）第二位是 Spring Data JPA。它像一位資深助理，我們只要說「存這位同學」，申請單他自己會寫。
+（下一步）第二位是 Spring Data JPA。它像一位資深倉管，我們只要說「存這項原物料」，領貨單他自己會寫。
 
-（下一步）第三位是 MyBatis。申請單還是自己寫，但是送件和整理資料都交給他。
+（下一步）第三位是 MyBatis。領貨單還是自己寫，但是送件和整理資料都交給他。
 
 （下一步）三種的目的都一樣：把資料存進資料庫、拿出來。差別只在我們自己要做多少。三種在業界都很常見，所以都會學。
 -->
@@ -368,22 +368,22 @@ Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單�
 
 # 預告：之後的程式會分成三層
 
-<Flow nodes="前端:老師|Controller:櫃台|Service:組長|Dao:承辦人員|資料庫:檔案室" steps="1>2:GET /students/3|2>3:查 3 號同學|3>4:去拿資料|4>5:SELECT …|5>4:一筆資料|4>2:Student 物件|2>1:JSON" />
+<Flow nodes="前端:咖啡師|Controller:櫃台店員|Service:店長|Dao:倉管|資料庫:倉庫" steps="1>2:GET /supplies/3|2>3:查 3 號原物料|3>4:去拿資料|4>5:SELECT …|5>4:一筆資料|4>2:Supply 物件|2>1:JSON" />
 
 <!--
 最後預告一件事。之後寫程式的時候，我們會把後端分成三層。
 
-（下一步）前端發出 GET /students/3。
+（下一步）前端發出 GET /supplies/3。
 
-（下一步）Controller 是櫃台，收到請求之後，交給 Service。
+（下一步）Controller 是櫃台店員，收到請求之後，交給 Service。
 
-（下一步）Service 像教務處的組長，負責決定這件事該怎麼辦，然後請 Dao 去拿資料。
+（下一步）Service 像店長，負責決定這件事該怎麼辦，然後請 Dao 去拿資料。
 
-（下一步）Dao 就是承辦人員，是唯一會進檔案室的人。Dao 是 Data Access Object 的縮寫，意思是「負責存取資料的物件」。它用 Spring JDBC 執行 SQL。
+（下一步）Dao 就是倉管，是唯一會進倉庫的人。Dao 是 Data Access Object 的縮寫，意思是「負責存取資料的物件」。它用 Spring JDBC 執行 SQL。
 
 （下一步）資料庫回傳一筆資料。
 
-（下一步）Dao 把它整理成 Student 物件，一路交回給 Controller。
+（下一步）Dao 把它整理成 Supply 物件，一路交回給 Controller。Supply 就是原物料的英文。
 
 （下一步）Controller 再轉成 JSON 回給前端。
 
@@ -392,22 +392,22 @@ Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單�
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="cabinet,檔案室=server,資料庫（MySQL）|book,一本學籍簿=doc,一張資料表|staff,跑檔案室的承辦人員=code,Spring JDBC|form,申請單=code,SQL|card,建檔、調閱、更正、註銷=code,CRUD：INSERT / SELECT / UPDATE / DELETE" />
+<Pairs left="咖啡店後場" right="程式" rows="cabinet,倉庫=server,資料庫（MySQL）|book,一本庫存簿=doc,一張資料表|staff,跑倉庫的倉管=code,Spring JDBC|form,領貨單=code,SQL|card,登記、查詢、更正、刪除=code,CRUD：INSERT / SELECT / UPDATE / DELETE" />
 
 <!--
 我們用一張圖複習今天的內容。
 
-（下一步）檔案室，是資料庫。
+（下一步）倉庫，是資料庫。
 
-（下一步）一本學籍簿，是一張資料表。
+（下一步）一本庫存簿，是一張資料表。
 
-（下一步）跑檔案室的承辦人員，是 Spring JDBC。
+（下一步）跑倉庫的倉管，是 Spring JDBC。
 
-（下一步）承辦人員手上的申請單，是 SQL。
+（下一步）倉管手上的領貨單，是 SQL。
 
-（下一步）建檔、調閱、更正、註銷，合稱 CRUD。
+（下一步）登記、查詢、更正、刪除，合稱 CRUD。
 -->
 
 ---
@@ -426,7 +426,7 @@ Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單�
 
 <v-click>
 
-下一章，我們先幫承辦人員申請檔案室的門禁：設定資料庫連線。
+下一章，我們先幫倉管拿到倉庫的鑰匙：設定資料庫連線。
 
 </v-click>
 
@@ -435,7 +435,7 @@ Spring Boot 裡，能幫我們操作資料庫的工具不只一種。這個單�
 
 （依序按下一步）放在程式記憶體裡的資料，程式一關就消失，所以需要資料庫。Spring JDBC 是讓 Spring Boot 執行 SQL、存取資料庫的工具。CRUD 是新增、查詢、修改、刪除。它和 RESTful 的四個 Http Method 剛好對應。操作資料庫的工具有三種，這個單元都會學。
 
-（最後一步）下一章，我們先幫承辦人員申請檔案室的門禁，也就是設定資料庫連線。
+（最後一步）下一章，我們先幫倉管拿到倉庫的鑰匙，也就是設定資料庫連線。
 -->
 
 ---
@@ -449,7 +449,7 @@ layout: end
 <!--
 今天的內容到這邊。
 
-今天全部是觀念，沒有程式碼。只要記得教務處那張圖：櫃台、承辦人員、檔案室，後面幾章都會用到。
+今天全部是觀念，沒有程式碼。只要記得後場那張圖：櫃台、倉管、倉庫，後面幾章都會用到。
 
 有任何問題歡迎提出來。
 -->

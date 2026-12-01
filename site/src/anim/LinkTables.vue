@@ -1,48 +1,48 @@
 <script setup lang="ts">
 import { useFixedSteps } from '../lib/steps'
 
-// ch29 story: a report card is a folder, each subject score is a sheet that carries the number of
-// the report card it belongs to (foreign key). mode="many": report cards and awards are linked
+// ch29 story (café back room): a restock slip lists who delivered; each restock item carries the number of
+// the slip it belongs to (foreign key). mode="many": restock slips and tags (冷藏, 急件) are linked
 // through a third table that only holds pairs of numbers.
 const props = defineProps<{ mode?: 'one' | 'many', terms?: boolean }>()
 const many = props.mode === 'many'
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
 const captions = many
-  ? ['一張成績單可以有很多個獎項，一個獎項也可以蓋在很多張成績單上', '編號寫在哪一邊都不對：一格只能寫一個編號', '所以多準備一張「對照表」，每一列記一組「成績單編號＋獎項編號」', 'Tom 的成績單（1 號）有兩個獎：看對照表裡 1 號的那兩列']
-  : ['教務處有兩本簿子：成績單，和每一科的成績', '每一筆科目成績，都多一格「成績單編號」，寫著它屬於哪一張成績單', '從成績單這邊看：1 號成績單，有很多筆科目成績', '從科目成績這邊看：每一筆，只屬於一張成績單']
+  ? ['一張進貨單可以貼很多個標籤，一個標籤也可以貼在很多張進貨單上', '編號寫在哪一邊都不對：一格只能寫一個編號', '所以多準備一張「對照表」，每一列記一組「進貨單編號＋標籤編號」', '綠野牧場的進貨單（1 號）貼了兩個標籤：看對照表裡 1 號的那兩列']
+  : ['後場有兩本簿子：進貨單，和每一個品項的進貨明細', '每一筆進貨明細，都多一格「進貨單編號」，寫著它屬於哪一張進貨單', '從進貨單這邊看：1 號進貨單，有很多筆進貨明細', '從進貨明細這邊看：每一筆，只屬於一張進貨單']
 </script>
 
 <template>
   <div class="anim-stage link-tables" :class="{ many }">
     <div class="tb left">
-      <h4>成績單<em v-if="terms">ReportCard</em></h4>
-      <div class="hd"><span>編號</span><span>學生</span></div>
-      <div class="r" :class="{ hit: at(many ? 3 : 2) }"><span>1</span><span>Tom</span></div>
-      <div class="r"><span>2</span><span>Amy</span></div>
+      <h4>進貨單<em v-if="terms">Restock</em></h4>
+      <div class="hd"><span>編號</span><span>供應商</span></div>
+      <div class="r" :class="{ hit: at(many ? 3 : 2) }"><span>1</span><span>綠野牧場</span></div>
+      <div class="r"><span>2</span><span>甜蜜糖漿行</span></div>
       <p v-if="!many" class="side" :class="{ off: !at(2) }">一張 → 多筆<em v-if="terms">@OneToMany</em></p>
     </div>
     <div v-if="many" class="tb mid" :class="{ off: !at(2) }">
       <h4>對照表<em v-if="terms">@JoinTable</em></h4>
-      <div class="hd"><span>成績單編號</span><span>獎項編號</span></div>
+      <div class="hd"><span>進貨單編號</span><span>標籤編號</span></div>
       <div class="r" :class="{ hit: at(3) }"><span>1</span><span>1</span></div>
       <div class="r" :class="{ hit: at(3) }"><span>1</span><span>2</span></div>
       <div class="r"><span>2</span><span>1</span></div>
       <p class="side">多 ↔ 多<em v-if="terms">@ManyToMany</em></p>
     </div>
     <div class="tb right">
-      <h4>{{ many ? '獎項' : '科目成績' }}<em v-if="terms">{{ many ? 'Award' : 'SubjectScore' }}</em></h4>
+      <h4>{{ many ? '標籤' : '進貨明細' }}<em v-if="terms">{{ many ? 'Tag' : 'RestockItem' }}</em></h4>
       <template v-if="many">
         <div class="hd"><span>編號</span><span>名稱</span></div>
-        <div class="r" :class="{ hit: at(3) }"><span>1</span><span>全勤獎</span></div>
-        <div class="r" :class="{ hit: at(3) }"><span>2</span><span>進步獎</span></div>
-        <p class="warn" :class="{ off: !(live && local === 1) }">成績單編號要寫幾號？1 號和 2 號都有全勤獎…</p>
+        <div class="r" :class="{ hit: at(3) }"><span>1</span><span>冷藏</span></div>
+        <div class="r" :class="{ hit: at(3) }"><span>2</span><span>急件</span></div>
+        <p class="warn" :class="{ off: !(live && local === 1) }">進貨單編號要寫幾號？1 號和 2 號都貼了冷藏…</p>
       </template>
       <template v-else>
-        <div class="hd c4"><span>編號</span><span>科目</span><span>分數</span><span class="fk" :class="{ off: !at(1) }">成績單編號<em v-if="terms">外鍵</em></span></div>
-        <div class="r c4" :class="{ hit: at(2) }"><span>1</span><span>國文</span><span>85</span><span class="fk" :class="{ off: !at(1) }">1</span></div>
-        <div class="r c4" :class="{ hit: at(2) }"><span>2</span><span>數學</span><span>92</span><span class="fk" :class="{ off: !at(1) }">1</span></div>
-        <div class="r c4"><span>3</span><span>國文</span><span>70</span><span class="fk" :class="{ off: !at(1) }">2</span></div>
+        <div class="hd c4"><span>編號</span><span>品名</span><span>數量</span><span class="fk" :class="{ off: !at(1) }">進貨單編號<em v-if="terms">外鍵</em></span></div>
+        <div class="r c4" :class="{ hit: at(2) }"><span>1</span><span>全脂牛奶</span><span>24</span><span class="fk" :class="{ off: !at(1) }">1</span></div>
+        <div class="r c4" :class="{ hit: at(2) }"><span>2</span><span>燕麥奶</span><span>12</span><span class="fk" :class="{ off: !at(1) }">1</span></div>
+        <div class="r c4"><span>3</span><span>焦糖糖漿</span><span>6</span><span class="fk" :class="{ off: !at(1) }">2</span></div>
         <p class="side" :class="{ off: !at(3) }">每一筆 → 一張<em v-if="terms">@ManyToOne</em></p>
       </template>
     </div>
@@ -61,7 +61,7 @@ const captions = many
 .link-tables .mid { left: 262px; width: 320px; border-color: #ffc800; background: #fff9db; box-shadow: 0 4px 0 #cd9f00; }
 .slide .link-tables h4 { margin: 0 0 6px; font-size: 16px; font-weight: 900; color: #2b2b2b; white-space: nowrap; }
 .link-tables .hd, .link-tables .r { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 10px; font-size: 14.5px; font-weight: 800; white-space: nowrap; }
-.link-tables .c4 { grid-template-columns: 50px 70px 60px 1fr; }
+.link-tables .c4 { grid-template-columns: 44px 84px 50px 1fr; }
 .link-tables .hd { color: #5d6b74; font-size: 13px; }
 .link-tables .r { margin-top: 5px; border: 2px solid #dfe6ea; border-radius: 10px; background: #fff; color: #2b2b2b; transition: border-color .3s, background-color .3s; }
 .link-tables .r.hit { border-color: var(--c-brand); background: #f1ffe4; }

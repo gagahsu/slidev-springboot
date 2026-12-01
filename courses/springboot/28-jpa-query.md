@@ -48,9 +48,9 @@ style: |
 <!--
 大家好，歡迎來到第二十八章。
 
-上一章我們學會照格式取方法名稱，助理就會自己查。但是條件一多，方法名稱會變得又長又難讀，有些查詢甚至講不出來。
+上一章我們學會照格式取方法名稱，資深倉管就會自己查。但是條件一多，方法名稱會變得又長又難讀，有些查詢甚至講不出來。
 
-今天學另一種做法：自己寫一張便條，直接告訴助理要執行什麼。這張便條叫做 @Query。
+今天學另一種做法：自己寫一張便條，直接告訴資深倉管要執行什麼。這張便條叫做 @Query。
 -->
 
 ---
@@ -96,10 +96,10 @@ class: flex flex-col justify-center items-center text-center
 
 # 方法名稱講不清楚的時候
 
-想查「三年二班、成績在 60 到 80 之間、照成績從高排到低」：
+想查「綠野牧場供應的、庫存在 10 到 50 之間、照庫存從多排到少」：
 
 ```java
-List<Student> findByClassNameAndScoreBetweenOrderByScoreDesc(String className, int min, int max);
+List<Supply> findBySupplierNameAndStockBetweenOrderByStockDesc(String supplierName, int min, int max);
 ```
 
 <v-clicks>
@@ -111,7 +111,7 @@ List<Student> findByClassNameAndScoreBetweenOrderByScoreDesc(String className, i
 </v-clicks>
 
 <!--
-假設我們想查：三年二班、成績在 60 到 80 之間、照成績從高排到低。
+假設我們想查：綠野牧場供應的、庫存在 10 到 50 之間、照庫存從多排到少。
 
 用上一章的方法，名字會變成畫面上這樣。
 
@@ -119,12 +119,12 @@ List<Student> findByClassNameAndScoreBetweenOrderByScoreDesc(String className, i
 
 （下一步）而且有些事情，方法名稱根本講不出來，例如兩張資料表一起查。
 
-（下一步）這時候我們改成自己寫一張便條，貼在方法上面。這張便條就是 @Query。助理看到便條，就照便條上寫的去做，不再去猜方法名稱。
+（下一步）這時候我們改成自己寫一張便條，貼在方法上面。這張便條就是 @Query。資深倉管看到便條，就照便條上寫的去做，不再去猜方法名稱。
 -->
 
 ---
 
-# 先幫學生資料卡加兩格
+# 先幫品項卡加兩格
 
 <CodeSteps>
 
@@ -132,39 +132,39 @@ List<Student> findByClassNameAndScoreBetweenOrderByScoreDesc(String className, i
 @Getter
 @Setter
 @Entity
-public class Student {
+public class Supply {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String name;
-    private String className;
-    private Integer score;
+    private String supplierName;
+    private Integer stock;
 }
 ```
 
-- 多兩個變數：`className`（班級）、`score`（成績）
-- 重新啟動後，助理會自動幫資料表加上 `class_name` 和 `score` 兩個欄位
+- 多兩個變數：`supplierName`（供應商名稱）、`stock`（庫存數量）
+- 重新啟動後，資深倉管會自動幫資料表加上 `supplier_name` 和 `stock` 兩個欄位
 
 </CodeSteps>
 
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 注意名字不一樣：Java 的變數叫 <code>className</code>，資料表的欄位叫 <code>class_name</code>。等一下會用到。
+⚠️ 注意名字不一樣：Java 的變數叫 <code>supplierName</code>，資料表的欄位叫 <code>supplier_name</code>。等一下會用到。
 </div>
 
 </v-click>
 
 <!--
-為了讓今天的例子有東西可以查，先幫學生資料卡加兩格。
+為了讓今天的例子有東西可以查，先幫品項卡加兩格。
 
-（下一步）多兩個變數：className 是班級，score 是成績。
+（下一步）多兩個變數：supplierName 是供應商名稱，stock 是庫存數量。
 
-（下一步）重新啟動 Spring Boot 之後，因為我們設定了 ddl-auto=update，助理會自動幫 student 資料表加上兩個欄位。
+（下一步）重新啟動 Spring Boot 之後，因為我們設定了 ddl-auto=update，資深倉管會自動幫 supply 資料表加上兩個欄位。
 
-（下一步）注意一件事：Java 的變數叫 className，中間的 N 大寫。但是助理建立的欄位叫 class_name，用底線分開。這是兩邊各自的命名習慣，助理會自動轉換。這個差別等一下會用到。
+（下一步）注意一件事：Java 的變數叫 supplierName，中間的 N 大寫。但是資深倉管建立的欄位叫 supplier_name，用底線分開。這是兩邊各自的命名習慣，資深倉管會自動轉換。這個差別等一下會用到。
 
-加好之後，請用 POST 多新增幾位同學，Body 裡記得帶上 className 和 score。
+加好之後，請用 POST 多新增幾項原物料，Body 裡記得帶上 supplierName 和 stock。
 -->
 
 ---
@@ -183,18 +183,18 @@ class: flex flex-col justify-center items-center text-center
 
 # JPQL 和原生 SQL
 
-<Pairs left="JPQL（預設）" right="原生 SQL" sign="vs" rows="card,照「資料卡」上的名字寫=book,照「學籍簿」上的名字寫|code,類別名稱：Student=code,資料表名稱：student|code,變數名稱：className=code,欄位名稱：class_name|ok,換一種資料庫也不用改=what,可以用 MySQL 專屬的語法" />
+<Pairs left="JPQL（預設）" right="原生 SQL" sign="vs" rows="card,照「品項卡」上的名字寫=book,照「庫存簿」上的名字寫|code,類別名稱：Supply=code,資料表名稱：supply|code,變數名稱：supplierName=code,欄位名稱：supplier_name|ok,換一種資料庫也不用改=what,可以用 MySQL 專屬的語法" />
 
 <!--
 便條有兩種寫法。
 
-（下一步）第一種叫 JPQL，是預設的寫法。它照資料卡上的名字寫。第二種是原生 SQL，就是我們熟悉的 SQL，照學籍簿上的名字寫。
+（下一步）第一種叫 JPQL，是預設的寫法。它照品項卡上的名字寫。第二種是原生 SQL，就是我們熟悉的 SQL，照庫存簿上的名字寫。
 
-（下一步）JPQL 裡，要查哪裡，寫的是類別名稱 Student，S 大寫。原生 SQL 寫的是資料表名稱 student。
+（下一步）JPQL 裡，要查哪裡，寫的是類別名稱 Supply，S 大寫。原生 SQL 寫的是資料表名稱 supply。
 
-（下一步）JPQL 裡，條件寫的是變數名稱 className。原生 SQL 寫的是欄位名稱 class_name。
+（下一步）JPQL 裡，條件寫的是變數名稱 supplierName。原生 SQL 寫的是欄位名稱 supplier_name。
 
-（下一步）JPQL 的好處：助理會幫我們翻譯成資料庫聽得懂的 SQL，所以換一種資料庫也不用改。原生 SQL 的好處：可以用 MySQL 專屬的語法。
+（下一步）JPQL 的好處：資深倉管會幫我們翻譯成資料庫聽得懂的 SQL，所以換一種資料庫也不用改。原生 SQL 的好處：可以用 MySQL 專屬的語法。
 
 JPQL 是 Java Persistence Query Language 的縮寫，長得和 SQL 很像，只是名字用 Java 這邊的。
 -->
@@ -206,34 +206,34 @@ JPQL 是 Java Persistence Query Language 的縮寫，長得和 SQL 很像，只�
 <CodeSteps>
 
 ```java {1-2|4-5|all}
-@Query("select s from Student s where s.className = ?1")
-List<Student> findByClass(String className);
+@Query("select s from Supply s where s.supplierName = ?1")
+List<Supply> findBySupplier(String supplierName);
 
-@Query(value = "select * from student where class_name = ?1", nativeQuery = true)
-List<Student> findByClassNative(String className);
+@Query(value = "select * from supply where supplier_name = ?1", nativeQuery = true)
+List<Supply> findBySupplierNative(String supplierName);
 ```
 
-- JPQL：`Student` 是類別名稱，`s` 是幫它取的簡稱，`s.className` 是變數
+- JPQL：`Supply` 是類別名稱，`s` 是幫它取的簡稱，`s.supplierName` 是變數
 - 原生 SQL：加上 `nativeQuery = true`，裡面就是一般的 SQL
-- 兩個方法查到的結果一樣。都寫在 `StudentRepository` 裡
+- 兩個方法查到的結果一樣。都寫在 `SupplyRepository` 裡
 
 </CodeSteps>
 
 <!--
-同一個查詢，兩種寫法放在一起看。它們都寫在 StudentRepository 裡。
+同一個查詢，兩種寫法放在一起看。它們都寫在 SupplyRepository 裡。
 
-（下一步）第一個是 JPQL。select s from Student s，這裡的 Student 是類別名稱，後面的 s 是幫它取的簡稱。where s.className，用的是變數名稱。最後的 ?1 是空格，等一下說明。
+（下一步）第一個是 JPQL。select s from Supply s，這裡的 Supply 是類別名稱，後面的 s 是幫它取的簡稱。where s.supplierName，用的是變數名稱。最後的 ?1 是空格，等一下說明。
 
-（下一步）第二個是原生 SQL。@Query 裡多寫 nativeQuery = true，意思是「這張便條是原生的 SQL」。裡面就是一般的 SQL：資料表 student，欄位 class_name。
+（下一步）第二個是原生 SQL。@Query 裡多寫 nativeQuery = true，意思是「這張便條是原生的 SQL」。裡面就是一般的 SQL：資料表 supply，欄位 supplier_name。
 
-（下一步）兩個方法查到的結果一樣。方法名稱現在可以自己取了，因為助理看的是便條，不是名字。
+（下一步）兩個方法查到的結果一樣。方法名稱現在可以自己取了，因為資深倉管看的是便條，不是名字。
 -->
 
 ---
 
 # 想一想
 
-<Poll question='這張便條是 JPQL：@Query("select s from ___ s where s.score > 60")。空格裡應該填什麼？' options="student（資料表名稱）|Student（類別名稱）|students|StudentRepository" answer="2" />
+<Poll question='這張便條是 JPQL：@Query("select s from ___ s where s.stock > 10")。空格裡應該填什麼？' options="supply（資料表名稱）|Supply（類別名稱）|supplies|SupplyRepository" answer="2" />
 
 <!--
 來想一題。
@@ -242,9 +242,9 @@ List<Student> findByClassNative(String className);
 
 （等大家作答）
 
-（下一步）答案是 Student，S 大寫，類別名稱。
+（下一步）答案是 Supply，S 大寫，類別名稱。
 
-JPQL 照資料卡上的名字寫，所以用類別名稱。如果寫成小寫的 student，啟動時就會報錯。
+JPQL 照品項卡上的名字寫，所以用類別名稱。如果寫成小寫的 supply，啟動時就會報錯。
 -->
 
 ---
@@ -254,11 +254,11 @@ JPQL 照資料卡上的名字寫，所以用類別名稱。如果寫成小寫的
 <CodeSteps>
 
 ```java {1-2|4-5|all}
-@Query("select s from Student s where s.className = ?1 and s.name = ?2")
-List<Student> findByClassAndName(String className, String name);
+@Query("select s from Supply s where s.supplierName = ?1 and s.name = ?2")
+List<Supply> findBySupplierAndName(String supplierName, String name);
 
-@Query("select s from Student s where s.className = :inputClass")
-List<Student> findByClass2(@Param("inputClass") String className);
+@Query("select s from Supply s where s.supplierName = :inputSupplier")
+List<Supply> findBySupplier2(@Param("inputSupplier") String supplierName);
 ```
 
 - `?1`、`?2`：照順序，第 1 個參數填 `?1`，第 2 個填 `?2`
@@ -272,7 +272,7 @@ List<Student> findByClass2(@Param("inputClass") String className);
 
 （下一步）第一種是問號加數字。?1 填方法的第 1 個參數，?2 填第 2 個參數。照順序來。
 
-（下一步）第二種是冒號加名字。參數前面用 @Param 標明它要填哪一格。這裡 @Param("inputClass")，對應便條上的 :inputClass。
+（下一步）第二種是冒號加名字。參數前面用 @Param 標明它要填哪一格。這裡 @Param("inputSupplier")，對應便條上的 :inputSupplier。
 
 （下一步）建議用第二種。這和第二十四章說的「空格要取名字」是同一個道理：參數一多，照順序很容易填錯。
 -->
@@ -298,13 +298,13 @@ class: flex flex-col justify-center items-center text-center
 ```java {3|2|1|4-5|all}
 @Transactional
 @Modifying
-@Query("update Student set name = :newName where id = :inputId")
+@Query("update Supply set name = :newName where id = :inputId")
 int updateNameById(@Param("inputId") Integer id,
                    @Param("newName") String name);
 ```
 
 - 便條的內容是 `update`（`delete` 也一樣）
-- `@Modifying`：告訴助理「這張便條會改資料，不是查詢」
+- `@Modifying`：告訴資深倉管「這張便條會改資料，不是查詢」
 - `@Transactional`：改資料必須加。它保證「要嘛全部成功，要嘛全部不算」，第三十三章會細講
 - 回傳 `int`：動到幾筆
 
@@ -313,9 +313,9 @@ int updateNameById(@Param("inputId") Integer id,
 <!--
 來看修改資料的便條。
 
-（下一步）便條的內容是 update：把某個 id 的同學，名字改成新的。delete 也是一樣的寫法。
+（下一步）便條的內容是 update：把某個 id 的原物料，品名改成新的。delete 也是一樣的寫法。
 
-（下一步）上面要多加 @Modifying。因為助理預設把便條當成查詢，要明確告訴他「這張便條會改資料」。
+（下一步）上面要多加 @Modifying。因為資深倉管預設把便條當成查詢，要明確告訴他「這張便條會改資料」。
 
 （下一步）再加 @Transactional。改資料的便條必須加這個，不加的話執行時會報錯。它的作用是保證「要嘛全部成功，要嘛全部不算」。這個觀念第三十三章會細講，現在先照著加。
 
@@ -329,26 +329,26 @@ int updateNameById(@Param("inputId") Integer id,
 ```java
 @Transactional
 @Modifying(clearAutomatically = true)
-@Query("update Student set name = :newName where id = :inputId")
+@Query("update Supply set name = :newName where id = :inputId")
 int updateNameById(@Param("inputId") Integer id, @Param("newName") String name);
 ```
 
 <v-clicks>
 
-- 助理手邊會留著**剛查過的資料卡**，下次要用就不必再跑檔案室
-- 但是用便條直接改資料庫，助理手邊的那一張**不會跟著變**
-- 加上 `clearAutomatically = true`：改完就把手邊的資料卡丟掉，下次重新去拿
+- 資深倉管手邊會留著**剛查過的品項卡**，下次要用就不必再跑倉庫
+- 但是用便條直接改資料庫，資深倉管手邊的那一張**不會跟著變**
+- 加上 `clearAutomatically = true`：改完就把手邊的品項卡丟掉，下次重新去拿
 
 </v-clicks>
 
 <!--
 用便條改資料，有一個小陷阱：改完馬上再查同一筆，有時候會拿到舊的資料。
 
-（下一步）原因是助理很勤快。他手邊會留著剛查過的資料卡，下次要用就不必再跑一趟檔案室。
+（下一步）原因是資深倉管很勤快。他手邊會留著剛查過的品項卡，下次要用就不必再跑一趟倉庫。
 
-（下一步）但是用便條改資料，是直接改檔案室裡的那一本簿子。助理手邊的那一張不會跟著變。
+（下一步）但是用便條改資料，是直接改倉庫裡的那一本簿子。資深倉管手邊的那一張不會跟著變。
 
-（下一步）解法是在 @Modifying 後面加 clearAutomatically = true。意思是改完之後，就把手邊的資料卡丟掉，下次重新去檔案室拿。
+（下一步）解法是在 @Modifying 後面加 clearAutomatically = true。意思是改完之後，就把手邊的品項卡丟掉，下次重新去倉庫拿。
 -->
 
 ---
@@ -358,18 +358,18 @@ int updateNameById(@Param("inputId") Integer id, @Param("newName") String name);
 ```java
 @Transactional
 @Modifying
-@Query(value = "insert into student (name, class_name, score) "
-             + "values (:inputName, :inputClass, :inputScore)",
+@Query(value = "insert into supply (name, supplier_name, stock) "
+             + "values (:inputName, :inputSupplier, :inputStock)",
        nativeQuery = true)
 int insert(@Param("inputName") String name,
-           @Param("inputClass") String className,
-           @Param("inputScore") Integer score);
+           @Param("inputSupplier") String supplierName,
+           @Param("inputStock") Integer stock);
 ```
 
 <v-clicks>
 
 - JPQL 沒有這種 `insert … values` 的寫法，所以要寫 `nativeQuery = true`
-- 既然是原生 SQL，名字就要用資料表的：`student`、`class_name`
+- 既然是原生 SQL，名字就要用資料表的：`supply`、`supplier_name`
 - 平常新增用 `save()` 就好，這個寫法知道有就可以
 
 </v-clicks>
@@ -379,7 +379,7 @@ int insert(@Param("inputName") String name,
 
 （下一步）JPQL 沒有 insert values 這種寫法，所以要寫 nativeQuery = true。
 
-（下一步）既然是原生 SQL，名字就要用資料表的：student、class_name。
+（下一步）既然是原生 SQL，名字就要用資料表的：supply、supplier_name。
 
 （下一步）不過平常新增資料，用上一章的 save() 就好，簡單很多。這個寫法知道有就可以。
 -->
@@ -403,18 +403,18 @@ class: flex flex-col justify-center items-center text-center
 <CodeSteps>
 
 ```java {1-2|4-5|7-8|all}
-@Query("select s from Student s where s.className = ?1 order by s.score desc")
-List<Student> findByClassOrderByScoreDesc(String className);
+@Query("select s from Supply s where s.supplierName = ?1 order by s.stock desc")
+List<Supply> findBySupplierOrderByStockDesc(String supplierName);
 
-@Query("select distinct s.className from Student s")
-List<String> findAllClassNames();
+@Query("select distinct s.supplierName from Supply s")
+List<String> findAllSupplierNames();
 
-@Query("select s from Student s where s.name like %?1%")
-List<Student> findByNameLike(String keyword);
+@Query("select s from Supply s where s.name like %?1%")
+List<Supply> findByNameLike(String keyword);
 ```
 
 - `order by`：排序。後面加 `desc` 是從大到小，不加是從小到大
-- `distinct`：不重複。這裡只查班級名稱，所以回傳 `List<String>`
+- `distinct`：不重複。這裡只查供應商名稱，所以回傳 `List<String>`
 - `like %?1%`：模糊查詢，名字裡**包含**這些字就算
 
 </CodeSteps>
@@ -422,9 +422,9 @@ List<Student> findByNameLike(String keyword);
 <!--
 三種常用的寫法。
 
-（下一步）order by 是排序。這個例子查某一班的同學，照成績排。後面加 desc 是從大排到小，不加的話是從小排到大。
+（下一步）order by 是排序。這個例子查某一家供應商供的原物料，照庫存排。後面加 desc 是從大排到小，不加的話是從小排到大。
 
-（下一步）distinct 是不重複。這個例子想知道學校有哪些班級。很多同學是同一班，加了 distinct，同一個班級只會出現一次。因為只查班級名稱這一個變數，所以回傳的是一串文字 List<String>。
+（下一步）distinct 是不重複。這個例子想知道倉庫裡的原物料來自哪些供應商。很多原物料是同一家供的，加了 distinct，同一家供應商只會出現一次。因為只查供應商名稱這一個變數，所以回傳的是一串文字 List<String>。
 
 （下一步）like 是模糊查詢。兩邊的百分比符號代表「前後可以有任何字」，所以只要名字裡包含這些字就算。
 -->
@@ -433,23 +433,23 @@ List<Student> findByNameLike(String keyword);
 
 # 兩本簿子一起查：join
 
-教務處還有一本**班級簿**，記錄每一班的導師：
+後場還有一本**供應商名冊**，記錄每家供應商的電話：
 
 ```java
 @Getter
 @Setter
 @Entity
-public class Classroom {
+public class Supplier {
     @Id
-    private String className;
-    private String teacherName;
+    private String supplierName;
+    private String phone;
 }
 ```
 
 <v-clicks>
 
-- 想查「每位同學的導師是誰」：同學在學籍簿，導師在班級簿
-- 要用**班級名稱**把兩本簿子對起來，這個動作叫 **join**
+- 想查「每項原物料的供應商電話」：原物料在庫存簿，電話在供應商名冊
+- 要用**供應商名稱**把兩本簿子對起來，這個動作叫 **join**
 - 查回來的東西兩邊各拿一些，所以要準備一張新的卡片來裝
 
 </v-clicks>
@@ -457,13 +457,13 @@ public class Classroom {
 <!--
 最後一種：兩本簿子一起查。
 
-教務處還有一本班級簿，記錄每一班的導師是誰。對應到程式是 Classroom 這個 Entity，有班級名稱和導師姓名。這裡的主鍵是班級名稱。
+後場還有一本供應商名冊，記錄每家供應商的電話。對應到程式是 Supplier 這個 Entity，有供應商名稱和電話。這裡的主鍵是供應商名稱。
 
-（下一步）現在想查「每位同學的導師是誰」。同學的資料在學籍簿，導師的資料在班級簿。
+（下一步）現在想查「每項原物料的供應商電話」，缺貨時才知道打給誰。原物料的資料在庫存簿，電話在供應商名冊。
 
-（下一步）所以要用班級名稱把兩本簿子對起來：這位同學是三年二班，就去班級簿找三年二班的導師。這個動作在 SQL 裡叫 join。
+（下一步）所以要用供應商名稱把兩本簿子對起來：全脂牛奶是綠野牧場供應的，就去供應商名冊找綠野牧場的電話。這個動作在 SQL 裡叫 join。
 
-（下一步）查回來的東西，兩邊各拿一些：同學的編號和名字、班級簿的導師姓名。它不是 Student，也不是 Classroom，所以要準備一張新的卡片來裝。
+（下一步）查回來的東西，兩邊各拿一些：原物料的編號和品名、供應商名冊上的電話。它不是 Supply，也不是 Supplier，所以要準備一張新的卡片來裝。
 -->
 
 ---
@@ -475,20 +475,20 @@ public class Classroom {
 ```java {1-7|9-11|all}
 @Getter
 @AllArgsConstructor
-public class StudentTeacherVo {
+public class SupplyContactVo {
     private Integer id;
     private String name;
-    private String teacherName;
+    private String phone;
 }
 
-@Query("select new com.example.demo.StudentTeacherVo(s.id, s.name, c.teacherName) "
-     + "from Student s join Classroom c on s.className = c.className")
-List<StudentTeacherVo> findStudentWithTeacher();
+@Query("select new com.example.demo.SupplyContactVo(s.id, s.name, c.phone) "
+     + "from Supply s join Supplier c on s.supplierName = c.supplierName")
+List<SupplyContactVo> findSupplyWithContact();
 ```
 
-- 新卡片 `StudentTeacherVo`：不加 `@Entity`；`@AllArgsConstructor` 會產生「三個變數都要給」的建構子
+- 新卡片 `SupplyContactVo`：不加 `@Entity`；`@AllArgsConstructor` 會產生「三個變數都要給」的建構子
 - 便條裡用 `new 完整的 package 路徑.類別名稱(…)`，把查到的值照順序放進新卡片
-- `join … on …`：用班級名稱把兩邊對起來
+- `join … on …`：用供應商名稱把兩邊對起來
 - 括號裡的順序，要和類別裡變數的順序一樣
 
 </CodeSteps>
@@ -496,9 +496,9 @@ List<StudentTeacherVo> findStudentWithTeacher();
 <!--
 join 的寫法分兩個部分。
 
-（下一步）上半部是新卡片 StudentTeacherVo，有編號、名字、導師姓名三個變數。它只是用來裝查詢結果，不對應資料表，所以不加 @Entity。上面的 @AllArgsConstructor 是 Lombok，會自動產生一個「三個變數都要給」的建構子。
+（下一步）上半部是新卡片 SupplyContactVo，有編號、品名、電話三個變數。它只是用來裝查詢結果，不對應資料表，所以不加 @Entity。上面的 @AllArgsConstructor 是 Lombok，會自動產生一個「三個變數都要給」的建構子。
 
-（下一步）下半部是便條。select 後面寫 new，再寫新卡片完整的 package 路徑和類別名稱，括號裡是要放進去的三個值。from Student s join Classroom c on，後面是對起來的條件：兩邊的班級名稱相同。
+（下一步）下半部是便條。select 後面寫 new，再寫新卡片完整的 package 路徑和類別名稱，括號裡是要放進去的三個值。from Supply s join Supplier c on，後面是對起來的條件：兩邊的供應商名稱相同。
 
 （下一步）join on 就是「用什麼把兩邊對起來」。
 
@@ -512,19 +512,19 @@ VO 是 Value Object 的縮寫，第三十七章會正式介紹。現在把它當
 # 便條也可以分頁
 
 ```java
-@Query("select s from Student s where s.className = :inputClass")
-Page<Student> findByClassPaging(@Param("inputClass") String className, Pageable pageable);
+@Query("select s from Supply s where s.supplierName = :inputSupplier")
+Page<Supply> findBySupplierPaging(@Param("inputSupplier") String supplierName, Pageable pageable);
 ```
 
 呼叫的時候：
 
 ```java
-Page<Student> result = studentRepository.findByClassPaging("三年二班", PageRequest.of(0, 3));
+Page<Supply> result = supplyRepository.findBySupplierPaging("綠野牧場", PageRequest.of(0, 3));
 ```
 
 <v-clicks>
 
-- 參數最後加一個 `Pageable`，回傳型別改成 `Page<Student>`
+- 參數最後加一個 `Pageable`，回傳型別改成 `Page<Supply>`
 - 10 筆資料、每頁 3 筆：`of(0, 3)` 是第 1～3 筆，`of(1, 3)` 是第 4～6 筆，`of(3, 3)` 只剩最後 1 筆
 
 </v-clicks>
@@ -532,7 +532,7 @@ Page<Student> result = studentRepository.findByClassPaging("三年二班", PageR
 <!--
 上一章學的分頁，便條也可以用。
 
-（下一步）做法是：方法的參數最後加一個 Pageable，回傳型別改成 Page<Student>。呼叫的時候，一樣用 PageRequest.of 告訴它第幾頁、一頁幾筆。
+（下一步）做法是：方法的參數最後加一個 Pageable，回傳型別改成 Page<Supply>。呼叫的時候，一樣用 PageRequest.of 告訴它第幾頁、一頁幾筆。
 
 （下一步）舉個例子。假設符合條件的有 10 筆，每頁 3 筆。of(0, 3) 拿到第 1 到第 3 筆，of(1, 3) 拿到第 4 到第 6 筆，of(3, 3) 是第 4 頁，只剩最後 1 筆。頁碼從 0 開始，這一點要記得。
 -->
@@ -542,20 +542,20 @@ Page<Student> result = studentRepository.findByClassPaging("三年二班", PageR
 # 便條寫好了，誰來呼叫？
 
 ```java
-// StudentDao
-public List<Student> getStudentsByClass(String className) {
-    return studentRepository.findByClass(className);
+// SupplyDao
+public List<Supply> getSuppliesBySupplier(String supplierName) {
+    return supplyRepository.findBySupplier(supplierName);
 }
 
-public int updateName(Integer studentId, String name) {
-    return studentRepository.updateNameById(studentId, name);
+public int updateName(Integer supplyId, String name) {
+    return supplyRepository.updateNameById(supplyId, name);
 }
 ```
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 便條是貼在 <code>StudentRepository</code> 的方法上。用的時候和其他方法一樣：承辦人員（Dao）呼叫它，再往上接組長和櫃台。
+💡 便條是貼在 <code>SupplyRepository</code> 的方法上。用的時候和其他方法一樣：倉管（Dao）呼叫它，再往上接店長和櫃台。
 </div>
 
 </v-click>
@@ -563,9 +563,9 @@ public int updateName(Integer studentId, String name) {
 <!--
 便條寫好了，誰來呼叫？
 
-和前兩章一樣。在 StudentDao 裡呼叫 StudentRepository 的方法就可以了。
+和前兩章一樣。在 SupplyDao 裡呼叫 SupplyRepository 的方法就可以了。
 
-（下一步）便條是貼在 StudentRepository 的方法上。用的時候和其他方法沒有差別：承辦人員呼叫它，再往上接組長和櫃台。三層的接法前面練過很多次，這裡就不重複了。
+（下一步）便條是貼在 SupplyRepository 的方法上。用的時候和其他方法沒有差別：倉管呼叫它，再往上接店長和櫃台。三層的接法前面練過很多次，這裡就不重複了。
 -->
 
 ---
@@ -584,12 +584,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 練習 1：用 @Query 寫查詢和修改
 
-在 `StudentRepository` 加兩個方法：
+在 `SupplyRepository` 加兩個方法：
 
 <v-clicks>
 
-- `findByScoreRange(int min, int max)`：查成績在 min 到 max 之間的學生（包含兩端）
-- `updateScoreById(int id, int score)`：把某個 id 的學生成績改掉
+- `findByStockRange(int min, int max)`：查庫存在 min 到 max 之間的原物料（包含兩端）
+- `updateStockById(int id, int stock)`：把某個 id 的庫存數量改掉
 
 </v-clicks>
 
@@ -604,11 +604,11 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-練習 1。請在 StudentRepository 加兩個方法。
+練習 1。請在 SupplyRepository 加兩個方法。
 
-（下一步）第一個，findByScoreRange，查成績在 min 到 max 之間的學生，包含兩端。
+（下一步）第一個，findByStockRange，查庫存在 min 到 max 之間的原物料，包含兩端。
 
-（下一步）第二個，updateScoreById，把某個 id 的學生成績改掉。
+（下一步）第二個，updateStockById，把某個 id 的庫存數量改掉。
 
 （下一步）三個要求。空格用冒號加名字的寫法。修改的方法要加 @Modifying 和 @Transactional，回傳 int。提示：SQL 裡「介於兩個值之間」寫作 between and。
 
@@ -620,28 +620,28 @@ class: flex flex-col justify-center items-center text-center
 # 練習 1：參考答案
 
 ```java
-@Query("select s from Student s where s.score between :min and :max")
-List<Student> findByScoreRange(@Param("min") int min,
+@Query("select s from Supply s where s.stock between :min and :max")
+List<Supply> findByStockRange(@Param("min") int min,
                                @Param("max") int max);
 
 @Transactional
 @Modifying
-@Query("update Student set score = :score where id = :id")
-int updateScoreById(@Param("id") int id, @Param("score") int score);
+@Query("update Supply set stock = :stock where id = :id")
+int updateStockById(@Param("id") int id, @Param("stock") int stock);
 ```
 
 <div class="mt-4 p-3 bg-green-50 border-l-4 border-green-400 text-gray-700 text-left">
-✅ 接上三層之後，用 Postman 查成績 60～80 的學生；再改一位同學的成績，重新查一次確認。
+✅ 接上三層之後，用 Postman 查庫存 10～50 的原物料；再改一項的庫存，重新查一次確認。
 </div>
 
 <!--
 這是參考答案。
 
-第一個方法是 JPQL，from Student，條件是 s.score between :min and :max。兩個參數各用 @Param 標明。
+第一個方法是 JPQL，from Supply，條件是 s.stock between :min and :max。兩個參數各用 @Param 標明。
 
-第二個方法，便條是 update Student set score，上面加了 @Transactional 和 @Modifying，回傳 int。
+第二個方法，便條是 update Supply set stock，上面加了 @Transactional 和 @Modifying，回傳 int。
 
-接上三層之後，用 Postman 查成績 60 到 80 的學生。再改一位同學的成績，重新查一次，確認結果有變。
+接上三層之後，用 Postman 查庫存 10 到 50 的原物料。再改一項的庫存，重新查一次，確認結果有變。
 -->
 
 ---
@@ -650,15 +650,15 @@ int updateScoreById(@Param("id") int id, @Param("score") int score);
 
 把練習 1 的查詢改成可以分頁的版本：
 
-1. 參數加上 `Pageable`，回傳型別改成 `Page<Student>`
+1. 參數加上 `Pageable`，回傳型別改成 `Page<Supply>`
 2. 呼叫時傳入 `PageRequest.of(0, 5)`：第 1 頁、每頁 5 筆
-3. Controller 直接回傳 `Page<Student>`
+3. Controller 直接回傳 `Page<Supply>`
 
 <v-click>
 
 ```java
-@Query("select s from Student s where s.score between :min and :max")
-Page<Student> findByScoreRangePaging(@Param("min") int min,
+@Query("select s from Supply s where s.stock between :min and :max")
+Page<Supply> findByStockRangePaging(@Param("min") int min,
                                      @Param("max") int max,
                                      Pageable pageable);
 ```
@@ -672,7 +672,7 @@ Page<Student> findByScoreRangePaging(@Param("min") int min,
 <!--
 練習 2，把練習 1 的查詢改成可以分頁的版本。
 
-三個步驟：參數加上 Pageable，回傳型別改成 Page<Student>。呼叫時傳入 PageRequest.of(0, 5)。Controller 直接回傳 Page<Student>。
+三個步驟：參數加上 Pageable，回傳型別改成 Page<Supply>。呼叫時傳入 PageRequest.of(0, 5)。Controller 直接回傳 Page<Supply>。
 
 請先自己試試看。
 
@@ -683,18 +683,18 @@ Controller 直接回傳 Page 的話，JSON 裡會有 content，是這一頁的�
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="doc,自己寫給助理的便條=code,@Query|card,照資料卡的名字寫=code,JPQL：Student、className|book,照學籍簿的名字寫=code,原生 SQL：nativeQuery = true|what,便條上的空格=code,?1 或 :名字 + @Param|form,會改資料的便條=code,@Modifying + @Transactional|cabinet,兩本簿子對起來查=code,join … on …" />
+<Pairs left="咖啡店後場" right="程式" rows="doc,自己寫給資深倉管的便條=code,@Query|card,照品項卡的名字寫=code,JPQL：Supply、supplierName|book,照庫存簿的名字寫=code,原生 SQL：nativeQuery = true|what,便條上的空格=code,?1 或 :名字 + @Param|form,會改資料的便條=code,@Modifying + @Transactional|cabinet,兩本簿子對起來查=code,join … on …" />
 
 <!--
 我們用一張圖複習今天的內容。
 
-（下一步）自己寫給助理的便條，是 @Query。
+（下一步）自己寫給資深倉管的便條，是 @Query。
 
-（下一步）照資料卡的名字寫，是 JPQL。
+（下一步）照品項卡的名字寫，是 JPQL。
 
-（下一步）照學籍簿的名字寫，是原生 SQL，要加 nativeQuery = true。
+（下一步）照庫存簿的名字寫，是原生 SQL，要加 nativeQuery = true。
 
 （下一步）便條上的空格，用 ?1，或是冒號加名字再配上 @Param。
 
@@ -721,16 +721,16 @@ Controller 直接回傳 Page 的話，JSON 裡會有 content，是這一頁的�
 
 <v-click>
 
-下一章：兩本簿子之間的關係，也可以交給助理來顧。
+下一章：兩本簿子之間的關係，也可以交給資深倉管來顧。
 
 </v-click>
 
 <!--
 最後整理今天的重點。
 
-（依序按下一步）@Query 讓我們自己寫要執行的內容。JPQL 用類別名稱和變數名稱。原生 SQL 要加 nativeQuery = true，用資料表和欄位的名稱。參數建議用冒號加名字。會改資料的便條要加 @Modifying 和 @Transactional，新增只能用原生 SQL。clearAutomatically 讓助理改完就清掉手邊的舊資料。分頁只要加 Pageable。
+（依序按下一步）@Query 讓我們自己寫要執行的內容。JPQL 用類別名稱和變數名稱。原生 SQL 要加 nativeQuery = true，用資料表和欄位的名稱。參數建議用冒號加名字。會改資料的便條要加 @Modifying 和 @Transactional，新增只能用原生 SQL。clearAutomatically 讓資深倉管改完就清掉手邊的舊資料。分頁只要加 Pageable。
 
-（最後一步）下一章：兩本簿子之間的關係，也可以交給助理來顧。
+（最後一步）下一章：兩本簿子之間的關係，也可以交給資深倉管來顧。
 -->
 
 ---
