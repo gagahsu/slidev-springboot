@@ -1078,30 +1078,30 @@ class: flex flex-col justify-center items-center text-center
 layout: default
 ---
 
-# 練習 6 (綜合)：書籍訂單計算
+# 練習 6 (綜合)：咖啡訂單計算
 ### 任務說明
 
-請撰寫一個程式 `BookOrder.java`，完成以下需求：
+請撰寫一個程式 `CoffeeOrder.java`，完成以下需求：
 
-1. 宣告常數 `TAX_RATE`（稅率，`static final double`，值為 `0.05`）
-2. 宣告變數：書名（`String`）、單價（`double`）、數量（`int`）
-3. 計算未稅小計 `subtotal = 單價 * 數量`
-4. 計算含稅總價 `total = subtotal * (1 + TAX_RATE)`
-5. 用 `printf` 輸出書名、小計、總價（總價取小數點後 2 位）
+1. 宣告常數 `SERVICE_RATE`（內用服務費，`static final double`，值為 `0.1`）
+2. 宣告變數：品名（`String`）、單價（`double`）、杯數（`int`）
+3. 計算小計 `subtotal = 單價 * 杯數`
+4. 計算加上服務費的總價 `total = subtotal * (1 + SERVICE_RATE)`
+5. 用 `printf` 輸出品名、小計、總價（總價取小數點後 2 位）
 
 **預期輸出範例：**
 ```
-書名：Java 程式設計
-小計：1500.0
-總價：1575.00
+品名：拿鐵
+小計：360.0
+總價：396.00
 ```
 
 <!--
 【任務鋪陳】
-這是這一章的綜合練習，會用到：常數（`TAX_RATE`）、不同型態的變數（`String`/`double`/`int`）、算術運算與型態互動、以及 `printf` 格式化輸出。
+這是這一章的綜合練習，會用到：常數（`SERVICE_RATE`）、不同型態的變數（`String`/`double`/`int`）、算術運算與型態互動、以及 `printf` 格式化輸出。
 
 【引導思考】
-`TAX_RATE` 要宣告在哪裡，才能在 `main` 裡直接用？小計跟總價的型態應該是什麼？`printf` 的書名、小計、總價分別要用哪個轉換字元？
+`SERVICE_RATE` 要宣告在哪裡，才能在 `main` 裡直接用？小計跟總價的型態應該是什麼？`printf` 的品名、小計、總價分別要用哪個轉換字元？
 
 【等待與觀察】
 給大家 8 分鐘。如果卡住，先把四個變數（含常數）都宣告好，再一步一步算出 `subtotal` 跟 `total`。
@@ -1111,22 +1111,22 @@ layout: default
 layout: default
 ---
 
-# 練習 6 (綜合)：書籍訂單計算
+# 練習 6 (綜合)：咖啡訂單計算
 ### 解題提示
 
 ```java
-public class BookOrder {
-    static final double TAX_RATE = 0.05;
+public class CoffeeOrder {
+    static final double SERVICE_RATE = 0.1;
 
     public static void main(String[] args) {
-        String title = "Java 程式設計";
-        double price = 300.0;
-        int quantity = 5;
+        String item = "拿鐵";
+        double price = 120.0;
+        int quantity = 3;
 
         double subtotal = price * quantity;
-        double total = subtotal * (1 + TAX_RATE);
+        double total = subtotal * (1 + SERVICE_RATE);
 
-        System.out.printf("書名：%s%n", title);
+        System.out.printf("品名：%s%n", item);
         System.out.printf("小計：%.1f%n", subtotal);
         System.out.printf("總價：%.2f%n", total);
     }
@@ -1135,10 +1135,10 @@ public class BookOrder {
 
 <!--
 【帶讀解法】
-`TAX_RATE` 宣告成 `static final`，跟 `main` 一樣是類別層級的成員，所以可以直接在 `main` 裡使用，不需要建立物件。`subtotal` 跟 `total` 都宣告成 `double`，因為含稅之後幾乎一定會出現小數。最後用 `printf` 搭配 `%.2f` 控制總價只顯示 2 位小數，呼應 3-5 學過的格式化輸出。
+`SERVICE_RATE` 宣告成 `static final`，跟 `main` 一樣是類別層級的成員，所以可以直接在 `main` 裡使用，不需要建立物件。`subtotal` 跟 `total` 都宣告成 `double`，因為加上服務費之後常常會出現小數。最後用 `printf` 搭配 `%.2f` 控制總價只顯示 2 位小數，呼應 3-5 學過的格式化輸出。
 
 💼 業界實務：
-像稅率這種「全公司都要一致」的數值，幾乎一定會定義成常數（甚至寫在設定檔裡），絕對不會直接寫死在計算的那一行程式碼中。
+像服務費比例這種「全店都要一致」的數值，幾乎一定會定義成常數（甚至寫在設定檔裡），絕對不會直接寫死在計算的那一行程式碼中。
 -->
 
 ---

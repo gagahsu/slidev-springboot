@@ -184,28 +184,28 @@ java.time 底下的物件全部不可變，加減法一定要用變數接住回�
 layout: default
 ---
 
-# 練習 1：活動是否已經結束
+# 練習 1：季節限定是否已經下架
 ### 任務說明
 
-某個活動的截止日期是 `2024-06-30`。請完成以下任務：
+轉角咖啡的季節限定「季節水果塔」販售到 `2024-06-30`。請完成以下任務：
 
-1. 用 `LocalDate.of()` 建立「活動截止日」與「今天日期」（今天假設是 `2024-07-15`）
-2. 用 `isBefore()` 或 `isAfter()` 判斷活動是否已經結束
-3. 計算「活動截止日」往後加 **30 天**之後是哪一天，並印出星期幾（`getDayOfWeek()`）
+1. 用 `LocalDate.of()` 建立「販售截止日」與「今天日期」（今天假設是 `2024-07-15`）
+2. 用 `isBefore()` 或 `isAfter()` 判斷是否已經下架
+3. 下一檔季節限定會在截止日往後 **30 天**開賣，算出是哪一天，並印出星期幾（`getDayOfWeek()`）
 
 <!--
 【任務鋪陳】
-我們剛剛學了 `LocalDate.of()` 建立日期、`isBefore()`/`isAfter()` 比較日期先後，以及 `plusDays()` 和 `getDayOfWeek()`。這題請大家把這幾個 API 組合起來，判斷一個活動的狀態。
+我們剛剛學了 `LocalDate.of()` 建立日期、`isBefore()`/`isAfter()` 比較日期先後，以及 `plusDays()` 和 `getDayOfWeek()`。這題請大家把這幾個 API 組合起來，判斷季節限定品項的狀態。
 
 【引導思考】
-如果「今天」在「活動截止日」之後，代表活動已經結束——這時候該用 `isAfter()` 還是 `isBefore()`？順序不要搞混了。
+如果「今天」在「販售截止日」之後，代表已經下架——這時候該用 `isAfter()` 還是 `isBefore()`？順序不要搞混了。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 1：活動是否已經結束
+# 練習 1：季節限定是否已經下架
 ### 解題提示
 
 ```java
@@ -215,18 +215,18 @@ LocalDate deadline = LocalDate.of(2024, 6, 30);
 LocalDate today = LocalDate.of(2024, 7, 15);
 
 boolean isOver = today.isAfter(deadline);
-System.out.println("活動已結束：" + isOver); // true
+System.out.println("已經下架：" + isOver); // true
 
-LocalDate extended = deadline.plusDays(30);
-System.out.println(extended);              // 2024-07-30
-System.out.println(extended.getDayOfWeek()); // 對應的星期幾
+LocalDate nextLaunch = deadline.plusDays(30);
+System.out.println(nextLaunch);              // 2024-07-30
+System.out.println(nextLaunch.getDayOfWeek()); // TUESDAY
 ```
 
 <!--
 【帶讀解法】
-判斷「活動是否已經結束」，關鍵是「今天」跟「截止日」誰在誰之後：如果 `today.isAfter(deadline)` 為 `true`，代表今天已經超過截止日，活動就結束了。`2024-07-15` 在 `2024-06-30` 之後，所以 `isOver` 是 `true`。
+判斷「是否已經下架」，關鍵是「今天」跟「截止日」誰在誰之後：如果 `today.isAfter(deadline)` 為 `true`，代表今天已經超過截止日，品項就下架了。`2024-07-15` 在 `2024-06-30` 之後，所以 `isOver` 是 `true`。
 
-第三步單純是 `plusDays(30)` 的應用：`2024-06-30` 加 30 天會變成 `2024-07-30`，再用 `getDayOfWeek()` 就能知道這一天是星期幾。這跟我們剛剛看到的 `today.plusDays(7)` 是同一個概念，只是天數不同。
+第三步單純是 `plusDays(30)` 的應用：`2024-06-30` 加 30 天會變成 `2024-07-30`，再用 `getDayOfWeek()` 就能知道這一天是星期幾（TUESDAY，星期二）。這跟我們剛剛看到的 `today.plusDays(7)` 是同一個概念，只是天數不同。
 -->
 
 ---
@@ -280,10 +280,10 @@ System.out.println(end.getHour()); // 16
 layout: default
 ---
 
-# 練習 2：洗衣店打烊時間
+# 練習 2：咖啡店打烊時間
 ### 任務說明
 
-某間自助洗衣店的開門時間是 `10:00`，營業時間共 **12 小時**。請完成以下任務：
+轉角咖啡的開門時間是 `10:00`，營業時間共 **10 小時**。請完成以下任務：
 
 1. 用 `LocalTime.of()` 建立「開門時間」
 2. 用 `plusHours()` 計算「打烊時間」
@@ -294,31 +294,31 @@ layout: default
 我們剛剛學了 `LocalTime.of()` 建立時間、`plusHours()` 加時數，以及 `getHour()` / `getMinute()` 拆解時間。這題請大家把這些方法用在計算店家打烊時間上。
 
 【引導思考】
-開門時間是 `10:00`，營業 12 小時，打烊時間會是幾點？用 `plusHours(12)` 算出來之後，再想想 `getHour()` 跟 `getMinute()` 分別會回傳什麼。
+開門時間是 `10:00`，營業 10 小時，打烊時間會是幾點？用 `plusHours(10)` 算出來之後，再想想 `getHour()` 跟 `getMinute()` 分別會回傳什麼。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 2：洗衣店打烊時間
+# 練習 2：咖啡店打烊時間
 ### 解題提示
 
 ```java
 import java.time.LocalTime;
 
 LocalTime open = LocalTime.of(10, 0);
-LocalTime close = open.plusHours(12);
+LocalTime close = open.plusHours(10);
 
 System.out.println("打烊時間：" + close.getHour() + " 點 " + close.getMinute() + " 分");
-// 打烊時間：22 點 0 分
+// 打烊時間：20 點 0 分
 ```
 
 <!--
 【帶讀解法】
-這題的步驟很直接：`LocalTime.of(10, 0)` 建立 `10:00`，`plusHours(12)` 回傳一個新的 `LocalTime` 物件 `22:00`（晚上 10 點）。
+這題的步驟很直接：`LocalTime.of(10, 0)` 建立 `10:00`，`plusHours(10)` 回傳一個新的 `LocalTime` 物件 `20:00`（晚上 8 點）。
 
-接著用 `getHour()` 取出 `22`、`getMinute()` 取出 `0`，組合成「打烊時間：22 點 0 分」。
+接著用 `getHour()` 取出 `20`、`getMinute()` 取出 `0`，組合成「打烊時間：20 點 0 分」。
 
 跟我們剛剛看過的會議範例（`meeting.plusHours(2)` 從 14:30 變成 16:30）是一樣的邏輯，只是這裡額外多了 `getHour()` / `getMinute()` 把結果拆開來顯示。
 -->
@@ -400,10 +400,10 @@ layout: default
 layout: default
 ---
 
-# 練習 3：活動報名截止時間
+# 練習 3：組合訂位時間
 ### 任務說明
 
-某個活動報名截止的「日期」和「時間」是分開儲存的：日期是 `2024-08-10`，時間是 `23:59`。
+轉角咖啡的訂位表單把「日期」和「時段」分成兩個欄位：客人選了 `2024-08-10` 的 `18:30`。
 
 1. 分別用 `LocalDate.of()` 和 `LocalTime.of()` 建立這兩個物件
 2. 用 `LocalDateTime.of(date, time)` 將兩者合併成一個 `LocalDateTime`
@@ -422,32 +422,32 @@ layout: default
 layout: default
 ---
 
-# 練習 3：活動報名截止時間
+# 練習 3：組合訂位時間
 ### 解題提示
 
 ```java
 import java.time.*;
 
 LocalDate date = LocalDate.of(2024, 8, 10);
-LocalTime time = LocalTime.of(23, 59);
+LocalTime time = LocalTime.of(18, 30);
 
-LocalDateTime deadline = LocalDateTime.of(date, time);
-System.out.println(deadline); // 2024-08-10T23:59
+LocalDateTime reserveAt = LocalDateTime.of(date, time);
+System.out.println(reserveAt); // 2024-08-10T18:30
 
-LocalDate d = deadline.toLocalDate();
-LocalTime t = deadline.toLocalTime();
+LocalDate d = reserveAt.toLocalDate();
+LocalTime t = reserveAt.toLocalTime();
 System.out.println(d); // 2024-08-10
-System.out.println(t); // 23:59
+System.out.println(t); // 18:30
 ```
 
 <!--
 【帶讀解法】
 這題就是把我們剛剛學的「合併」跟「拆解」各做一次：
 
-1. `LocalDateTime.of(date, time)` 把獨立的 `LocalDate` 跟 `LocalTime` 合成一個 `LocalDateTime`，印出來會是 `2024-08-10T23:59`，中間用 `T` 分隔日期跟時間。
+1. `LocalDateTime.of(date, time)` 把獨立的 `LocalDate` 跟 `LocalTime` 合成一個 `LocalDateTime`，印出來會是 `2024-08-10T18:30`，中間用 `T` 分隔日期跟時間。
 2. `toLocalDate()` 跟 `toLocalTime()` 則是反過來，把合併後的物件「拆」回原本的兩個部分，拆出來的結果跟一開始的 `date`、`time` 內容完全一樣。
 
-這個「合併再拆解」的流程在實務上很常見——例如表單分別收集日期跟時間兩個欄位，後端再把它們組合成一個完整的時間戳記。
+這個「合併再拆解」的流程在實務上很常見——轉角咖啡的訂位就是這樣：表單分別收集日期跟時段兩個欄位，後端再把它們組合成一個完整的時間。
 -->
 
 ---
@@ -737,20 +737,20 @@ System.out.println(ldt.getDayOfWeek()); // MONDAY
 layout: default
 ---
 
-# 練習 7 (綜合)：會議提醒小工具
+# 練習 7 (綜合)：訂位提醒小工具
 
 ### 任務說明
 
-請撰寫程式，模擬一個簡單的「會議提醒」工具：
+請撰寫程式，模擬轉角咖啡寄給客人的「訂位提醒」：
 
-1. 建立一個會議時間 `LocalDateTime meeting`，例如本月某天的下午 2 點
+1. 建立一個訂位時間 `LocalDateTime reservation`，例如本月某天的晚上 6 點半
 2. 取得現在時間 `LocalDateTime.now()`
-3. 用 `now.isBefore(meeting)` 判斷會議是否還沒開始
-4. 將會議時間以 `yyyy/MM/dd（E）HH:mm` 格式印出
-5. 輸出格式：`會議時間：2024/05/20（一）14:00，會議尚未開始：true`
+3. 用 `now.isBefore(reservation)` 判斷訂位時間是否還沒到
+4. 將訂位時間以 `yyyy/MM/dd（E）HH:mm` 格式印出
+5. 輸出格式：`訂位時間：2024/05/20（一）18:30，還沒到：true`
 
 <!--
-這是今天的綜合練習，把 `LocalDateTime` 的建立與比較，以及 `DateTimeFormatter` 的格式化串在一起，模擬一個小型的提醒工具。
+這是今天的綜合練習，把 `LocalDateTime` 的建立與比較，以及 `DateTimeFormatter` 的格式化串在一起，模擬一個小型的訂位提醒工具。
 
 回顧一下，我們在 `LocalDate` 學過 `isBefore()`，在 `DateTimeFormatter` 學過 `ofPattern()` 和 `format()`。這題請把這兩個概念套用到 `LocalDateTime` 上。
 
@@ -767,14 +767,14 @@ layout: default
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 
-LocalDateTime meeting = LocalDateTime.of(2024, 5, 20, 14, 0);
+LocalDateTime reservation = LocalDateTime.of(2024, 5, 20, 18, 30);
 LocalDateTime now = LocalDateTime.now();
 
 DateTimeFormatter fmt =
     DateTimeFormatter.ofPattern("yyyy/MM/dd（E）HH:mm");
 
-System.out.println("會議時間：" + meeting.format(fmt)
-    + "，會議尚未開始：" + now.isBefore(meeting));
+System.out.println("訂位時間：" + reservation.format(fmt)
+    + "，還沒到：" + now.isBefore(reservation));
 ```
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-sm text-left">
@@ -782,7 +782,7 @@ System.out.println("會議時間：" + meeting.format(fmt)
 </div>
 
 <!--
-這題的結構不複雜，重點是把今天學到的三個工具兜在一起：用 `LocalDateTime.of()` 建立會議時間、用 `isBefore()` 比較先後、用 `format(fmt)` 印出好讀的格式。
+這題的結構不複雜，重點是把今天學到的三個工具兜在一起：用 `LocalDateTime.of()` 建立訂位時間、用 `isBefore()` 比較先後、用 `format(fmt)` 印出好讀的格式。
 
 最後的延伸思考已經幫大家鋪好路了：如果想知道「還剩多久」，需要計算兩個時間點的「差距」，這正是進階自學內容裡 `Duration` 要解決的問題。有興趣的同學，歡迎繼續探索進階版的內容！
 -->

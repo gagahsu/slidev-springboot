@@ -748,21 +748,21 @@ class: flex flex-col justify-center items-center text-center
 layout: default
 ---
 
-# 練習 5 (綜合)：學生自我介紹程式
+# 練習 5 (綜合)：轉角咖啡的店家介紹
 ### 任務說明
 
-請撰寫一個完整的 Java 程式 `StudentIntro.java`，滿足以下要求：
+請撰寫一個完整的 Java 程式 `CafeIntro.java`，滿足以下要求：
 
 1. **結構**：依照「套件宣告（可省略）→ import → class → main」的順序撰寫
 2. **命名**：類別名稱用 Pascal Case，方法與變數用 camelCase
-3. **功能**：在 `main` 中宣告變數儲存姓名與年齡，並用 `System.out.println()` 與 `System.out.printf()` 各輸出一行
+3. **功能**：在 `main` 中宣告變數儲存店名與開店年數，並用 `System.out.println()` 與 `System.out.printf()` 各輸出一行
 4. **註解**：在 `main` 方法上方加上 Javadoc 註解說明這個程式的用途；在程式內加上至少 1 個單行註解
 5. 編譯並執行，確認輸出結果正確
 
 **預期輸出範例：**
 ```
-我是 炭治郎
-今年 16 歲
+歡迎光臨 轉角咖啡
+今年是開店第 3 年
 ```
 
 <!--
@@ -780,32 +780,32 @@ layout: default
 layout: default
 ---
 
-# 練習 5 (綜合)：學生自我介紹程式
+# 練習 5 (綜合)：轉角咖啡的店家介紹
 ### 解題提示
 
 ```java
 /**
- * 學生自我介紹程式。
+ * 轉角咖啡的店家介紹程式。
  */
-public class StudentIntro {
+public class CafeIntro {
     public static void main(String[] args) {
-        String studentName = "炭治郎"; // 姓名
-        int studentAge = 16;
+        String shopName = "轉角咖啡"; // 店名
+        int yearsOpen = 3;
 
-        System.out.println("我是 " + studentName);
-        System.out.printf("今年 %d 歲%n", studentAge);
+        System.out.println("歡迎光臨 " + shopName);
+        System.out.printf("今年是開店第 %d 年%n", yearsOpen);
     }
 }
 ```
 
 ```bash
-javac StudentIntro.java
-java StudentIntro
+javac CafeIntro.java
+java CafeIntro
 ```
 
 <!--
 【帶讀解法】
-這份解答把三個小節的重點都放進來了：檔名跟類別名稱 `StudentIntro` 一致（第一節）；結構上 `class` 包住 `main`（第二節）；`main` 方法上方有 Javadoc，內部有單行註解（第三節）。
+這份解答把三個小節的重點都放進來了：檔名跟類別名稱 `CafeIntro` 一致（第一節）；結構上 `class` 包住 `main`（第二節）；`main` 方法上方有 Javadoc，內部有單行註解（第三節）。
 
 💼 業界實務：
 真實專案裡幾乎每一個 `.java` 檔案都遵守這樣的結構與命名慣例——這不是「規定」，而是大家約定好的共同語言，讓任何人打開檔案都能很快抓到重點。

@@ -325,17 +325,17 @@ class: flex flex-col justify-center items-center text-center
 layout: default
 ---
 
-# 練習 1：設計 Book 類別的建構子
+# 練習 1：設計 MenuItem 類別的建構子
 ### 任務說明
 
-設計一個 `Book` 類別，包含欄位 `String title`（書名）、`String author`（作者）、`int price`（價格）：
+設計一個 `MenuItem` 類別，代表轉角咖啡菜單上的一個品項，包含欄位 `String name`（品名）、`int price`（價格）、`String category`（分類）：
 
-1. 提供建構子 `Book(String title, String author, int price)`，用 `this` 設定三個欄位
-2. 提供建構子 `Book(String title, String author)`，使用 `this(...)` 呼叫上面的建構子，並把 `price` 預設為 `0`
-3. 提供無參數建構子 `Book()`，使用 `this(...)` 呼叫第 2 個建構子，並把 `title`、`author` 都預設為 `"未命名"`
-4. 加入方法 `displayInfo()`，印出「書名 / 作者 / 價格」
+1. 提供建構子 `MenuItem(String name, int price, String category)`，用 `this` 設定三個欄位
+2. 提供建構子 `MenuItem(String name, int price)`，使用 `this(...)` 呼叫上面的建構子，並把 `category` 預設為 `"咖啡"`
+3. 提供無參數建構子 `MenuItem()`，使用 `this(...)` 呼叫第 2 個建構子，並把 `name` 預設為 `"未命名"`、`price` 預設為 `0`
+4. 加入方法 `displayInfo()`，印出「品名 / 價格 / 分類」
 
-在 `main` 中分別用三種建構子建立三本書，並各自呼叫 `displayInfo()`。
+在 `main` 中分別用三種建構子建立三個品項，並各自呼叫 `displayInfo()`。
 
 <!--
 【任務鋪陳】
@@ -349,59 +349,59 @@ layout: default
 layout: default
 ---
 
-# 練習 1：設計 Book 類別的建構子
+# 練習 1：設計 MenuItem 類別的建構子
 ### 解題提示（1/2）：三個建構子
 
 ```java
-class Book {
-    String title;
-    String author;
+class MenuItem {
+    String name;
     int price;
+    String category;
 
-    Book(String title, String author, int price) {
-        this.title = title;
-        this.author = author;
+    MenuItem(String name, int price, String category) {
+        this.name = name;
         this.price = price;
+        this.category = category;
     }
 
-    Book(String title, String author) {
-        this(title, author, 0);
+    MenuItem(String name, int price) {
+        this(name, price, "咖啡");
     }
 
-    Book() {
-        this("未命名", "未命名");
+    MenuItem() {
+        this("未命名", 0);
     }
 
     void displayInfo() {
-        System.out.println(title + " / " + author + " / " + price);
+        System.out.println(name + " / " + price + " / " + category);
     }
 }
 ```
 
 <!--
 【帶讀解法】
-這題的鏈式關係是：`Book()` → `this("未命名", "未命名")` → 跳到 `Book(String, String)` → `this(title, author, 0)` → 跳到 `Book(String, String, int)`，最後在這個建構子裡才真正執行 `this.title = title` 等設定動作。
+這題的鏈式關係是：`MenuItem()` → `this("未命名", 0)` → 跳到 `MenuItem(String, int)` → `this(name, price, "咖啡")` → 跳到 `MenuItem(String, int, String)`，最後在這個建構子裡才真正執行 `this.name = name` 等設定動作。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 1：設計 Book 類別的建構子
+# 練習 1：設計 MenuItem 類別的建構子
 ### 解題提示（2/2）：呼叫範例
 
 ```java
-Book b1 = new Book("Java 入門", "小明", 500);
-Book b2 = new Book("Java 進階", "小華");
-Book b3 = new Book();
+MenuItem m1 = new MenuItem("伯爵紅茶", 100, "茶飲");
+MenuItem m2 = new MenuItem("拿鐵", 120);
+MenuItem m3 = new MenuItem();
 
-b1.displayInfo(); // Java 入門 / 小明 / 500
-b2.displayInfo(); // Java 進階 / 小華 / 0
-b3.displayInfo(); // 未命名 / 未命名 / 0
+m1.displayInfo(); // 伯爵紅茶 / 100 / 茶飲
+m2.displayInfo(); // 拿鐵 / 120 / 咖啡
+m3.displayInfo(); // 未命名 / 0 / 咖啡
 ```
 
 <!--
-三種呼叫方式，分別走進三個建構子。b2 少給價格，所以是 0；b3 什麼都沒給，書名和作者都是「未命名」。
+三種呼叫方式，分別走進三個建構子。m2 少給分類，所以是「咖啡」；m3 什麼都沒給，品名是「未命名」、價格是 0，分類一樣一路傳成「咖啡」。
 
 這正是 `this()` 範例提到的「先跳到最末端，再逐層執行」的概念——只是這裡每個建構子的「額外動作」很少，主要是為了示範鏈式委託，避免在三個建構子裡重複寫三次欄位設定的程式碼。
 -->
@@ -620,14 +620,14 @@ layout: default
 # 練習 2：設計符合封裝的 Product 類別
 ### 任務說明
 
-設計一個 `Product` 類別，符合封裝原則與 JavaBean 慣例：
+轉角咖啡也賣包裝咖啡豆。設計一個 `Product` 類別，符合封裝原則與 JavaBean 慣例：
 
-1. 欄位全部設為 `private`：`String name`（名稱）、`int stock`（庫存）、`boolean discontinued`（是否停售）
+1. 欄位全部設為 `private`：`String name`（品名）、`int stock`（庫存包數）、`boolean available`（是否供應中）
 2. 提供 `getName()` / `setName(String name)`
 3. 提供 `getStock()` / `setStock(int stock)`，setter 需驗證 `stock` 不可為負數，若為負數則不設定
-4. 提供 `isDiscontinued()` / `setDiscontinued(boolean discontinued)`（注意布林 getter 的命名）
+4. 提供 `isAvailable()` / `setAvailable(boolean available)`（注意布林 getter 的命名）
 
-在 `main` 中建立一個 `Product` 物件，呼叫 `setStock(-5)`（不合法）與 `setStock(10)`（合法），並印出最終的 `getStock()` 結果。
+在 `main` 中建立一個品名為「耶加雪菲咖啡豆」的 `Product` 物件，呼叫 `setStock(-5)`（不合法）與 `setStock(10)`（合法），並印出最終的 `getStock()` 結果。
 
 <!--
 【任務鋪陳】
@@ -648,7 +648,7 @@ layout: default
 public class Product {
     private String name;
     private int stock;
-    private boolean discontinued;
+    private boolean available;
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -660,9 +660,9 @@ public class Product {
         }
     }
 
-    public boolean isDiscontinued() { return discontinued; }
-    public void setDiscontinued(boolean discontinued) {
-        this.discontinued = discontinued;
+    public boolean isAvailable() { return available; }
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 }
 ```
@@ -671,7 +671,7 @@ public class Product {
 【帶讀解法】
 這題的重點在 `setStock`：`if (stock >= 0)` 這個驗證讓 `setStock(-5)` 完全沒有效果，欄位 `stock` 維持原本的預設值 `0`。接著 `setStock(10)` 通過驗證，`stock` 才真正變成 `10`。
 
-另外提醒一下 `isDiscontinued()` 的命名——如果寫成 `getDiscontinued()`，雖然編譯不會出錯，但不符合 JavaBean 慣例，框架（例如 Spring、Jackson）在自動讀寫這個欄位時可能會找不到對應的方法。這就是封裝＋JavaBean 慣例搭配起來的實際效果：資料安全，命名也統一。
+另外提醒一下 `isAvailable()` 的命名——如果寫成 `getAvailable()`，雖然編譯不會出錯，但不符合 JavaBean 慣例，框架（例如 Spring、Jackson）在自動讀寫這個欄位時可能會找不到對應的方法。這就是封裝＋JavaBean 慣例搭配起來的實際效果：資料安全，命名也統一。
 -->
 
 ---
@@ -685,6 +685,7 @@ layout: default
 
 ```java
 Product p = new Product();
+p.setName("耶加雪菲咖啡豆");
 p.setStock(-5); // 不合法，不會設定
 p.setStock(10); // 合法
 System.out.println(p.getStock()); // 10
@@ -926,23 +927,23 @@ static 欄位是全類別共用一份，實體欄位才是每個物件各自一�
 layout: default
 ---
 
-# 練習 3：設計 Student 類別
+# 練習 3：設計 Review 評價類別
 ### 任務說明
 
-設計一個符合封裝原則的 `Student` 類別，需求如下：
+客人可以幫轉角咖啡打 1～5 顆星。設計一個符合封裝原則的 `Review` 類別，需求如下：
 
-1. 欄位：`name`（姓名）、`score`（成績，0–100）
-2. 提供兩個建構子：無參數版本、以及接受 `name` 與 `score` 的版本
-3. 無參數建構子呼叫有參數建構子，傳入預設值（`"未知"`, `0`）
-4. `score` 的 setter 需加入驗證，拒絕不合法的分數
-5. 提供一個 `static` 方法 `isPass(int score)` 判斷是否及格（≥60）
+1. 欄位：`customer`（客人姓名）、`stars`（星等，1–5）
+2. 提供兩個建構子：無參數版本、以及接受 `customer` 與 `stars` 的版本
+3. 無參數建構子呼叫有參數建構子，傳入預設值（`"匿名"`, `5`）
+4. `stars` 的 setter 需加入驗證，拒絕不合法的星等
+5. 提供一個 `static` 方法 `isGood(int stars)` 判斷是不是好評（≥4）
 
 <!--
 【互動引導】
 好了，嘴砲了這麼久，該換你們動動手了。
 
 【解說要點】
-這個練習結合了我們今天學的所有招式。記得 `this()` 要放哪裡嗎？還有 setter 裡面要怎麼檢查分數不准超過 100？
+這個練習結合了我們今天學的所有招式。記得 `this()` 要放哪裡嗎？還有 setter 裡面要怎麼檢查星等只能是 1 到 5？
 
 【等待與觀察】
 給大家十分鐘。寫不出來的，可能要考慮一下今天晚餐要不要多吃一點補補腦（開玩笑的）。
@@ -953,33 +954,33 @@ layout: default
 # 練習 3：解題提示
 ### 提示說明
 
-1. 使用 `this("未知", 0)` 讓無參數建構子委託給有參數建構子
+1. 使用 `this("匿名", 5)` 讓無參數建構子委託給有參數建構子
 2. setter 範例邏輯：
 
 ```java
-public void setScore(int score) {
-    if (score >= 0 && score <= 100)
-        this.score = score;
+public void setStars(int stars) {
+    if (stars >= 1 && stars <= 5)
+        this.stars = stars;
 }
 ```
 
 3. static 方法不需要物件就能呼叫：
 
 ```java
-public static boolean isPass(int score) {
-    return score >= 60;
+public static boolean isGood(int stars) {
+    return stars >= 4;
 }
-// 呼叫：Student.isPass(75)
+// 呼叫：Review.isGood(4)
 ```
 
-4. 記得遵守 JavaBean 慣例：`getName()` / `setName()` / `getScore()` / `setScore()`
+4. 記得遵守 JavaBean 慣例：`getCustomer()` / `setCustomer()` / `getStars()` / `setStars()`
 
 <!--
 【逐步解說】
 如果你卡住了，看這裡！重點在於 `this()` 呼叫，還有 `static` 方法裡面是不需要用 `this` 的。
 
 ⚠️ 學生常見誤解：
-有人會寫成 `this.isPass()`，雖然可以動，但這會讓帶你的前輩很想打人。請用 `Student.isPass()`。
+有人會寫成 `this.isGood()`，雖然可以動，但這會讓帶你的前輩很想打人。請用 `Review.isGood()`。
 -->
 
 ---

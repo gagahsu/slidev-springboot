@@ -433,87 +433,87 @@ public class Main {
 layout: default
 ---
 
-# 練習 3：完整 Pet 類別
+# 練習 3：完整 BeanJar 類別
 ### 任務說明
 
-參考 8-3 的 `Car` 類別寫法，設計一個完整的 `Pet` 類別：
+參考 8-3 的 `Car` 類別寫法，幫轉角咖啡吧台上的豆子罐設計一個完整的 `BeanJar` 類別：
 
-1. 欄位：`String name`（名字）、`String type`（種類）、`int hunger`（飢餓值，初始為 0）
+1. 欄位：`String name`（豆子名稱）、`String origin`（產地）、`int grams`（剩下幾克，初始為 0）
 2. 方法：
-   - `feed(int amount)` — 餵食，`hunger` 減少 `amount`（最少為 0）
-   - `displayInfo()` — 印出「名字（種類）的飢餓值：X」
+   - `use(int amount)` — 磨豆用掉 `amount` 克，`grams` 減少 `amount`（最少為 0）
+   - `displayInfo()` — 印出「豆子名稱（產地）剩下：X 克」
 
 在 `main` 方法中：
-1. 建立一個 `Pet` 物件，設定 `name = "小白"`、`type = "狗"`、`hunger = 50`
-2. 呼叫 `feed(30)`，再呼叫 `displayInfo()`
+1. 建立一個 `BeanJar` 物件，設定 `name = "耶加雪菲"`、`origin = "衣索比亞"`、`grams = 50`
+2. 呼叫 `use(30)`，再呼叫 `displayInfo()`
 
 **預期輸出：**
 ```
-小白（狗）的飢餓值：20
+耶加雪菲（衣索比亞）剩下：20 克
 ```
 
 <!--
 【任務鋪陳】
-這題完全複製 8-3 的流程，只是把 `Car` 換成 `Pet`：先設計類別（欄位 + 方法），再到 `main` 裡建立物件、設定欄位、呼叫方法。多了一個小挑戰——`feed` 方法要處理「飢餓值不能小於 0」的邊界情況。
+這題完全複製 8-3 的流程，只是把 `Car` 換成 `BeanJar`：先設計類別（欄位 + 方法），再到 `main` 裡建立物件、設定欄位、呼叫方法。多了一個小挑戰——`use` 方法要處理「剩下的克數不能小於 0」的邊界情況。
 
 【引導思考】
-想一想：如果飢餓值是 20，呼叫 `feed(30)`，照計算會變成 -10，但飢餓值不該是負數。要怎麼用一行程式碼確保結果「最少為 0」？
+想一想：如果罐子裡只剩 20 克，呼叫 `use(30)`，照計算會變成 -10，但豆子不可能是負的。要怎麼用一行程式碼確保結果「最少為 0」？
 -->
 
 ---
 layout: default
 ---
 
-# 練習 3：完整 Pet 類別
+# 練習 3：完整 BeanJar 類別
 ### 解題提示（1/2）
 
 ```java
-class Pet {
+class BeanJar {
     String name;
-    String type;
-    int hunger;
+    String origin;
+    int grams;
 
-    void feed(int amount) {
-        hunger -= amount;
-        if (hunger < 0) hunger = 0;
+    void use(int amount) {
+        grams -= amount;
+        if (grams < 0) grams = 0;
     }
 
     void displayInfo() {
-        System.out.println(name + "（" + type + "）的飢餓值：" + hunger);
+        System.out.println(name + "（" + origin + "）剩下：" + grams + " 克");
     }
 }
 ```
 
 <!--
 【帶讀解法】
-這題的結構跟 8-3 的 `Car` 一模一樣：欄位負責記錄狀態（`hunger`），方法負責改變狀態（`feed`）和顯示狀態（`displayInfo`）。
+這題的結構跟 8-3 的 `Car` 一模一樣：欄位負責記錄狀態（`grams`），方法負責改變狀態（`use`）和顯示狀態（`displayInfo`）。
 
-`feed` 裡多了一個 `if (hunger < 0) hunger = 0;`，這是很常見的「防呆」寫法——確保數值不會跑到不合理的範圍。之後寫到分數、庫存、血量這類「不能是負數」的欄位時，都可以用同樣的邏輯處理。
+`use` 裡多了一個 `if (grams < 0) grams = 0;`，這是很常見的「防呆」寫法——確保數值不會跑到不合理的範圍。之後寫到分數、庫存、血量這類「不能是負數」的欄位時，都可以用同樣的邏輯處理。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 3：完整 Pet 類別
+# 練習 3：完整 BeanJar 類別
 ### 解題提示（2/2）
 
 ```java
 public class Main {
     public static void main(String[] args) {
-        Pet p1 = new Pet();
-        p1.name = "小白";
-        p1.type = "狗";
-        p1.hunger = 50;
+        BeanJar jar = new BeanJar();
+        jar.name = "耶加雪菲";
+        jar.origin = "衣索比亞";
+        jar.grams = 50;
 
-        p1.feed(30);
-        p1.displayInfo(); // 小白（狗）的飢餓值：20
+        jar.use(30);
+        jar.displayInfo(); // 耶加雪菲（衣索比亞）剩下：20 克
     }
 }
 ```
 
 <!--
-接著在 main 裡建立一隻寵物、設定欄位，餵食 30 之後印出來，飢餓值從 50 變成 20。
+接著在 main 裡建立一個豆子罐、設定欄位，磨掉 30 克之後印出來，剩下的克數從 50 變成 20。
 -->
 ---
 layout: section
@@ -625,37 +625,37 @@ for (Car c : cars) {
 layout: default
 ---
 
-# 練習 4：水果籃物件陣列
+# 練習 4：菜單物件陣列
 ### 任務說明
 
-設計一個 `Fruit` 類別：
+設計一個 `MenuItem` 類別，代表轉角咖啡菜單上的一個品項：
 
-1. 欄位：`String name`（名稱）、`int price`（單價）
-2. 方法 `displayInfo()`：印出「名稱：單價」，例如「蘋果：35」
+1. 欄位：`String name`（品名）、`int price`（價格）
+2. 方法 `displayInfo()`：印出「品名：價格」，例如「美式咖啡：90」
 
 在 `main` 方法中：
-1. 建立一個長度為 3 的 `Fruit[]` 物件陣列
-2. 逐一 `new Fruit()` 並設定欄位（例如蘋果 35、香蕉 20、橘子 25）
+1. 建立一個長度為 3 的 `MenuItem[]` 物件陣列
+2. 逐一 `new MenuItem()` 並設定欄位（美式咖啡 90、拿鐵 120、卡布奇諾 120）
 3. 用 for-each 迴圈遍歷陣列，呼叫每個物件的 `displayInfo()`
-4. 額外計算並印出三種水果的「總價」
+4. 額外計算並印出三杯都點的「總價」
 
 <!--
 【任務鋪陳】
-這題延伸 8-4 的物件陣列概念，把「Car」換成更生活化的「水果」。重點是練習「宣告陣列 → 逐一 new → 設定欄位 → for-each 遍歷」這套標準流程，並加上一個小小的累加計算。
+這題延伸 8-4 的物件陣列概念，把「Car」換成更生活化的「菜單品項」。重點是練習「宣告陣列 → 逐一 new → 設定欄位 → for-each 遍歷」這套標準流程，並加上一個小小的累加計算。
 
 【引導思考】
-想一想：`new Fruit[3]` 建立完之後，陣列裡的三個位置分別是什麼？如果忘記對某個位置 `new Fruit()` 就直接呼叫 `displayInfo()`，會發生什麼事？
+想一想：`new MenuItem[3]` 建立完之後，陣列裡的三個位置分別是什麼？如果忘記對某個位置 `new MenuItem()` 就直接呼叫 `displayInfo()`，會發生什麼事？
 -->
 
 ---
 layout: default
 ---
 
-# 練習 4：水果籃物件陣列
+# 練習 4：菜單物件陣列
 ### 解題提示（1/2）：建立物件陣列
 
 ```java
-class Fruit {
+class MenuItem {
     String name;
     int price;
 
@@ -666,41 +666,41 @@ class Fruit {
 
 public class Main {
     public static void main(String[] args) {
-        Fruit[] fruits = new Fruit[3];
+        MenuItem[] menu = new MenuItem[3];
 
-        fruits[0] = new Fruit();
-        fruits[0].name = "蘋果";
-        fruits[0].price = 35;
+        menu[0] = new MenuItem();
+        menu[0].name = "美式咖啡";
+        menu[0].price = 90;
 
-        fruits[1] = new Fruit();
-        fruits[1].name = "香蕉";
-        fruits[1].price = 20;
+        menu[1] = new MenuItem();
+        menu[1].name = "拿鐵";
+        menu[1].price = 120;
 
-        fruits[2] = new Fruit();
-        fruits[2].name = "橘子";
-        fruits[2].price = 25;
+        menu[2] = new MenuItem();
+        menu[2].name = "卡布奇諾";
+        menu[2].price = 120;
 ```
 
 <!--
 【帶讀解法】
-這題完全遵循 8-4 教過的三步驟。這一頁是前兩步：先 `new Fruit[3]` 準備好停車格（陣列），再逐一 `new Fruit()` 放入真正的物件並設定欄位。
+這題完全遵循 8-4 教過的三步驟。這一頁是前兩步：先 `new MenuItem[3]` 準備好停車格（陣列），再逐一 `new MenuItem()` 放入真正的物件並設定欄位。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 4：水果籃物件陣列
+# 練習 4：菜單物件陣列
 ### 解題提示（2/2）：走訪並加總
 
 ```java
         // 接續上一頁的 main
         int total = 0;
-        for (Fruit f : fruits) {
-            f.displayInfo();
-            total += f.price;
+        for (MenuItem item : menu) {
+            item.displayInfo();
+            total += item.price;
         }
-        System.out.println("總價：" + total); // 80
+        System.out.println("總價：" + total); // 330
     }
 }
 ```
@@ -708,7 +708,7 @@ layout: default
 <!--
 第三步，用 for-each 遍歷陣列，一個一個呼叫 displayInfo。
 
-加分的部分是 `total += f.price`——這是把「遍歷陣列」和「累加計算」結合在一起，之後在處理訂單、購物車這類情境時，這種「遍歷 + 累加」的寫法會非常常見。
+加分的部分是 `total += item.price`——這是把「遍歷陣列」和「累加計算」結合在一起，之後在處理訂單、購物車這類情境時，這種「遍歷 + 累加」的寫法會非常常見。
 -->
 ---
 layout: section
@@ -1331,23 +1331,23 @@ class: flex flex-col justify-center items-center text-center
 layout: default
 ---
 
-# 練習 8：設計 BankAccount 類別
+# 練習 8：設計 StoredValueCard 儲值卡類別
 ### 任務說明
 
-設計一個 `BankAccount` 類別，包含：
+轉角咖啡推出儲值卡。設計一個 `StoredValueCard` 類別，包含：
 
-- 欄位：`String owner`（戶主姓名）、`double balance`（餘額）
+- 欄位：`String owner`（持卡人姓名）、`double balance`（餘額）
 - 方法：
-  - `deposit(double amount)` — 存款，餘額增加
-  - `withdraw(double amount)` — 提款，餘額不足時印出警告
-  - `displayInfo()` — 印出戶主與餘額
+  - `topUp(double amount)` — 儲值，餘額增加
+  - `pay(double amount)` — 付款，餘額不足時印出警告
+  - `displayInfo()` — 印出持卡人與餘額
 
-在 `main` 方法中建立兩個帳戶物件，各別進行存款、提款後印出結果。
+在 `main` 方法中建立兩張儲值卡，各別進行儲值、付款後印出結果。
 
 <!--
-回顧一下，前面我們用 Car 類別練習了欄位、方法、`new` 建立物件的完整流程。這題請大家換一個情境——銀行帳戶，自己設計一個 `BankAccount` 類別。
+回顧一下，前面我們用 Car 類別練習了欄位、方法、`new` 建立物件的完整流程。這題請大家換一個情境——咖啡店的儲值卡，自己設計一個 `StoredValueCard` 類別。
 
-引導思考：`withdraw` 方法在「餘額不足」時應該怎麼處理？是要印出警告訊息、還是直接拒絕扣款？這跟我們之前看到的「方法可以包含邏輯判斷」有什麼關係？
+引導思考：`pay` 方法在「餘額不足」時應該怎麼處理？是要印出警告訊息、還是直接拒絕扣款？這跟我們之前看到的「方法可以包含邏輯判斷」有什麼關係？
 -->
 
 ---
@@ -1357,24 +1357,24 @@ layout: default
 # 練習 8：解題提示
 ### 提示說明
 
-1. 先定義類別與欄位：`class BankAccount { String owner; double balance; ... }`
-2. `deposit` 方法：`balance += amount;`
-3. `withdraw` 方法：加入 `if (balance >= amount)` 判斷再扣款
+1. 先定義類別與欄位：`class StoredValueCard { String owner; double balance; ... }`
+2. `topUp` 方法：`balance += amount;`
+3. `pay` 方法：加入 `if (balance >= amount)` 判斷再扣款
 4. `displayInfo` 方法：`System.out.println(owner + " 餘額：" + balance);`
 5. 在 main 中：
    ```java
-   BankAccount a1 = new BankAccount();
-   a1.owner = "小明";
-   a1.balance = 1000;
-   a1.deposit(500);
-   a1.withdraw(300);
-   a1.displayInfo();
+   StoredValueCard c1 = new StoredValueCard();
+   c1.owner = "王小明";
+   c1.balance = 500;
+   c1.topUp(300);
+   c1.pay(120);
+   c1.displayInfo();   // 王小明 餘額：680.0
    ```
 
 <!--
 這題其實就是把我們在 8-3 學到的「定義類別 → 建立物件 → 操作欄位與方法」的流程，套用到一個新的情境。
 
-提示第 3 點是這題的關鍵：`withdraw` 要先判斷餘額夠不夠，這跟之前學過的 if 判斷邏輯結合在一起，是物件導向程式設計很常見的寫法——把「資料」和「操作這些資料的邏輯」放在同一個類別裡。
+提示第 3 點是這題的關鍵：`pay` 要先判斷餘額夠不夠，這跟之前學過的 if 判斷邏輯結合在一起，是物件導向程式設計很常見的寫法——把「資料」和「操作這些資料的邏輯」放在同一個類別裡。
 -->
 
 ---
@@ -1451,24 +1451,24 @@ layout: default
 layout: default
 ---
 
-# 練習 10 (綜合)：學生成績管理
+# 練習 10 (綜合)：訂單管理
 
 ### 任務說明
 
-設計一個 `Student` 類別，包含：
+設計一個 `CafeOrder` 類別，代表轉角咖啡的一張訂單：
 
-- 欄位：`String name`（姓名）、`int[] scores`（多科成績）
+- 欄位：`String customer`（客人姓名）、`int[] itemPrices`（點的每個品項的價格）
 - 方法：
-  - `Student(String name, int[] scores)` — 建構子，使用 `this` 設定欄位
-  - `average()` — 回傳 `scores` 的平均分數
-  - `displayInfo()` — 印出姓名與平均分數
+  - `CafeOrder(String customer, int[] itemPrices)` — 建構子，使用 `this` 設定欄位
+  - `total()` — 回傳 `itemPrices` 的總額
+  - `displayInfo()` — 印出客人姓名與訂單總額
 
-在 `main` 方法中，建立一個 `Student[]` 物件陣列，每位學生用**匿名陣列**或一般陣列傳入成績，最後用迴圈呼叫每位學生的 `displayInfo()`。
+在 `main` 方法中，建立一個 `CafeOrder[]` 物件陣列，每張訂單用**匿名陣列**或一般陣列傳入價格，最後用迴圈呼叫每張訂單的 `displayInfo()`。
 
 <!--
 這是本章的綜合練習，把我們學過的幾個重點串在一起：類別與物件（8-1～8-3）、物件陣列與遍歷（8-4）、方法與 `this`（8-6）。
 
-引導思考：`scores` 是一個陣列，它在 Student 物件裡是「參照」還是「值」？如果在 main 裡修改了傳入的陣列內容，Student 物件裡的 `scores` 會不會也跟著變？這跟我們在 8-5 學的參照概念有什麼關係？
+引導思考：`itemPrices` 是一個陣列，它在 CafeOrder 物件裡是「參照」還是「值」？如果在 main 裡修改了傳入的陣列內容，CafeOrder 物件裡的 `itemPrices` 會不會也跟著變？這跟我們在 8-5 學的參照概念有什麼關係？
 -->
 
 ---
@@ -1481,26 +1481,26 @@ layout: default
 
 1. 建構子用 `this` 區分參數與欄位：
    ```java
-   class Student {
-       String name;
-       int[] scores;
+   class CafeOrder {
+       String customer;
+       int[] itemPrices;
 
-       Student(String name, int[] scores) {
-           this.name = name;
-           this.scores = scores;
+       CafeOrder(String customer, int[] itemPrices) {
+           this.customer = customer;
+           this.itemPrices = itemPrices;
        }
    ```
-2. `average()` 走訪 `scores` 陣列累加總分再除以長度：
+2. `total()` 走訪 `itemPrices` 陣列累加：
    ```java
-       double average() {
-           int total = 0;
-           for (int s : scores) total += s;
-           return (double) total / scores.length;
+       int total() {
+           int sum = 0;
+           for (int p : itemPrices) sum += p;
+           return sum;
        }
    ```
 
 <!--
-這題把整章的概念串成一條線。這一頁先看前兩步：先用 `this`（8-6）設定建構子的欄位，再用陣列遍歷（8-4）累加成績算平均。
+這題把整章的概念串成一條線。這一頁先看前兩步：先用 `this`（8-6）設定建構子的欄位，再用陣列遍歷（8-4）累加每個品項的價格。
 -->
 
 ---
@@ -1511,25 +1511,25 @@ layout: default
 
 ### 提示說明（續）
 
-3. `displayInfo()` 印出姓名與平均：
+3. `displayInfo()` 印出客人與總額：
    ```java
        void displayInfo() {
-           System.out.println(name + " 平均：" + average());
+           System.out.println(customer + " 的訂單總額：" + total());
        }
    }
    ```
 4. 在 main 中建立物件陣列並遍歷：
    ```java
-   Student[] students = new Student[2];
-   students[0] = new Student("小明", new int[]{80, 90, 70});
-   students[1] = new Student("小華", new int[]{60, 75, 85});
-   for (Student s : students) s.displayInfo();
+   CafeOrder[] orders = new CafeOrder[2];
+   orders[0] = new CafeOrder("王小明", new int[]{90, 120});      // 210
+   orders[1] = new CafeOrder("林美玲", new int[]{120, 150, 85}); // 355
+   for (CafeOrder o : orders) o.displayInfo();
    ```
 
 <!--
-接著是後兩步：displayInfo 印出姓名和平均，最後用物件陣列（8-4）加上 for-each 走訪每位學生並顯示資訊。
+接著是後兩步：displayInfo 印出客人和總額，最後用物件陣列（8-4）加上 for-each 走訪每張訂單並顯示資訊。
 
-提示第 4 點也示範了「直接把陣列字面值當引數傳入建構子」的寫法（`new int[]{80, 90, 70}`），這跟一般陣列宣告的差別，以及它在記憶體裡是怎麼被 Student 物件的 `scores` 欄位參照的，都是我們這一章學過的重點，可以藉這題再複習一次。
+提示第 4 點也示範了「直接把陣列字面值當引數傳入建構子」的寫法（`new int[]{90, 120}`），這跟一般陣列宣告的差別，以及它在記憶體裡是怎麼被 CafeOrder 物件的 `itemPrices` 欄位參照的，都是我們這一章學過的重點，可以藉這題再複習一次。
 -->
 ---
 

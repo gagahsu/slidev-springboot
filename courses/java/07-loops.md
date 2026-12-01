@@ -709,21 +709,21 @@ while 先驗票再上車、do-while 先上車再補票，忘記更新變數是�
 layout: default
 ---
 
-# 練習 4：簡易選單系統
+# 練習 4：點餐機選單
 ### 任務說明
 
-撰寫一個程式，使用 `do-while` 顯示一個簡易選單，讓使用者重複選擇，直到選擇「3」才結束：
+轉角咖啡的自助點餐機。撰寫一個程式，使用 `do-while` 顯示一個選單，讓客人重複選擇，直到選擇「3」才結束：
 
 ```
-1. 查詢餘額
-2. 存款
-3. 離開
+1. 看今日菜單
+2. 加一杯拿鐵
+3. 結帳離開
 ```
 
-1. 使用 `Scanner` 讀取使用者輸入的選項（整數）
-2. 輸入 `1` 印出「目前餘額：1000 元」
-3. 輸入 `2` 印出「存款成功」
-4. 輸入 `3` 印出「再見」並結束程式
+1. 使用 `Scanner` 讀取客人輸入的選項（整數）
+2. 輸入 `1` 印出「美式咖啡 90、拿鐵 120」
+3. 輸入 `2` 印出「已加入一杯拿鐵」
+4. 輸入 `3` 印出「謝謝光臨」並結束程式
 5. 其他輸入印出「無效選項」
 
 <!--
@@ -751,15 +751,15 @@ import java.util.Scanner;
 Scanner sc = new Scanner(System.in);
 int choice;
 do {
-    System.out.println("1. 查詢餘額");
-    System.out.println("2. 存款");
-    System.out.println("3. 離開");
+    System.out.println("1. 看今日菜單");
+    System.out.println("2. 加一杯拿鐵");
+    System.out.println("3. 結帳離開");
     choice = sc.nextInt();
 
     switch (choice) {
-        case 1 -> System.out.println("目前餘額：1000 元");
-        case 2 -> System.out.println("存款成功");
-        case 3 -> System.out.println("再見");
+        case 1 -> System.out.println("美式咖啡 90、拿鐵 120");
+        case 2 -> System.out.println("已加入一杯拿鐵");
+        case 3 -> System.out.println("謝謝光臨");
         default -> System.out.println("無效選項");
     }
 } while (choice != 3);
@@ -1261,20 +1261,20 @@ System.out.println("最小：" + min); // 17
 layout: default
 ---
 
-# 練習 7：成績的累加與極值
+# 練習 7：一週杯數的累加與極值
 ### 任務說明
 
-有一組學生成績 `int[] scores = {72, 88, 65, 91, 58, 76}`，請使用迴圈計算並印出：
+轉角咖啡記下了週一到週六每天賣出的杯數 `int[] cups = {72, 88, 65, 91, 58, 76}`，請使用迴圈計算並印出：
 
-1. 所有成績的**總分**與**平均分**（平均輸出到小數點後一位）
-2. 成績 `>= 80` 的人數（計數）
-3. 最高分與最低分
+1. 六天的**總杯數**與**每日平均**（平均輸出到小數點後一位）
+2. 賣出 `>= 80` 杯的天數（計數）
+3. 賣最多與最少的那天各賣了幾杯
 
 **預期輸出：**
 ```
-總分：450，平均：75.0
-高分人數：2
-最高分：91，最低分：58
+總杯數：450，平均：75.0
+熱賣天數：2
+最多：91 杯，最少：58 杯
 ```
 
 <!--
@@ -1282,7 +1282,7 @@ layout: default
 這個練習把「累加與計數」跟「找最大最小值」兩個應用模式放進同一個迴圈裡，一次走訪陣列就把所有統計資料算出來，這在實務上是很常見的寫法。
 
 【引導思考】
-想一想：總分（sum）、計數（count）、最大值（max）、最小值（min）這四個變數，初始值各應該設成什麼？它們可以放在同一個 for-each 迴圈裡一起更新嗎？
+想一想：總杯數（sum）、計數（count）、最大值（max）、最小值（min）這四個變數，初始值各應該設成什麼？它們可以放在同一個 for-each 迴圈裡一起更新嗎？
 -->
 
 ---
@@ -1294,31 +1294,31 @@ layout: default
 1. `sum` 初始為 `0`，`count` 初始為 `0`
 2. `max`、`min` 初始為陣列第一個元素
 3. 用 `for-each` 一次走訪陣列，在迴圈內同時更新四個變數
-4. 平均分用 `(double) sum / scores.length` 避免整數除法
+4. 平均用 `(double) sum / cups.length` 避免整數除法
 
 ```java
-int[] scores = {72, 88, 65, 91, 58, 76};
+int[] cups = {72, 88, 65, 91, 58, 76};
 int sum = 0, count = 0;
-int max = scores[0], min = scores[0];
+int max = cups[0], min = cups[0];
 
-for (int score : scores) {
-    sum += score;
-    if (score >= 80) count++;
-    if (score > max) max = score;
-    if (score < min) min = score;
+for (int c : cups) {
+    sum += c;
+    if (c >= 80) count++;
+    if (c > max) max = c;
+    if (c < min) min = c;
 }
 
-double avg = (double) sum / scores.length;
-System.out.printf("總分：%d，平均：%.1f%n", sum, avg);
-System.out.println("高分人數：" + count);
-System.out.println("最高分：" + max + "，最低分：" + min);
+double avg = (double) sum / cups.length;
+System.out.printf("總杯數：%d，平均：%.1f%n", sum, avg);
+System.out.println("熱賣天數：" + count);
+System.out.println("最多：" + max + " 杯，最少：" + min + " 杯");
 ```
 
 <!--
 【帶讀解法】
 這個練習的重點是：四個統計值（sum、count、max、min）都可以在**同一個迴圈**裡一次算完，不需要為每個統計項目各寫一個迴圈。這也是迴圈應用的精神——走訪一次資料，盡可能把所有需要的資訊一次收集起來。
 
-⚠️ 易錯點提醒：別忘了平均分要用 `(double) sum / scores.length`，如果寫成 `sum / scores.length`（兩個都是 int），結果會被截成整數，跟我們在 ch04 學過的整數除法問題是一樣的道理。
+⚠️ 易錯點提醒：別忘了平均要用 `(double) sum / cups.length`，如果寫成 `sum / cups.length`（兩個都是 int），結果會被截成整數，跟我們在 ch04 學過的整數除法問題是一樣的道理。
 -->
 
 ---

@@ -813,19 +813,19 @@ System.out.println(f);   // 應該印出 77.0
 layout: default
 ---
 
-# 練習 2：成績等第判斷（進階）
+# 練習 2：會員等級判斷（方法版）
 ### 任務說明
 
-撰寫一個方法，依照分數判斷等第：
+撰寫一個方法 `getLevel(int total)`，依照累積消費金額判斷會員等級：
 
-- 90 分以上（含）→ `"A"`；80 分以上 → `"B"`；70 分以上 → `"C"`；60 分以上 → `"D"`；其餘 → `"F"`
+- 10000 以上（含）→ `"鑽石"`；5000 以上 → `"金卡"`；2000 以上 → `"銀卡"`；500 以上 → `"一般"`；其餘 → `"未入會"`
 - 方法要回傳 `String`，不是直接印出來
 - 用 `if / else if` 或 `switch` 都可以，重點是邊界值要判斷正確
 
 **呼叫範例：**
 ```java
-String g = getGrade(85);
-System.out.println(g);   // 應該印出 B
+String level = getLevel(6200);
+System.out.println(level);   // 應該印出 金卡
 ```
 
 <!--
@@ -833,24 +833,24 @@ System.out.println(g);   // 應該印出 B
 這一題結合了回傳型別 String，跟之前流程控制章節學過的條件判斷。重點是練習「多個條件依序判斷」時，順序該怎麼安排。
 
 【問題引導】
-如果先判斷「score >= 60」會怎樣？想一想 95 分會不會不小心先中這一條、直接被判成 D。
+如果先判斷「total >= 500」會怎樣？想一想消費 12000 元的客人會不會不小心先中這一條、直接被判成一般會員。
 -->
 
 ---
 
 # 練習 2：解題提示
 
-1. 用 `if / else if` 由大到小依序判斷：先判斷 `>= 90`，再判斷 `>= 80`……
+1. 用 `if / else if` 由大到小依序判斷：先判斷 `>= 10000`，再判斷 `>= 5000`……
 2. 每個分支都要有對應的 `return`
 3. 回傳型別是 `String`，不是 `void`
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-sm text-left">
-⚠️ <b>如果順序反過來（由小到大）：</b>假設先判斷 <code>score >= 60</code>，那 95 分也會先中這一條、直接回傳 "D"，後面的判斷就再也不會被檢查到——這是這題最容易踩的坑。
+⚠️ <b>如果順序反過來（由小到大）：</b>假設先判斷 <code>total >= 500</code>，那消費 12000 元也會先中這一條、直接回傳 "一般"，後面的判斷就再也不會被檢查到——這是這題最容易踩的坑。
 </div>
 
 <!--
 【逐步解說】
-判斷順序一定要「由大到小」，因為 return 一執行方法就結束了，後面的條件不會再被檢查；只要有一個分支先攔截到不該攔截的分數，後面全部判斷都會失效。
+判斷順序一定要「由大到小」，因為 return 一執行方法就結束了，後面的條件不會再被檢查；只要有一個分支先攔截到不該攔截的金額，後面全部判斷都會失效。
 -->
 
 ---
@@ -864,7 +864,7 @@ layout: default
 
 - `calculateSubtotal(int price, int qty)` → 回傳「單價 × 數量」的小計
 - `applyDiscount(double subtotal, boolean isMember)` → 會員打 9 折，非會員不打折
-- `printReceipt(double finalAmount)` → 印出格式化的收據內容
+- `printReceipt(double finalAmount)` → 印出「轉角咖啡」抬頭的格式化收據
 - `main()` 裡只負責依序呼叫這三個方法，把回傳值傳給下一個方法
 
 ```java
@@ -899,7 +899,7 @@ printReceipt(total);
 layout: default
 ---
 
-# 練習 4：陣列平均分數（挑戰）
+# 練習 4：平均客單價（挑戰）
 ### 任務說明
 
 撰寫一個方法：
@@ -910,8 +910,8 @@ layout: default
 
 **呼叫範例：**
 ```java
-int[] scores = {85, 90, 78, 92};
-System.out.println(calculateAverage(scores));   // 86.25
+int[] amounts = {90, 240, 120, 360};   // 今天四筆訂單的金額
+System.out.println(calculateAverage(amounts));   // 202.5
 ```
 
 <!--
@@ -919,24 +919,24 @@ System.out.println(calculateAverage(scores));   // 86.25
 這一題把「方法參數」的觀念延伸到陣列——參數不是只能傳單一個值，也可以是一整個陣列。這也是銜接下一章「類別與物件」時，方法要處理更複雜資料的暖身題。
 
 【問題引導】
-陣列的長度可以用 `scores.length` 取得。想一想：要算平均，是不是要先用迴圈把每個元素加總起來，再把總和除以陣列長度？
+陣列的長度可以用 `amounts.length` 取得。想一想：要算平均，是不是要先用迴圈把每個元素加總起來，再把總和除以陣列長度？
 -->
 
 ---
 
 # 練習 4：解題提示
 
-1. 參數寫成 `int[] scores`
-2. 用 `for` 迴圈搭配 `scores.length` 走訪陣列，逐一加總
+1. 參數寫成 `int[] amounts`
+2. 用 `for` 迴圈搭配 `amounts.length` 走訪陣列，逐一加總
 3. 除法前，把總和或陣列長度其中一個轉型成 `double`，避免整數除法
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-sm text-left">
-⚠️ <b>常見小地雷：</b>如果直接寫 <code>sum / scores.length</code>，兩個都是 int，一樣會做整數除法、無條件捨去小數，跟練習 1 的 <code>9 / 5</code> 是同一個道理。
+⚠️ <b>常見小地雷：</b>如果直接寫 <code>sum / amounts.length</code>，兩個都是 int，一樣會做整數除法、無條件捨去小數，跟練習 1 的 <code>9 / 5</code> 是同一個道理。
 </div>
 
 <!--
 【逐步解說】
-先宣告 `int sum = 0`，用 for 迴圈走訪 `scores` 陣列逐一累加；迴圈結束後，用 `(double) sum / scores.length` 算出平均值並回傳，記得至少有一邊轉型成 double。
+先宣告 `int sum = 0`，用 for 迴圈走訪 `amounts` 陣列逐一累加；迴圈結束後，用 `(double) sum / amounts.length` 算出平均值並回傳，記得至少有一邊轉型成 double。
 -->
 
 ---
