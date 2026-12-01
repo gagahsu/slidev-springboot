@@ -532,16 +532,16 @@ layout: default
 下面這段程式碼裡的三個 lambda，分別可以改寫成哪一種方法參考（`ClassName::staticMethod`、`obj::instanceMethod`、`ClassName::instanceMethod`、`ClassName::new`）？請逐一改寫：
 
 ```java
-List<String> heroes = List.of("炭治郎", "禰豆子", "善逸");
+List<String> items = List.of("美式咖啡", "拿鐵", "卡布奇諾");
 
 // (A)
-heroes.forEach(name -> System.out.println(name));
+items.forEach(name -> System.out.println(name));
 
 // (B)
-heroes.stream().map(name -> name.length());
+items.stream().map(name -> name.length());
 
 // (C)
-heroes.stream().map(name -> Integer.valueOf(name.hashCode()));
+items.stream().map(name -> Integer.valueOf(name.hashCode()));
 ```
 
 <!--
@@ -559,16 +559,16 @@ layout: default
 # 練習 2：把 Lambda 改寫成方法參考
 ### 解題提示
 
-1. (A) `System.out` 是現成物件 → `obj::instanceMethod` → `heroes.forEach(System.out::println)`
-2. (B) `name` 自己呼叫 `length()` → `ClassName::instanceMethod` → `heroes.stream().map(String::length)`
-3. (C) `Integer.valueOf(...)` 是靜態方法 → `ClassName::staticMethod` → `heroes.stream().map(name -> Integer.valueOf(name.hashCode()))` 中的 `Integer.valueOf` 部分可寫成 `Integer::valueOf`，但因為還要先呼叫 `name.hashCode()`，整體仍需保留 lambda：`name -> Integer.valueOf(name.hashCode())`
+1. (A) `System.out` 是現成物件 → `obj::instanceMethod` → `items.forEach(System.out::println)`
+2. (B) `name` 自己呼叫 `length()` → `ClassName::instanceMethod` → `items.stream().map(String::length)`
+3. (C) `Integer.valueOf(...)` 是靜態方法 → `ClassName::staticMethod` → `items.stream().map(name -> Integer.valueOf(name.hashCode()))` 中的 `Integer.valueOf` 部分可寫成 `Integer::valueOf`，但因為還要先呼叫 `name.hashCode()`，整體仍需保留 lambda：`name -> Integer.valueOf(name.hashCode())`
 
 ```java
-List<String> heroes = List.of("炭治郎", "禰豆子", "善逸");
+List<String> items = List.of("美式咖啡", "拿鐵", "卡布奇諾");
 
-heroes.forEach(System.out::println);          // (A) obj::instanceMethod
-heroes.stream().map(String::length);          // (B) ClassName::instanceMethod
-heroes.stream()
+items.forEach(System.out::println);          // (A) obj::instanceMethod
+items.stream().map(String::length);          // (B) ClassName::instanceMethod
+items.stream()
       .map(String::hashCode)                  // (C) 先取得 hashCode（int）
       .map(Integer::valueOf);                 // 再用 ClassName::staticMethod 包成 Integer
 ```

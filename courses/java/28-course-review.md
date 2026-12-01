@@ -283,20 +283,20 @@ layout: default
 # 練習：基礎語法快速檢測
 ### 任務說明
 
-寫一個程式 `ScoreReport`，完成以下需求：
+寫一個程式 `CupReport`，整理轉角咖啡一週六天賣出的杯數：
 
-1. 建立整數陣列 `scores = {85, 42, 90, 58, 73, 66}`
-2. 用迴圈計算**平均分數**（注意：結果要有小數）
-3. 找出**最高分**與**最低分**
-4. 統計**及格人數**（60 分含以上），用 `printf` 輸出：
+1. 建立整數陣列 `cups = {85, 42, 90, 58, 73, 66}`
+2. 用迴圈計算**每日平均**（注意：結果要有小數）
+3. 找出**最多**與**最少**的一天
+4. 統計**達標天數**（60 杯含以上），用 `printf` 輸出：
 
 ```text
-平均：69.0 分，最高：90，最低：42，及格：4 人
+平均：69.0 杯，最多：90，最少：42，達標：4 天
 ```
 
 <!--
 【題目設計說明】
-這題一次用上第一篇的四個重點：陣列、迴圈、if 判斷、型態轉換（整數總和除以人數要轉 double）、printf 格式化。
+這題一次用上第一篇的四個重點：陣列、迴圈、if 判斷、型態轉換（整數總和除以天數要轉 double）、printf 格式化。
 
 【給學生的提示】
 先別看下一頁，自己動手寫。卡住的點通常是「平均變成整數」——想想 Ch 5 的整數除法陷阱。
@@ -307,23 +307,23 @@ layout: default
 # 練習：解題提示
 
 1. **累加與極值**：用 for-each 走訪，同時維護 `sum`、`max`、`min` 三個變數
-2. **平均要轉型**：`(double) sum / scores.length`，否則整數除法會捨去小數
-3. **及格計數**：`if (s >= 60) count++;`
-4. **格式化輸出**：`printf("平均：%.1f 分，...", avg, ...)`
+2. **平均要轉型**：`(double) sum / cups.length`，否則整數除法會捨去小數
+3. **達標計數**：`if (c >= 60) count++;`
+4. **格式化輸出**：`printf("平均：%.1f 杯，...", avg, ...)`
 
 ```java
-int sum = 0, max = scores[0], min = scores[0], count = 0;
-for (int s : scores) {
-    sum += s;
-    if (s > max) max = s;
-    if (s < min) min = s;
-    if (s >= 60) count++;
+int sum = 0, max = cups[0], min = cups[0], count = 0;
+for (int c : cups) {
+    sum += c;
+    if (c > max) max = c;
+    if (c < min) min = c;
+    if (c >= 60) count++;
 }
 ```
 
 <!--
 【解題重點】
-max 和 min 的初始值用 scores[0] 而不是 0——如果全部分數都低於 0 的情境（其他題目），初始值設 0 會出錯，這是找極值的標準起手式。
+max 和 min 的初始值用 cups[0] 而不是 0——如果全部數字都低於 0 的情境（其他題目），初始值設 0 會出錯，這是找極值的標準起手式。
 
 一次走訪同時完成四件事（加總、極值 ×2、計數），比跑四次迴圈更有效率，也是實務上的常見寫法。
 -->
@@ -927,12 +927,12 @@ layout: default
 # 練習：現代 Java 快速檢測
 ### 任務說明
 
-用集合與 Stream 重寫第一篇的成績統計：
+用集合與 Stream 重寫第一篇的杯數統計：
 
-1. 用 `List<Integer> scores = List.of(85, 42, 90, 58, 73, 66)` 建立名單
-2. 用 Stream 求：**及格名單**（≥60，由高到低排序）
-3. 用 Stream 求：**平均分數**（提示：`mapToInt` + `average()`，回傳 `OptionalDouble`）
-4. 用 Stream 求：**及格人數**（`count()`）
+1. 用 `List<Integer> cups = List.of(85, 42, 90, 58, 73, 66)` 建立清單
+2. 用 Stream 求：**達標的杯數**（≥60，由高到低排序）
+3. 用 Stream 求：**每日平均**（提示：`mapToInt` + `average()`，回傳 `OptionalDouble`）
+4. 用 Stream 求：**達標天數**（`count()`）
 
 比較看看：和第一篇的 for 迴圈版本，哪個更好讀？
 
@@ -950,24 +950,24 @@ layout: default
 
 # 練習：解題提示
 
-1. **及格名單**：`filter` → `sorted(reverseOrder())` → `toList()`
+1. **達標清單**：`filter` → `sorted(reverseOrder())` → `toList()`
 2. **平均**：`mapToInt(Integer::intValue)` 轉成 IntStream 才有 `average()`
 3. **計數**：`filter(...).count()` 回傳 long
 
 ```java
-List<Integer> passed = scores.stream()
-    .filter(s -> s >= 60)
+List<Integer> reached = cups.stream()
+    .filter(c -> c >= 60)
     .sorted(Comparator.reverseOrder())
     .toList();                                    // [90, 85, 73, 66]
 
-double avg = scores.stream().mapToInt(Integer::intValue).average().orElse(0);
+double avg = cups.stream().mapToInt(Integer::intValue).average().orElse(0);
 ```
 
 <!--
 【解題重點】
 mapToInt 的必要性：一般 Stream<Integer> 沒有 average()，要先轉成基本型態特化的 IntStream——這裡又用上了 Ch 20 的裝箱拆箱知識。
 
-Integer::intValue 是方法參考，等價於 s -> s.intValue()。整條管線串起 Lambda、方法參考、Optional 三個概念。
+Integer::intValue 是方法參考，等價於 c -> c.intValue()。整條管線串起 Lambda、方法參考、Optional 三個概念。
 -->
 
 ---

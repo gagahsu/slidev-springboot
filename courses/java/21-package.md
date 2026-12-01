@@ -154,11 +154,11 @@ layout: default
 # 練習 1：規劃套件命名
 ### 任務說明
 
-假設我們的公司網域是 `myschool.edu.tw`，要開發一套「線上選課系統」，裡面包含：
+假設轉角咖啡的網域是 `cornercafe.tw`，要開發一套「線上點餐系統」，裡面包含：
 
-- 學生、課程等資料模型類別
-- 處理選課邏輯的服務類別
-- 印出選課結果的工具類別
+- 品項、訂單等資料模型類別
+- 處理點餐邏輯的服務類別
+- 印出收據的工具類別
 
 請依照套件命名慣例，規劃這個專案的套件結構，並寫出至少 3 個套件的完整名稱。
 
@@ -167,7 +167,7 @@ layout: default
 剛才我們學了套件命名要「反轉網域名稱」，現在來實際練習一次：把一個真實的專案，規劃成符合慣例的套件結構。
 
 【引導思考】
-網域 `myschool.edu.tw` 反過來寫會是什麼樣子？資料模型、服務邏輯、工具類別，通常會各自放在哪一層的子套件裡？想想看名稱要怎麼取才能讓別人一看就懂這個套件是做什麼的。
+網域 `cornercafe.tw` 反過來寫會是什麼樣子？資料模型、服務邏輯、工具類別，通常會各自放在哪一層的子套件裡？想想看名稱要怎麼取才能讓別人一看就懂這個套件是做什麼的。
 -->
 
 ---
@@ -177,12 +177,12 @@ layout: default
 # 練習 1：解題提示
 ### 提示說明
 
-1. 網域 `myschool.edu.tw` 反轉後為 `tw.edu.myschool`
-2. 專案名稱可加在第二層，例如 `tw.edu.myschool.courseapp`
-3. 依功能模組分出第三層：
-   - `tw.edu.myschool.courseapp.model`（資料模型，如 `Student`、`Course`）
-   - `tw.edu.myschool.courseapp.service`（選課邏輯，如 `EnrollmentService`）
-   - `tw.edu.myschool.courseapp.util`（工具類別，如 `ReportPrinter`）
+1. 網域 `cornercafe.tw` 反轉後為 `tw.cornercafe`
+2. 專案名稱可加在下一層，例如 `tw.cornercafe.orderapp`
+3. 依功能模組再分一層：
+   - `tw.cornercafe.orderapp.model`（資料模型，如 `MenuItem`、`Order`）
+   - `tw.cornercafe.orderapp.service`（點餐邏輯，如 `OrderService`）
+   - `tw.cornercafe.orderapp.util`（工具類別，如 `ReceiptPrinter`）
 
 <!--
 【帶讀解法】
@@ -279,15 +279,15 @@ layout: default
 # 練習 2：建立第一個套件
 ### 任務說明
 
-請建立一個套件 `tw.edu.myschool.courseapp.model`，並在裡面建立一個 `Course` 類別，包含：
+請建立一個套件 `tw.cornercafe.orderapp.model`，並在裡面建立一個 `MenuItem` 類別，包含：
 
-- 成員變數：`courseName`（課程名稱）、`credit`（學分數）
+- 成員變數：`itemName`（品名）、`price`（價格）
 - 建構方法：可同時設定上述兩個變數
-- 方法：`showInfo()`，印出「課程：XXX，學分：N」
+- 方法：`showInfo()`，印出「品項：XXX，價格：N」
 
-**預期輸出（建立 `new Course("Java 程式設計", 3)` 並呼叫 `showInfo()`）：**
+**預期輸出（建立 `new MenuItem("拿鐵", 120)` 並呼叫 `showInfo()`）：**
 ```
-課程：Java 程式設計，學分：3
+品項：拿鐵，價格：120
 ```
 
 <!--
@@ -295,7 +295,7 @@ layout: default
 剛才我們規劃好了套件結構，現在來實際建立第一個套件與類別，體驗一次「套件名稱對應目錄結構」的感覺。
 
 【引導思考】
-`Course.java` 這個檔案應該放在哪個目錄底下？檔案最上面第一行該寫什麼？建立物件之後，要怎麼呼叫 `showInfo()` 印出結果？
+`MenuItem.java` 這個檔案應該放在哪個目錄底下？檔案最上面第一行該寫什麼？建立物件之後，要怎麼呼叫 `showInfo()` 印出結果？
 -->
 
 ---
@@ -305,11 +305,11 @@ layout: default
 # 練習 2：解題提示
 ### 提示說明
 
-1. 在 `src/tw/edu/myschool/courseapp/model/` 目錄下建立 `Course.java`
-2. 檔案第一行寫 `package tw.edu.myschool.courseapp.model;`
-3. 宣告 `private String courseName;` 與 `private int credit;`
-4. 建構方法：`public Course(String courseName, int credit) { ... }`
-5. `showInfo()`：`System.out.println("課程：" + courseName + "，學分：" + credit);`
+1. 在 `src/tw/cornercafe/orderapp/model/` 目錄下建立 `MenuItem.java`
+2. 檔案第一行寫 `package tw.cornercafe.orderapp.model;`
+3. 宣告 `private String itemName;` 與 `private int price;`
+4. 建構方法：`public MenuItem(String itemName, int price) { ... }`
+5. `showInfo()`：`System.out.println("品項：" + itemName + "，價格：" + price);`
 
 <!--
 【帶讀解法】
@@ -983,22 +983,22 @@ layout: default
 # 練習 5 (綜合)：設計套件結構與存取控制
 ### 任務說明
 
-設計一個簡單的學生管理系統，要求：
+設計一個簡單的轉角咖啡會員管理系統，要求：
 
-1. 建立套件 `com.school.model`，內有 `Student` 類別：
-   - 成員變數 `name`（`private`）、`grade`（`protected`）、`studentId`（`public`）
+1. 建立套件 `com.cafe.model`，內有 `Member` 類別：
+   - 成員變數 `name`（`private`）、`level`（會員等級，`protected`）、`memberId`（`public`）
    - 提供 `public` 的建構方法和 getter/setter
-2. 建立套件 `com.school.service`，內有 `StudentService` 類別：
-   - `import` 並使用 `Student`
-   - 提供 `public` 方法 `printInfo(Student s)` 列印學生資訊
-3. 建立 `com.school.Main`，建立 `Student` 物件並呼叫 `StudentService`
+2. 建立套件 `com.cafe.service`，內有 `MemberService` 類別：
+   - `import` 並使用 `Member`
+   - 提供 `public` 方法 `printInfo(Member m)` 列印會員資訊
+3. 建立 `com.cafe.Main`，建立 `Member` 物件並呼叫 `MemberService`
 
 <!--
 【任務鋪陳】
 這是今天的綜合練習，會把「套件結構」「import」「存取控制修飾詞」全部用上一遍——這也是這一章最重要的三個主題。
 
 【引導思考】
-想一想：學生的姓名（`name`）這種比較私密的資訊，應該用哪種修飾詞？學號（`studentId`）這種需要讓外部直接讀取的資訊，又該用哪種？年級（`grade`）如果以後可能會被「子類別」（例如研究生）繼承使用，該怎麼設計？把這三個套件規劃好，就是今天的目標。
+想一想：會員的姓名（`name`）這種比較私密的資訊，應該用哪種修飾詞？會員編號（`memberId`）這種需要讓外部直接讀取的資訊，又該用哪種？會員等級（`level`）如果以後可能會被「子類別」（例如企業會員）繼承使用，該怎麼設計？把這三個套件規劃好，就是今天的目標。
 -->
 
 ---
@@ -1008,28 +1008,28 @@ layout: default
 # 練習 5 (綜合)：解題提示
 
 ```java
-// com/school/model/Student.java
-package com.school.model;
+// com/cafe/model/Member.java
+package com.cafe.model;
 
-public class Student {
+public class Member {
     private String name;
-    protected int grade;
-    public String studentId;
+    protected int level;
+    public String memberId;
 
-    public Student(String studentId, String name, int grade) {
-        this.studentId = studentId;
+    public Member(String memberId, String name, int level) {
+        this.memberId = memberId;
         this.name = name;
-        this.grade = grade;
+        this.level = level;
     }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
-    public int getGrade() { return grade; }
+    public int getLevel() { return level; }
 }
 ```
 
 <!--
 【帶讀解法】
-`Student` 類別就像一張名片：`name` 設成 `private`，因為比較私密，要透過 getter/setter 存取；`grade` 設成 `protected`，保留給未來可能的子類別（例如「研究生」）直接使用；`studentId` 設成 `public`，因為學號本身就是一個公開識別碼。
+`Member` 類別就像一張會員卡：`name` 設成 `private`，因為比較私密，要透過 getter/setter 存取；`level` 設成 `protected`，保留給未來可能的子類別（例如「企業會員」）直接使用；`memberId` 設成 `public`，因為會員編號本身就是一個公開識別碼。
 -->
 
 ---
@@ -1039,26 +1039,26 @@ layout: default
 # 練習 5 (綜合)：解題提示
 
 ```java
-// com/school/service/StudentService.java
-package com.school.service;
+// com/cafe/service/MemberService.java
+package com.cafe.service;
 
-import com.school.model.Student;
+import com.cafe.model.Member;
 
-public class StudentService {
-    public void printInfo(Student s) {
-        System.out.println("學號：" + s.studentId);
-        System.out.println("姓名：" + s.getName());
-        System.out.println("年級：" + s.getGrade());
+public class MemberService {
+    public void printInfo(Member m) {
+        System.out.println("會員編號：" + m.memberId);
+        System.out.println("姓名：" + m.getName());
+        System.out.println("等級：" + m.getLevel());
     }
 }
 ```
 
 <!--
 【帶讀解法】
-`StudentService` 在不同套件，所以一定要 `import com.school.model.Student;` 才能使用 `Student` 類別——這就是「匯入套件」這一段學的內容，實際派上用場的時候。
+`MemberService` 在不同套件，所以一定要 `import com.cafe.model.Member;` 才能使用 `Member` 類別——這就是「匯入套件」這一段學的內容，實際派上用場的時候。
 
 ⚠️ 易錯點提醒：
-`s.studentId` 可以直接存取，因為它是 `public`；但 `name` 是 `private`，只能透過 `s.getName()` 取得，不能寫 `s.name`。
+`m.memberId` 可以直接存取，因為它是 `public`；但 `name` 是 `private`，只能透過 `m.getName()` 取得，不能寫 `m.name`。
 -->
 
 ---
@@ -1068,30 +1068,30 @@ layout: default
 # 練習 5 (綜合)：解題提示
 
 ```java
-// com/school/Main.java
-package com.school;
+// com/cafe/Main.java
+package com.cafe;
 
-import com.school.model.Student;
-import com.school.service.StudentService;
+import com.cafe.model.Member;
+import com.cafe.service.MemberService;
 
 public class Main {
     public static void main(String[] args) {
-        Student s = new Student("S001", "炭治郎", 2);
-        new StudentService().printInfo(s);
+        Member m = new Member("M001", "王小明", 2);
+        new MemberService().printInfo(m);
     }
 }
 ```
 
 **預期輸出：**
 ```
-學號：S001
-姓名：炭治郎
-年級：2
+會員編號：M001
+姓名：王小明
+等級：2
 ```
 
 <!--
 【重要觀念】
-`Main` 跟 `Student`、`StudentService` 都不在同一個套件，所以兩個都要 `import`。即使 `grade` 是 `protected`，因為 `Main` 跟 `StudentService` 都不是 `Student` 的子類別，也不在同一套件，所以一樣只能透過 `getGrade()` 存取，不能直接寫 `s.grade`。
+`Main` 跟 `Member`、`MemberService` 都不在同一個套件，所以兩個都要 `import`。即使 `level` 是 `protected`，因為 `Main` 跟 `MemberService` 都不是 `Member` 的子類別，也不在同一套件，所以一樣只能透過 `getLevel()` 存取，不能直接寫 `m.level`。
 
 【小結】
 這一題完整走過了「分套件 → import → 用存取修飾詞保護資料」的流程，這正是今天整章內容在實務上會怎麼被用到的縮影。
