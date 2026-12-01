@@ -89,23 +89,23 @@ class: flex flex-col justify-center items-center text-center
 # 改到一半出錯了
 
 <!--
-先看教務處發生的事。
+先看後場發生的事。
 -->
 
 ---
 
-# 記過：要改兩本簿子
+# 報廢：要改兩本簿子
 
 <TwoBooks mode="broken" />
 
 <!--
-小明今天遲到，要記過。教務處要改兩本簿子：學籍簿上，小明的分數要扣 10 分；記過簿上，要多一筆紀錄，寫清楚為什麼扣分。
+倉庫裡有 2 瓶全脂牛奶過期了，要報廢。後場要改兩本簿子：庫存簿上，全脂牛奶要扣 2 瓶；報廢簿上，要多一筆紀錄，寫清楚為什麼扣掉。
 
-（下一步）第一件事，承辦人員到學籍簿把小明的分數從 80 改成 70。成功。
+（下一步）第一件事，倉管到庫存簿把全脂牛奶從 10 瓶改成 8 瓶。成功。
 
-（下一步）第二件事，要寫記過簿。就在這個時候出錯了，可能是資料有問題，也可能是系統剛好出狀況。
+（下一步）第二件事，要寫報廢簿。就在這個時候出錯了，可能是資料有問題，也可能是系統剛好出狀況。
 
-（下一步）結果：分數被扣了，記過簿卻沒有紀錄。兩本簿子對不起來。小明來問為什麼被扣分，教務處也查不到。
+（下一步）結果：庫存被扣了，報廢簿卻沒有紀錄。兩本簿子對不起來。月底盤點的時候，店長問那 2 瓶去哪了，後場也查不到。
 
 這種狀況叫做資料不一致，是資料庫最怕的事情之一。
 -->
@@ -117,15 +117,15 @@ class: flex flex-col justify-center items-center text-center
 <TwoBooks mode="tx" />
 
 <!--
-要怎麼避免？讓組長先說好：這兩件事算同一件。
+要怎麼避免？讓店長先說好：這兩件事算同一件。
 
-（下一步）第一件，學籍簿扣 10 分。但是這次先用鉛筆寫，還不算數。
+（下一步）第一件，庫存簿扣 2 瓶。但是這次先用鉛筆寫，還不算數。
 
-（下一步）第二件，寫記過簿的時候，一樣出錯了。
+（下一步）第二件，寫報廢簿的時候，一樣出錯了。
 
-（下一步）因為算同一件事，第二件失敗了，第一件也要擦掉。分數回到 80。
+（下一步）因為算同一件事，第二件失敗了，第一件也要擦掉。庫存回到 10 瓶。
 
-兩本簿子都回到原本的樣子，就像什麼事都沒發生過。雖然記過沒有完成，但是資料是對得起來的，之後再做一次就好。
+兩本簿子都回到原本的樣子，就像什麼事都沒發生過。雖然報廢沒有完成，但是資料是對得起來的，之後再做一次就好。
 
 如果兩件事都成功呢？那就把鉛筆寫的全部描成原子筆，正式算數。
 -->
@@ -134,7 +134,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 把故事對應到程式
 
-<Pairs left="教務處" right="程式" rows="teacher,兩件事算同一件=code,交易（Transaction）|book,先用鉛筆寫，還不算數=code,交易進行中，資料還沒正式寫入|ok,全部成功，描成原子筆=code,Commit（提交）|no,有一件失敗，全部擦掉=code,Rollback（回復）" />
+<Pairs left="咖啡店後場" right="程式" rows="teacher,兩件事算同一件=code,交易（Transaction）|book,先用鉛筆寫，還不算數=code,交易進行中，資料還沒正式寫入|ok,全部成功，描成原子筆=code,Commit（提交）|no,有一件失敗，全部擦掉=code,Rollback（回復）" />
 
 <v-click>
 
@@ -225,19 +225,19 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 準備工作：分數和記過簿
+# 準備工作：庫存和報廢簿
 
-`Student` 在第二十八章已經有 `score`。再用 JPA 幫我們建立記過簿的資料表：
+`Supply` 在第二十八章已經有 `stock`。再用 JPA 幫我們建立報廢簿的資料表：
 
 ```java
 @Getter
 @Setter
 @Entity
-public class Penalty {
+public class Waste {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private Integer studentId;
+    private Integer supplyId;
     private String reason;
 }
 ```
@@ -253,126 +253,126 @@ public class Penalty {
 <!--
 先做準備工作。
 
-學籍簿這邊，Student 在第二十八章已經加了 score 這個變數，可以直接用。請確認你要測試的同學，score 有值。
+庫存簿這邊，Supply 在第二十八章已經加了 stock 這個變數，可以直接用。請確認你要測試的那一項原物料，stock 有值。
 
-記過簿這邊，需要一張新的資料表 penalty。我們建立一個 Penalty 類別，加上 @Entity。有三個變數：編號、哪一位學生、原因。
+報廢簿這邊，需要一張新的資料表 waste。waste 是報廢、丟棄的意思。我們建立一個 Waste 類別，加上 @Entity。有三個變數：編號、哪一項原物料、原因。
 
 （下一步）這裡的 @Entity 只是請 JPA 在啟動的時候幫忙建表，因為第二十六章設定了 ddl-auto=update。我們不用自己到 Workbench 建。實際存取資料，還是繼續用 MyBatis，兩者不衝突。
 -->
 
 ---
 
-# 兩張申請單
+# 兩張領貨單
 
 <CodeSteps>
 
 ```java {1-6|8-12|all}
 @Mapper
-public interface StudentMapper {
+public interface SupplyMapper {
     // 其他方法省略
-    @Update("UPDATE student SET score = score - #{points} WHERE id = #{studentId}")
-    int deductScore(@Param("studentId") Integer studentId, @Param("points") Integer points);
+    @Update("UPDATE supply SET stock = stock - #{quantity} WHERE id = #{supplyId}")
+    int deductStock(@Param("supplyId") Integer supplyId, @Param("quantity") Integer quantity);
 }
 
 @Mapper
-public interface PenaltyMapper {
-    @Insert("INSERT INTO penalty(student_id, reason) VALUES (#{studentId}, #{reason})")
-    int create(@Param("studentId") Integer studentId, @Param("reason") String reason);
+public interface WasteMapper {
+    @Insert("INSERT INTO waste(supply_id, reason) VALUES (#{supplyId}, #{reason})")
+    int create(@Param("supplyId") Integer supplyId, @Param("reason") String reason);
 }
 ```
 
-- 扣分：`score = score - #{points}`，把原本的分數減掉幾分
-- 記過紀錄：新的 `PenaltyMapper`，在 `penalty` 表新增一筆
+- 扣庫存：`stock = stock - #{quantity}`，把原本的庫存減掉幾瓶
+- 報廢紀錄：新的 `WasteMapper`，在 `waste` 表新增一筆
 - 這兩個方法寫在介面裡；如果你的 SQL 已經搬到 XML，這兩個貼在方法上也可以混用
 
 </CodeSteps>
 
 <!--
-記過要做兩件事，所以需要兩張申請單。
+報廢要做兩件事，所以需要兩張領貨單。
 
-（下一步）第一張，扣分。加在 StudentMapper 裡。SQL 是 UPDATE student SET score = score 減掉 #{points}，意思是把原本的分數減掉幾分。
+（下一步）第一張，扣庫存。加在 SupplyMapper 裡。SQL 是 UPDATE supply SET stock = stock 減掉 #{quantity}，意思是把原本的庫存減掉幾瓶。
 
-（下一步）第二張，記過紀錄。建立一個新的介面 PenaltyMapper，在 penalty 表新增一筆。
+（下一步）第二張，報廢紀錄。建立一個新的介面 WasteMapper，在 waste 表新增一筆。
 
 （下一步）上一章說過兩種放法可以混用。就算你其他的 SQL 已經搬到 XML，這兩個簡單的貼在方法上也沒問題。
 -->
 
 ---
 
-# 兩位承辦人員
+# 兩位倉管
 
 ```java
-// StudentDao：加一個方法
-public int deductScore(Integer studentId, Integer points) {
-    return studentMapper.deductScore(studentId, points);
+// SupplyDao：加一個方法
+public int deductStock(Integer supplyId, Integer quantity) {
+    return supplyMapper.deductStock(supplyId, quantity);
 }
 ```
 
 ```java
 @Repository
-public class PenaltyDao {
-    private final PenaltyMapper penaltyMapper;
+public class WasteDao {
+    private final WasteMapper wasteMapper;
 
-    public PenaltyDao(PenaltyMapper penaltyMapper) {
-        this.penaltyMapper = penaltyMapper;
+    public WasteDao(WasteMapper wasteMapper) {
+        this.wasteMapper = wasteMapper;
     }
 
-    public int create(Integer studentId, String reason) {
-        return penaltyMapper.create(studentId, reason);
+    public int create(Integer supplyId, String reason) {
+        return wasteMapper.create(supplyId, reason);
     }
 }
 ```
 
 <!--
-承辦人員這一層。
+倉管這一層。
 
-StudentDao 加一個 deductScore 方法，轉交給 StudentMapper。
+SupplyDao 加一個 deductStock 方法，轉交給 SupplyMapper。
 
-記過簿由另一位承辦人員負責，所以建立一個新的類別 PenaltyDao。寫法和 StudentDao 一樣：@Repository，用建構子注入 PenaltyMapper，再加一個 create 方法。
+報廢簿由另一位倉管負責，所以建立一個新的類別 WasteDao。寫法和 SupplyDao 一樣：@Repository，用建構子注入 WasteMapper，再加一個 create 方法。
 -->
 
 ---
 
-# 組長：加上 @Transactional
+# 店長：加上 @Transactional
 
 <CodeSteps>
 
 ```java {3-9|12-15|11|all}
 @Service
-public class StudentService {
-    private final StudentDao studentDao;
-    private final PenaltyDao penaltyDao;
+public class SupplyService {
+    private final SupplyDao supplyDao;
+    private final WasteDao wasteDao;
 
-    public StudentService(StudentDao studentDao, PenaltyDao penaltyDao) {
-        this.studentDao = studentDao;
-        this.penaltyDao = penaltyDao;
+    public SupplyService(SupplyDao supplyDao, WasteDao wasteDao) {
+        this.supplyDao = supplyDao;
+        this.wasteDao = wasteDao;
     }
 
     @Transactional
-    public void penalizeStudent(Integer studentId, Integer points, String reason) {
-        studentDao.deductScore(studentId, points);
-        penaltyDao.create(studentId, reason);
+    public void discardSupply(Integer supplyId, Integer quantity, String reason) {
+        supplyDao.deductStock(supplyId, quantity);
+        wasteDao.create(supplyId, reason);
     }
 }
 ```
 
-- 組長現在要指揮兩位承辦人員，所以注入兩個 Dao
-- 記過的方法：先扣分，再寫記過紀錄
+- 店長現在要指揮兩位倉管，所以注入兩個 Dao
+- 報廢的方法：先扣庫存，再寫報廢紀錄
 - `@Transactional`：這個方法裡的事算「同一件」。中途出錯，全部 Rollback
-- 交易加在 **Service** 這一層，因為只有組長知道哪幾件事要算在一起
+- 交易加在 **Service** 這一層，因為只有店長知道哪幾件事要算在一起
 
 </CodeSteps>
 
 <!--
-重點在組長這一層。
+重點在店長這一層。
 
-（下一步）組長現在要指揮兩位承辦人員，所以建構子要注入兩個 Dao。原本的建構子只有 StudentDao，請多加一個 PenaltyDao。其他的方法都保留，這裡省略沒有列出來。
+（下一步）店長現在要指揮兩位倉管，所以建構子要注入兩個 Dao。原本的建構子只有 SupplyDao，請多加一個 WasteDao。其他的方法都保留，這裡省略沒有列出來。
 
-（下一步）記過的方法 penalizeStudent 做兩件事：先請 StudentDao 扣分，再請 PenaltyDao 寫記過紀錄。
+（下一步）報廢的方法 discardSupply 做兩件事：先請 SupplyDao 扣庫存，再請 WasteDao 寫報廢紀錄。
 
 （下一步）在方法上面加 @Transactional。意思就是：這個方法裡的事，算同一件。只要中途出錯，前面做過的全部 Rollback。
 
-（下一步）注意交易是加在 Service 這一層。因為只有組長知道哪幾件事要算在一起。這就是第二十四章說的，組長負責決定事情該怎麼辦。
+（下一步）注意交易是加在 Service 這一層。因為只有店長知道哪幾件事要算在一起。這就是第二十四章說的，店長負責決定事情該怎麼辦。
 -->
 
 ---
@@ -398,30 +398,30 @@ Eclipse 會給兩個選項，請選 **Spring** 的那一個：
 
 ---
 
-# 櫃台：記過的 API
+# 櫃台：報廢的 API
 
 ```java
-@PostMapping("/students/{id}/penalty")
-public String penalizeStudent(@PathVariable(name = "id") Integer id,
-                              @RequestParam(name = "points") Integer points,
+@PostMapping("/supplies/{id}/waste")
+public String discardSupply(@PathVariable(name = "id") Integer id,
+                              @RequestParam(name = "quantity") Integer quantity,
                               @RequestParam(name = "reason") String reason) {
-    studentService.penalizeStudent(id, points, reason);
-    return "記過完成";
+    supplyService.discardSupply(id, quantity, reason);
+    return "報廢完成";
 }
 ```
 
 <v-click>
 
-測試：`POST /students/1/penalty?points=10&reason=遲到`
+測試：`POST /supplies/1/waste?quantity=2&reason=過期`
 
 </v-click>
 
 <!--
-最後是櫃台，在 StudentController 加一個 API。
+最後是櫃台，在 SupplyController 加一個 API。
 
-路徑是 /students/ 編號 /penalty，意思是「幫這位同學記過」。扣幾分和原因，放在問號後面。
+路徑是 /supplies/ 編號 /waste，意思是「幫這一項原物料報廢」。扣幾瓶和原因，放在問號後面。
 
-（下一步）測試的時候，用 POST 發送 /students/1/penalty，問號後面 points=10、reason=遲到。請把 1 換成你實際的學生編號。
+（下一步）測試的時候，用 POST 發送 /supplies/1/waste，問號後面 quantity=2、reason=過期。請把 1 換成你實際的原物料編號。
 -->
 
 ---
@@ -430,10 +430,10 @@ public String penalizeStudent(@PathVariable(name = "id") Integer id,
 
 <v-clicks>
 
-1. **正常呼叫**一次 → 分數少 10 分，`penalty` 表多一筆
-2. 把 `PenaltyDao.create()` 裡的那一行，**暫時改成** `throw new RuntimeException("測試");`
+1. **正常呼叫**一次 → 庫存少 2 瓶，`waste` 表多一筆
+2. 把 `WasteDao.create()` 裡的那一行，**暫時改成** `throw new RuntimeException("測試");`
 3. 再呼叫一次 → Postman 收到錯誤
-4. 到資料庫看 `student` 表 → 分數**沒有被扣**
+4. 到資料庫看 `supply` 表 → 庫存**沒有被扣**
 5. 把程式改回來
 
 </v-clicks>
@@ -441,7 +441,7 @@ public String penalizeStudent(@PathVariable(name = "id") Integer id,
 <v-click>
 
 <div class="mt-4 p-3 bg-green-50 border-l-4 border-green-400 text-gray-700 text-left">
-✅ 也試試看把 <code>@Transactional</code> 拿掉再做一次：這次分數會被扣掉，記過簿卻沒有紀錄。
+✅ 也試試看把 <code>@Transactional</code> 拿掉再做一次：這次庫存會被扣掉，報廢簿卻沒有紀錄。
 </div>
 
 </v-click>
@@ -449,17 +449,17 @@ public String penalizeStudent(@PathVariable(name = "id") Integer id,
 <!--
 來動手驗證 Rollback 真的有效。
 
-（下一步）第一步，正常呼叫一次。分數少 10 分，penalty 表多一筆。
+（下一步）第一步，正常呼叫一次。庫存少 2 瓶，waste 表多一筆。
 
-（下一步）第二步，故意製造錯誤。把 PenaltyDao 的 create 方法裡的那一行，暫時改成 throw new RuntimeException。throw 的意思是「丟出一個錯誤」，等於假裝寫記過簿的時候出錯了。
+（下一步）第二步，故意製造錯誤。把 WasteDao 的 create 方法裡的那一行，暫時改成 throw new RuntimeException。throw 的意思是「丟出一個錯誤」，等於假裝寫報廢簿的時候出錯了。
 
 （下一步）第三步，再呼叫一次。這次 Postman 會收到錯誤。
 
-（下一步）第四步，到資料庫看 student 表。分數沒有被扣。扣分明明先執行了，但是因為後面出錯，被 Rollback 了。
+（下一步）第四步，到資料庫看 supply 表。庫存沒有被扣。扣庫存明明先執行了，但是因為後面出錯，被 Rollback 了。
 
 （下一步）第五步，記得把程式改回來。
 
-（下一步）還可以多做一個對照：把 @Transactional 拿掉，再做一次同樣的實驗。這次分數會被扣掉，記過簿卻沒有紀錄。就是一開始故事裡的狀況。
+（下一步）還可以多做一個對照：把 @Transactional 拿掉，再做一次同樣的實驗。這次庫存會被扣掉，報廢簿卻沒有紀錄。就是一開始故事裡的狀況。
 -->
 
 ---
@@ -469,12 +469,12 @@ public String penalizeStudent(@PathVariable(name = "id") Integer id,
 ```java
 @Service
 @Transactional
-public class StudentService {
+public class SupplyService {
 
-    public void penalizeStudent(Integer studentId, Integer points, String reason) { ... }
+    public void discardSupply(Integer supplyId, Integer quantity, String reason) { ... }
 
     @Transactional(readOnly = true)
-    public Student getStudentById(Integer studentId) { ... }
+    public Supply getSupplyById(Integer supplyId) { ... }
 }
 ```
 
@@ -580,7 +580,7 @@ public void process() { ... }
 
 （下一步）noRollbackFor 是反過來：指定某一種例外不要 Rollback，其他的 RuntimeException 照舊。這個比較少用。
 
-（下一步）不確定的時候，寫 rollbackFor = Exception.class 就對了。所以我們的記過方法，建議也改成這樣寫。
+（下一步）不確定的時候，寫 rollbackFor = Exception.class 就對了。所以我們的報廢方法，建議也改成這樣寫。
 -->
 
 ---
@@ -630,7 +630,7 @@ public void process() { ... }
 
 （下一步）第三，類別要是 Spring 的 Bean，例如有加 @Service。
 
-（下一步）這三點的原因其實是同一個。學過第十一章的同學會認得，這就是 AOP 的做法。@Transactional 是 Spring 在「外面的人呼叫這個方法」的時候，幫忙在前後加上開始交易和結束交易。從類別裡面自己呼叫自己，Spring 插不上手。
+（下一步）這三點的原因其實是同一個。學過第十一章的人會認得，這就是 AOP 的做法。@Transactional 是 Spring 在「外面的人呼叫這個方法」的時候，幫忙在前後加上開始交易和結束交易。從類別裡面自己呼叫自己，Spring 插不上手。
 
 遇到第二種情況，解法是把 B 方法搬到另一個 Service 裡。
 -->
@@ -649,12 +649,12 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習：撤銷記過
+# 練習：撤銷報廢
 
-教務處發現記錯了，要幫同學**撤銷記過**。在 `StudentService` 加一個方法，同時做兩件事：
+後場發現記錯了，要**撤銷報廢**。在 `SupplyService` 加一個方法，同時做兩件事：
 
-1. 把扣掉的分數**加回去**
-2. 把那一筆記過紀錄**刪掉**
+1. 把扣掉的庫存**加回去**
+2. 把那一筆報廢紀錄**刪掉**
 
 **要求：** 任何一步丟出 `Exception`，兩件事都要 Rollback。
 
@@ -662,20 +662,20 @@ class: flex flex-col justify-center items-center text-center
 
 **提示：**
 
-- `StudentMapper`：`UPDATE student SET score = score + #{points} WHERE id = #{studentId}`
-- `PenaltyMapper`：`DELETE FROM penalty WHERE id = #{penaltyId}`
-- API 可以設計成 `DELETE /students/{id}/penalty/{penaltyId}?points=10`
+- `SupplyMapper`：`UPDATE supply SET stock = stock + #{quantity} WHERE id = #{supplyId}`
+- `WasteMapper`：`DELETE FROM waste WHERE id = #{wasteId}`
+- API 可以設計成 `DELETE /supplies/{id}/waste/{wasteId}?quantity=2`
 
 </v-click>
 
 <!--
-練習題。教務處發現記錯了，要幫同學撤銷記過。
+練習題。後場發現記錯了，要撤銷報廢。
 
-請在 StudentService 加一個方法，同時做兩件事：把扣掉的分數加回去；把那一筆記過紀錄刪掉。
+請在 SupplyService 加一個方法，同時做兩件事：把扣掉的庫存加回去；把那一筆報廢紀錄刪掉。
 
 要求是：任何一步丟出 Exception，兩件事都要 Rollback。
 
-（下一步）給三個提示。StudentMapper 要加一個加分的 SQL。PenaltyMapper 要加一個刪除的 SQL。API 可以設計成 DELETE /students/ 編號 /penalty/ 記過編號，要加回幾分放在問號後面。
+（下一步）給三個提示。SupplyMapper 要加一個加庫存的 SQL。WasteMapper 要加一個刪除的 SQL。API 可以設計成 DELETE /supplies/ 編號 /waste/ 報廢編號，要加回幾分放在問號後面。
 
 請先暫停，自己試試看，再看下一頁。
 -->
@@ -685,46 +685,46 @@ class: flex flex-col justify-center items-center text-center
 # 練習：參考答案
 
 ```java
-// StudentMapper
-@Update("UPDATE student SET score = score + #{points} WHERE id = #{studentId}")
-int addScore(@Param("studentId") Integer studentId, @Param("points") Integer points);
+// SupplyMapper
+@Update("UPDATE supply SET stock = stock + #{quantity} WHERE id = #{supplyId}")
+int addStock(@Param("supplyId") Integer supplyId, @Param("quantity") Integer quantity);
 
-// PenaltyMapper
-@Delete("DELETE FROM penalty WHERE id = #{penaltyId}")
-int deleteById(@Param("penaltyId") Integer penaltyId);
+// WasteMapper
+@Delete("DELETE FROM waste WHERE id = #{wasteId}")
+int deleteById(@Param("wasteId") Integer wasteId);
 
-// StudentService（兩個 Dao 各加一個轉交的方法）
+// SupplyService（兩個 Dao 各加一個轉交的方法）
 @Transactional(rollbackFor = Exception.class)
-public void revokePenalty(Integer studentId, Integer penaltyId, Integer points) {
-    studentDao.addScore(studentId, points);
-    penaltyDao.deleteById(penaltyId);
+public void revokeWaste(Integer supplyId, Integer wasteId, Integer quantity) {
+    supplyDao.addStock(supplyId, quantity);
+    wasteDao.deleteById(wasteId);
 }
 ```
 
 <div class="mt-2 p-3 bg-green-50 border-l-4 border-green-400 text-gray-700 text-left">
-✅ 驗證方式和剛才一樣：讓第二步故意丟出例外，確認分數沒有被加回去。
+✅ 驗證方式和剛才一樣：讓第二步故意丟出例外，確認庫存沒有被加回去。
 </div>
 
 <!--
 這是參考答案。
 
-StudentMapper 加一個 addScore，把分數加回去。PenaltyMapper 加一個 deleteById，刪掉那一筆記過紀錄。兩個 Dao 各加一個轉交的方法，這裡省略。
+SupplyMapper 加一個 addStock，把庫存加回去。WasteMapper 加一個 deleteById，刪掉那一筆報廢紀錄。兩個 Dao 各加一個轉交的方法，這裡省略。
 
-重點在 StudentService：方法上面加 @Transactional，並且寫 rollbackFor = Exception.class，因為題目要求任何例外都要 Rollback。方法裡依序呼叫兩個 Dao。
+重點在 SupplyService：方法上面加 @Transactional，並且寫 rollbackFor = Exception.class，因為題目要求任何例外都要 Rollback。方法裡依序呼叫兩個 Dao。
 
-驗證方式和剛才一樣：讓第二步故意丟出例外，確認分數沒有被加回去。
+驗證方式和剛才一樣：讓第二步故意丟出例外，確認庫存沒有被加回去。
 -->
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="teacher,組長說：這幾件事算同一件=code,@Transactional（加在 Service 的方法上）|ok,全部成功才算數=code,Commit|no,有一件失敗就全部擦掉=code,Rollback|what,哪些錯誤要擦掉=code,預設 RuntimeException；rollbackFor 可以改" />
+<Pairs left="咖啡店後場" right="程式" rows="teacher,店長說：這幾件事算同一件=code,@Transactional（加在 Service 的方法上）|ok,全部成功才算數=code,Commit|no,有一件失敗就全部擦掉=code,Rollback|what,哪些錯誤要擦掉=code,預設 RuntimeException；rollbackFor 可以改" />
 
 <!--
 我們用一張圖複習今天的內容。
 
-（下一步）組長說這幾件事算同一件，是 @Transactional，加在 Service 的方法上。
+（下一步）店長說這幾件事算同一件，是 @Transactional，加在 Service 的方法上。
 
 （下一步）全部成功才算數，是 Commit。
 

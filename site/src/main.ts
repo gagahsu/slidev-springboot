@@ -41,7 +41,7 @@ import Breaker from './anim/Breaker.vue'
 import LinkTables from './anim/LinkTables.vue'
 import Conveyor from './anim/Conveyor.vue'
 import TwoBooks from './anim/TwoBooks.vue'
-import SeatRace from './anim/SeatRace.vue'
+import LastBottle from './anim/LastBottle.vue'
 import CafeStack from './anim/CafeStack.vue'
 import AskOrOrder from './anim/AskOrOrder.vue'
 import AspectTimeline from './anim/AspectTimeline.vue'
@@ -130,7 +130,7 @@ createApp(App)
   .component('LinkTables', LinkTables)
   .component('Conveyor', Conveyor)
   .component('TwoBooks', TwoBooks)
-  .component('SeatRace', SeatRace)
+  .component('LastBottle', LastBottle)
   .component('CafeStack', CafeStack)
   .component('AskOrOrder', AskOrOrder)
   .component('AspectTimeline', AspectTimeline)

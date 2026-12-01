@@ -50,7 +50,7 @@ style: |
 
 上一章的交易，解決的是「一個人做兩件事，做到一半出錯」的問題。
 
-今天要看另一種狀況：兩個人在同一個時間，搶同一筆資料。這在選課、搶票、搶購的時候一定會遇到。解決的方法叫做「鎖」。
+今天要看另一種狀況：兩個人在同一個時間，搶同一筆資料。這在領用、搶票、搶購，還有咖啡店後場搶最後一瓶牛奶的時候一定會遇到。解決的方法叫做「鎖」。
 -->
 
 ---
@@ -59,7 +59,7 @@ style: |
 
 <v-clicks>
 
-- **同時搶會出什麼事？** 名額只有 1 個，卻收了 2 個人
+- **同時搶會出什麼事？** 只剩 1 瓶，卻有 2 個人都說自己領到了
 - **兩種解決的想法**：悲觀鎖（先鎖起來）和樂觀鎖（交件時核對版本）
 - **在程式裡怎麼寫？** `@Lock` 和 `@Version`
 
@@ -68,7 +68,7 @@ style: |
 <!--
 今天要搞懂三件事。
 
-（下一步）第一，兩個人同時搶，會出什麼事。名額只有 1 個，卻收了 2 個人。
+（下一步）第一，兩個人同時搶，會出什麼事。只剩 1 瓶，卻有 2 個人都說自己領到了。
 
 （下一步）第二，兩種解決的想法：悲觀鎖是先鎖起來，樂觀鎖是交件的時候核對版本。
 
@@ -81,26 +81,26 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 最後一個名額
+# 最後一瓶牛奶
 
 <!--
-先看教務處選課的時候發生的事。
+先看後場尖峰時段發生的事。
 -->
 
 ---
 
 # 兩個人同時搶
 
-<SeatRace mode="race" />
+<LastBottle mode="race" />
 
 <!--
-學校開了一門很熱門的選修課：攝影課。現在只剩最後 1 個名額。
+中午尖峰時段，倉庫裡的全脂牛奶只剩最後 1 瓶。
 
-（下一步）小明和小美在同一個時間翻開選課簿。兩個人都看到「剩 1」，都覺得：太好了，還有名額。
+（下一步）兩位咖啡師阿哲和小芳，在同一個時間翻開庫存簿。兩個人都看到「剩 1」，都覺得：太好了，還有一瓶。
 
-（下一步）於是兩個人各自把 1 改成 0，都以為自己搶到了。
+（下一步）於是兩個人各自把 1 改成 0，都以為自己領到了。
 
-（下一步）結果：名額只有 1 個，卻收了 2 個人。
+（下一步）結果：只剩 1 瓶，卻有 2 個人都說自己領到了。
 
 問題出在哪裡？兩個人「看」和「改」之間有一小段時間。在這段時間裡，對方也看到了同樣的舊數字。
 
@@ -111,12 +111,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 想一想
 
-<Poll question="為什麼兩個人都會報名成功？" options="資料庫壞掉了|兩個人在對方修改之前，都先看到了「剩 1」|程式少寫了 @Transactional|名額本來就有 2 個" answer="2" />
+<Poll question="為什麼兩個人都以為自己領到了？" options="資料庫壞掉了|兩個人在對方修改之前，都先看到了「剩 1」|程式少寫了 @Transactional|庫存本來就有 2 個" answer="2" />
 
 <!--
 來想一題。
 
-為什麼兩個人都會報名成功？
+為什麼兩個人都以為自己領到了？
 
 （等大家作答）
 
@@ -134,50 +134,50 @@ class: flex flex-col justify-center items-center text-center
 # 兩種解決的想法
 
 <!--
-教務處有兩種做法可以避免這個問題。
+後場有兩種做法可以避免這個問題。
 -->
 
 ---
 
 # 做法一：先鎖起來
 
-<SeatRace mode="pessimistic" />
+<LastBottle mode="pessimistic" />
 
 <!--
 第一種做法比較悲觀：先假設「一定會有人跟我搶」。
 
-（下一步）小明先到。他一拿到選課簿，就把簿子鎖上。小美只能在旁邊等，連看都不能看。
+（下一步）阿哲先到。他一拿到庫存簿，就把簿子鎖上。小芳只能在旁邊等，連看都不能看。
 
-（下一步）小明把名額改成 0，報名成功，然後把鎖打開。
+（下一步）阿哲把庫存改成 0，領到了，然後把鎖打開。
 
-（下一步）輪到小美。她這時候看到的，是最新的「剩 0」。所以她知道額滿了，報名失敗。
+（下一步）輪到小芳。她這時候看到的，是最新的「剩 0」。所以她知道已經沒有了，去叫貨。
 
-結果是對的：只有一個人報名成功。代價是小美要等。
+結果是對的：只有一個人領到了。代價是小芳要等。
 -->
 
 ---
 
 # 做法二：交件時核對版本
 
-<SeatRace mode="optimistic" />
+<LastBottle mode="optimistic" />
 
 <!--
 第二種做法比較樂觀：先假設「應該不會剛好有人跟我搶」。所以不鎖簿子，但是在簿子上多一格「版本」。每改一次，版本就加 1。
 
 （下一步）兩個人同時翻開，都看到「剩 1、版本 1」。到這裡和一開始一樣。
 
-（下一步）小明先交件。交件的時候要核對：簿子現在還是我看到的版本 1 嗎？是，對得上。所以成功，名額變 0，版本變成 2。
+（下一步）阿哲先交件。交件的時候要核對：簿子現在還是我看到的版本 1 嗎？是，對得上。所以成功，庫存變 0，版本變成 2。
 
-（下一步）小美交件。她手上記的是版本 1，但是簿子已經是版本 2 了。對不上，代表「在你看完之後，有別人改過了」。所以被退件，請她重新來一次。
+（下一步）小芳交件。她手上記的是版本 1，但是簿子已經是版本 2 了。對不上，代表「在你看完之後，有別人改過了」。所以被退件，請她重新來一次。
 
-結果也是對的。這次沒有人需要等，但是小美要自己重試。
+結果也是對的。這次沒有人需要等，但是小芳要自己重試。
 -->
 
 ---
 
 # 把故事對應到程式
 
-<Pairs left="教務處" right="程式" rows="lock,先把簿子鎖起來，別人等我用完=code,悲觀鎖（Pessimistic Lock）|book,不鎖，交件時核對版本=code,樂觀鎖（Optimistic Lock）|what,簿子上的「版本」那一格=code,version 欄位|no,版本對不上，被退件=code,丟出例外，由程式決定要不要重試" />
+<Pairs left="咖啡店後場" right="程式" rows="lock,先把簿子鎖起來，別人等我用完=code,悲觀鎖（Pessimistic Lock）|book,不鎖，交件時核對版本=code,樂觀鎖（Optimistic Lock）|what,簿子上的「版本」那一格=code,version 欄位|no,版本對不上，被退件=code,丟出例外，由程式決定要不要重試" />
 
 <!--
 把故事對應到程式。
@@ -195,7 +195,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 兩種做法的比較
 
-<Pairs left="悲觀鎖" right="樂觀鎖" sign="vs" rows="lock,查資料的時候就上鎖=book,存檔的時候才核對版本|what,別人要排隊等=ok,大家不用等|ok,不會被退件=no,撞到了會被退件，要重試|shop,適合：很多人搶同一筆（選課、搶票）=doc,適合：很少撞在一起（改個人資料）" />
+<Pairs left="悲觀鎖" right="樂觀鎖" sign="vs" rows="lock,查資料的時候就上鎖=book,存檔的時候才核對版本|what,別人要排隊等=ok,大家不用等|ok,不會被退件=no,撞到了會被退件，要重試|shop,適合：很多人搶同一筆（搶最後一瓶、搶票）=doc,適合：很少撞在一起（改個人資料）" />
 
 <!--
 兩種做法放在一起比較。
@@ -206,7 +206,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）悲觀鎖不會被退件。樂觀鎖撞到了會被退件，要重試。
 
-（下一步）所以悲觀鎖適合很多人搶同一筆資料的情況，像選課、搶票。雖然要排隊，但是每個人都能得到確定的結果。樂觀鎖適合很少撞在一起的情況，像修改自己的個人資料。平常大家都很快，偶爾撞到再重試就好。
+（下一步）所以悲觀鎖適合很多人搶同一筆資料的情況，像搶最後一瓶牛奶、搶票。雖然要排隊，但是每個人都能得到確定的結果。樂觀鎖適合很少撞在一起的情況，像修改自己的個人資料。平常大家都很快，偶爾撞到再重試就好。
 -->
 
 ---
@@ -215,7 +215,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 3
-# 先寫一個「沒有保護」的選課
+# 先寫一個「沒有保護」的領用
 
 <!--
 來寫程式。先寫一個沒有保護的版本。
@@ -223,84 +223,87 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 選課簿：Course
+# 庫存簿：Supply
 
 ```java
 @Getter
 @Setter
 @Entity
-public class Course {
+public class Supply {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String name;
-    private Integer remain;
+    private Integer stock;
+    // supplierName 等其他欄位省略
 }
 ```
 
 ```java
-public interface CourseRepository extends JpaRepository<Course, Integer> {
+public interface SupplyRepository extends JpaRepository<Supply, Integer> {
+    // 第二十七、二十八章的方法省略
 }
 ```
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 這一章用 JPA 來寫。啟動後請在 <code>course</code> 表新增一筆：<code>id = 1</code>、<code>name = 攝影課</code>、<code>remain = 1</code>。
+💡 這一章用 JPA 來寫。請到 <code>supply</code> 表，把 <code>id = 1</code>（全脂牛奶）的 <code>stock</code> 改成 <code>1</code>：只剩最後一瓶。
 </div>
 
 </v-click>
 
 <!--
-選課簿對應一個新的 Entity，叫 Course。有三個變數：編號、課程名稱、剩餘名額 remain。
+庫存簿就是第二十六章開始用的 Supply。這裡只列出今天會用到的三個變數：編號、品名、庫存 stock。
 
-再建立 CourseRepository，繼承 JpaRepository。這些都是第二十六章學過的寫法。
+SupplyRepository 也是第二十六章就寫好的，繼承 JpaRepository。
 
-（下一步）這一章用 JPA 來寫，因為 JPA 對這兩種鎖都有現成的支援。啟動之後，JPA 會自動建立 course 資料表。請用 Workbench 在裡面新增一筆資料：id 是 1，name 是攝影課，remain 是 1。
+（下一步）這一章用 JPA 來寫，因為 JPA 對這兩種鎖都有現成的支援。啟動之後，supply 資料表已經有了。請用 Workbench 把 1 號全脂牛奶的 stock 改成 1，模擬只剩最後一瓶。
 -->
 
 ---
 
-# 選課的流程
+# 領用的流程
 
 <CodeSteps>
 
 ```java {12|13|14-15|16-18|all}
 @Service
-public class CourseService {
-    private final CourseRepository courseRepository;
+public class SupplyService {
+    private final SupplyRepository supplyRepository;
 
-    public CourseService(CourseRepository courseRepository) {
-        this.courseRepository = courseRepository;
+    public SupplyService(SupplyRepository supplyRepository) {
+        this.supplyRepository = supplyRepository;
     }
 
     @Transactional
-    public boolean enroll(Integer courseId) {
-        Course course = courseRepository.findById(courseId).orElse(null);
-        if (course == null) return false;
-        if (course.getRemain() <= 0) return false;
-        course.setRemain(course.getRemain() - 1);
-        courseRepository.save(course);
+    public boolean take(Integer supplyId) {
+        Supply supply = supplyRepository.findById(supplyId).orElse(null);
+        if (supply == null) return false;
+        if (supply.getStock() <= 0) return false;
+        supply.setStock(supply.getStock() - 1);
+        supplyRepository.save(supply);
         return true;
     }
 }
 ```
 
-- 先查出這門課；找不到就回傳 `false`
-- **看**：名額剩 0 就回傳 `false`
-- **改**：名額減 1，存回去
+- 先查出這一項原物料；找不到就回傳 `false`
+- **看**：庫存剩 0 就回傳 `false`
+- **改**：庫存減 1，存回去
 - 成功就回傳 `true`
 - 「看」和「改」之間，別人可能也看到了同樣的數字
 
 </CodeSteps>
 
 <!--
-這是選課的流程，寫在 CourseService 裡。為了讓例子短一點，這次組長直接找 CourseRepository，沒有另外寫 Dao。
+這是領用的流程，寫在 SupplyService 裡。為了讓例子短一點，這次店長直接找 SupplyRepository，沒有另外寫 Dao。
 
-（下一步）先用編號查出這門課。找不到就回傳 false。
+（下一步）先用編號查出這一項原物料。找不到就回傳 false。
 
-（下一步）看一下名額。剩 0 或更少，就回傳 false，代表額滿。
+（下一步）看一下庫存。剩 0 或更少，就回傳 false，代表已經沒有了。
 
-（下一步）還有名額，就把名額減 1，存回去。
+（下一步）還有庫存，就把庫存減 1，存回去。
 
 （下一步）成功就回傳 true。
 
@@ -309,17 +312,17 @@ public class CourseService {
 
 ---
 
-# 櫃台：選課的 API
+# 櫃台：領用的 API
 
 <CodeSteps>
 
 ```java {1-2|3-6|all}
-@PostMapping("/courses/{id}/enroll")
-public ResponseEntity<String> enroll(@PathVariable(name = "id") Integer id) {
-    boolean success = courseService.enroll(id);
+@PostMapping("/supplies/{id}/take")
+public ResponseEntity<String> take(@PathVariable(name = "id") Integer id) {
+    boolean success = supplyService.take(id);
     return success
-        ? ResponseEntity.ok("選課成功")
-        : ResponseEntity.status(400).body("已額滿，或沒有這門課");
+        ? ResponseEntity.ok("領到了")
+        : ResponseEntity.status(400).body("已經沒有了，或沒有這一項");
 }
 ```
 
@@ -330,11 +333,11 @@ public ResponseEntity<String> enroll(@PathVariable(name = "id") Integer id) {
 </CodeSteps>
 
 <!--
-櫃台這邊，建立一個 CourseController，注入 CourseService，再加這個方法。
+櫃台這邊，建立一個 SupplyController，注入 SupplyService，再加這個方法。
 
 （下一步）注意回傳型別。之前我們都直接回傳文字或物件，狀態碼一律是 200。這次換成 ResponseEntity，它讓我們可以自己決定 Http 狀態碼。第十三章學過，狀態碼是用來告訴前端這次請求的結果。
 
-（下一步）選課成功，回傳 ResponseEntity.ok，就是 200。選課失敗，回傳 status(400)，再用 body 放一段訊息。
+（下一步）領到了，回傳 ResponseEntity.ok，就是 200。沒領到，回傳 status(400)，再用 body 放一段訊息。
 
 （下一步）中間那個問號和冒號的寫法，意思是：條件成立用前面的，不成立用後面的。它是 if else 的簡短寫法。
 -->
@@ -358,14 +361,14 @@ class: flex flex-col justify-center items-center text-center
 <CodeSteps>
 
 ```java {3-4|2|all}
-public interface CourseRepository extends JpaRepository<Course, Integer> {
+public interface SupplyRepository extends JpaRepository<Supply, Integer> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select c from Course c where c.id = :id")
-    Optional<Course> findCourseForUpdate(@Param("id") Integer id);
+    @Query("select s from Supply s where s.id = :id")
+    Optional<Supply> findSupplyForUpdate(@Param("id") Integer id);
 }
 ```
 
-- 用 `@Query` 寫一個「用編號查課程」的方法
+- 用 `@Query` 寫一個「用編號查原物料」的方法
 - 上面加 `@Lock(LockModeType.PESSIMISTIC_WRITE)`：查的同時把這一筆鎖起來
 - JPA 實際送出的 SQL 是 `SELECT … FOR UPDATE`：「我查這一筆是為了要改它，其他人先等一下」
 
@@ -374,7 +377,7 @@ public interface CourseRepository extends JpaRepository<Course, Integer> {
 <!--
 悲觀鎖的重點是：查的時候就上鎖。所以要改的是「查詢」。
 
-（下一步）在 CourseRepository 用第二十八章的 @Query，寫一個用編號查課程的方法。
+（下一步）在 SupplyRepository 用第二十八章的 @Query，寫一個用編號查原物料的方法。
 
 （下一步）上面加 @Lock，括號裡是 LockModeType.PESSIMISTIC_WRITE。意思是查的同時，把這一筆資料鎖起來。
 
@@ -389,30 +392,30 @@ public interface CourseRepository extends JpaRepository<Course, Integer> {
 
 ```java {3|1|all}
 @Transactional
-public boolean enroll(Integer courseId) {
-    Course course = courseRepository.findCourseForUpdate(courseId).orElse(null);
-    if (course == null) return false;
-    if (course.getRemain() <= 0) return false;
-    course.setRemain(course.getRemain() - 1);
-    courseRepository.save(course);
+public boolean take(Integer supplyId) {
+    Supply supply = supplyRepository.findSupplyForUpdate(supplyId).orElse(null);
+    if (supply == null) return false;
+    if (supply.getStock() <= 0) return false;
+    supply.setStock(supply.getStock() - 1);
+    supplyRepository.save(supply);
     return true;
 }
 ```
 
-- 把 `findById()` 換成有上鎖的 `findCourseForUpdate()`
+- 把 `findById()` 換成有上鎖的 `findSupplyForUpdate()`
 - `@Transactional` 一定要有：鎖會一直留到**交易結束**才打開
-- 第二個人會停在第 3 行等。等到的時候，看到的已經是最新的名額
+- 第二個人會停在第 3 行等。等到的時候，看到的已經是最新的庫存
 
 </CodeSteps>
 
 <!--
 Service 只要改一行。
 
-（下一步）把原本的 findById()，換成有上鎖的 findCourseForUpdate()。
+（下一步）把原本的 findById()，換成有上鎖的 findSupplyForUpdate()。
 
 （下一步）方法上面的 @Transactional 一定要有。因為鎖會一直留到交易結束才打開。也就是整個方法做完、Commit 的時候。沒有交易的話，鎖一拿到就馬上放掉，等於沒鎖。
 
-（下一步）這樣一來，第二個人會停在第三行等。等到第一個人做完，他才拿到資料。這時候看到的已經是最新的名額，下一行的判斷就不會錯了。
+（下一步）這樣一來，第二個人會停在第三行等。等到第一個人做完，他才拿到資料。這時候看到的已經是最新的庫存，下一行的判斷就不會錯了。
 -->
 
 ---
@@ -429,7 +432,7 @@ Service 只要改一行。
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 選課、搶票這種「看完就要改」的情況，用 <code>PESSIMISTIC_WRITE</code>。
+💡 領最後一瓶、搶票這種「看完就要改」的情況，用 <code>PESSIMISTIC_WRITE</code>。
 </div>
 
 </v-click>
@@ -441,7 +444,7 @@ LockModeType 有兩種常用的。
 
 （下一步）PESSIMISTIC_READ，對應 FOR SHARE。意思是我只是不想這筆資料在我處理的期間被改掉，別人可以看，但是不能改。
 
-（下一步）選課、搶票這種「看完就要改」的情況，用 PESSIMISTIC_WRITE。
+（下一步）領最後一瓶、搶票這種「看完就要改」的情況，用 PESSIMISTIC_WRITE。
 -->
 
 ---
@@ -466,11 +469,11 @@ class: flex flex-col justify-center items-center text-center
 @Getter
 @Setter
 @Entity
-public class Course {
+public class Supply {
     @Id
     private Integer id;
     private String name;
-    private Integer remain;
+    private Integer stock;
     @Version
     private Integer version;
 }
@@ -484,7 +487,7 @@ public class Course {
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 資料表裡原本那一筆攝影課，請把 <code>version</code> 欄位填 <code>0</code>，不要留空。
+⚠️ 資料表裡原本的每一筆原物料，請把 <code>version</code> 欄位填 <code>0</code>，不要留空。
 </div>
 
 </v-click>
@@ -492,11 +495,11 @@ public class Course {
 <!--
 樂觀鎖要先在簿子上加一格版本。
 
-（下一步）在 Course 多一個變數 version，上面加 @Version。
+（下一步）在 Supply 多一個變數 version，上面加 @Version。
 
 （下一步）版本號由 JPA 自動管理。每次存檔，它會自動加 1。我們不用、也不應該自己去改它。
 
-（下一步）一個小提醒。重新啟動之後，資料表會多一個 version 欄位。原本那一筆攝影課，請把 version 填 0，不要留空，不然 JPA 會搞不清楚狀況。順便把 remain 改回 1，等一下好測試。
+（下一步）一個小提醒。重新啟動之後，資料表會多一個 version 欄位。原本的每一筆原物料，請把 version 填 0，不要留空，不然 JPA 會搞不清楚狀況。順便把 stock 改回 1，等一下好測試。
 -->
 
 ---
@@ -506,8 +509,8 @@ public class Course {
 `save()` 的時候，JPA 送出的 SQL 會自動多兩個地方：
 
 ```sql
-UPDATE course
-SET remain = 0, version = 2
+UPDATE supply
+SET stock = 0, version = 2
 WHERE id = 1 AND version = 1
 ```
 
@@ -539,13 +542,13 @@ WHERE id = 1 AND version = 1
 <CodeSteps>
 
 ```java {3-8|9-11|all}
-@PostMapping("/courses/{id}/enroll")
-public ResponseEntity<String> enroll(@PathVariable(name = "id") Integer id) {
+@PostMapping("/supplies/{id}/take")
+public ResponseEntity<String> take(@PathVariable(name = "id") Integer id) {
     try {
-        boolean success = courseService.enroll(id);
+        boolean success = supplyService.take(id);
         return success
-            ? ResponseEntity.ok("選課成功")
-            : ResponseEntity.status(400).body("已額滿，或沒有這門課");
+            ? ResponseEntity.ok("領到了")
+            : ResponseEntity.status(400).body("已經沒有了，或沒有這一項");
     } catch (ObjectOptimisticLockingFailureException e) {
         return ResponseEntity.status(409).body("剛好有人先選了，請再試一次");
     }
@@ -574,12 +577,12 @@ public ResponseEntity<String> enroll(@PathVariable(name = "id") Integer id) {
 
 # 想一想
 
-<Poll question="用樂觀鎖時，小美存檔的 SQL 是「UPDATE … WHERE id = 1 AND version = 1」，但資料庫裡的 version 已經是 2。會發生什麼事？" options="照樣更新成功|動到 0 筆，JPA 丟出例外|資料庫把 version 改回 1|小美會一直等到有人解鎖" answer="2" />
+<Poll question="用樂觀鎖時，小芳存檔的 SQL 是「UPDATE … WHERE id = 1 AND version = 1」，但資料庫裡的 version 已經是 2。會發生什麼事？" options="照樣更新成功|動到 0 筆，JPA 丟出例外|資料庫把 version 改回 1|小芳會一直等到有人解鎖" answer="2" />
 
 <!--
 確認一下。
 
-用樂觀鎖的時候，小美存檔的 SQL 條件是 version 等於 1。但是資料庫裡的 version 已經是 2 了。會發生什麼事？
+用樂觀鎖的時候，小芳存檔的 SQL 條件是 version 等於 1。但是資料庫裡的 version 已經是 2 了。會發生什麼事？
 
 （等大家作答）
 
@@ -604,21 +607,21 @@ class: flex flex-col justify-center items-center text-center
 
 # 故意放慢，才看得到
 
-正常情況下，一次選課只要幾毫秒，很難剛好撞在一起。先在「看」和「改」之間**故意等 3 秒**：
+正常情況下，一次領用只要幾毫秒，很難剛好撞在一起。先在「看」和「改」之間**故意等 3 秒**：
 
 ```java
-if (course.getRemain() <= 0) return false;
+if (supply.getStock() <= 0) return false;
 try {
     Thread.sleep(3000);
 } catch (InterruptedException e) {
     Thread.currentThread().interrupt();
 }
-course.setRemain(course.getRemain() - 1);
+supply.setStock(supply.getStock() - 1);
 ```
 
 <v-click>
 
-再開兩個 Postman 分頁，幾乎同時送出 `POST /courses/1/enroll`。
+再開兩個 Postman 分頁，幾乎同時送出 `POST /supplies/1/take`。
 
 <div class="mt-2 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
 ⚠️ <code>Thread.sleep</code> 只是為了觀察，看完一定要刪掉。
@@ -627,11 +630,11 @@ course.setRemain(course.getRemain() - 1);
 </v-click>
 
 <!--
-正常情況下，一次選課只要幾毫秒，我們用手按很難剛好撞在一起。
+正常情況下，一次領用只要幾毫秒，我們用手按很難剛好撞在一起。
 
 所以先動一個手腳：在「看」和「改」之間，故意等 3 秒。Thread.sleep(3000) 的意思是讓程式停 3000 毫秒，也就是 3 秒。外面的 try catch 是它要求的固定寫法，照抄就好。
 
-（下一步）然後開兩個 Postman 的分頁，幾乎同時送出 POST /courses/1/enroll。
+（下一步）然後開兩個 Postman 的分頁，幾乎同時送出 POST /supplies/1/take。
 
 這個 sleep 只是為了觀察，看完一定要刪掉。
 -->
@@ -640,12 +643,12 @@ course.setRemain(course.getRemain() - 1);
 
 # 三種版本，三種結果
 
-每次測試前，先把 `remain` 改回 `1`：
+每次測試前，先把 `stock` 改回 `1`：
 
 <v-clicks>
 
-- **沒有保護**：兩個請求都回傳「選課成功」。名額 1 個，收了 2 個人
-- **悲觀鎖**：第一個約 3 秒後成功；第二個**卡住等待**，約 6 秒後回傳 400「已額滿」
+- **沒有保護**：兩個請求都回傳「領到了」。只剩 1 瓶，兩個人都說自己領到了
+- **悲觀鎖**：第一個約 3 秒後成功；第二個**卡住等待**，約 6 秒後回傳 400「已經沒有了」
 - **樂觀鎖**：兩個都約 3 秒後回來，一個成功，另一個回傳 **409**「請再試一次」
 
 </v-clicks>
@@ -653,21 +656,21 @@ course.setRemain(course.getRemain() - 1);
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-✅ 兩種鎖的結果都正確：<code>remain</code> 只被扣了一次。差別是後到的人「等了很久才知道額滿」，還是「馬上被退件」。
+✅ 兩種鎖的結果都正確：<code>stock</code> 只被扣了一次。差別是後到的人「等了很久才知道沒有了」，還是「馬上被退件」。
 </div>
 
 </v-click>
 
 <!--
-把三種版本各測一次。每次測試之前，記得先把資料表的 remain 改回 1。
+把三種版本各測一次。每次測試之前，記得先把資料表的 stock 改回 1。
 
-（下一步）沒有保護的版本：兩個請求都回傳選課成功。名額只有 1 個，卻收了 2 個人。
+（下一步）沒有保護的版本：兩個請求都回傳領到了。只剩 1 瓶，卻有 2 個人都說自己領到了。
 
 （下一步）悲觀鎖的版本：第一個請求大約 3 秒後成功。第二個請求會卡住等待，因為它在排隊等鎖。大約 6 秒後才回來，結果是 400，已額滿。
 
 （下一步）樂觀鎖的版本：兩個請求都大約 3 秒後回來，沒有人排隊。一個成功，另一個回傳 409，請再試一次。
 
-（下一步）兩種鎖的結果都正確：remain 只被扣了一次。差別是後到的人，是等了很久才知道額滿，還是馬上被退件。
+（下一步）兩種鎖的結果都正確：stock 只被扣了一次。差別是後到的人，是等了很久才知道沒有了，還是馬上被退件。
 -->
 
 ---
@@ -678,13 +681,13 @@ course.setRemain(course.getRemain() - 1);
 
 ```xml
 <!-- 悲觀鎖：查詢的最後加上 FOR UPDATE -->
-<select id="findCourseForUpdate" resultType="com.example.demo.Course">
-    SELECT * FROM course WHERE id = #{id} FOR UPDATE
+<select id="findSupplyForUpdate" resultType="com.example.demo.Supply">
+    SELECT * FROM supply WHERE id = #{id} FOR UPDATE
 </select>
 
 <!-- 樂觀鎖：WHERE 多核對版本，SET 把版本加 1 -->
-<update id="updateCourse">
-    UPDATE course SET remain = #{remain}, version = version + 1
+<update id="updateSupply">
+    UPDATE supply SET stock = #{stock}, version = version + 1
     WHERE id = #{id} AND version = #{version}
 </update>
 ```
@@ -709,9 +712,9 @@ course.setRemain(course.getRemain() - 1);
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="lock,先鎖簿子，別人排隊=code,悲觀鎖：@Lock(PESSIMISTIC_WRITE) → FOR UPDATE|book,簿子加一格版本，交件時核對=code,樂觀鎖：@Version|no,版本對不上，退件=code,ObjectOptimisticLockingFailureException → 回傳 409|teacher,鎖要留到整件事做完=code,兩種都要搭配 @Transactional" />
+<Pairs left="咖啡店後場" right="程式" rows="lock,先鎖簿子，別人排隊=code,悲觀鎖：@Lock(PESSIMISTIC_WRITE) → FOR UPDATE|book,簿子加一格版本，交件時核對=code,樂觀鎖：@Version|no,版本對不上，退件=code,ObjectOptimisticLockingFailureException → 回傳 409|teacher,鎖要留到整件事做完=code,兩種都要搭配 @Transactional" />
 
 <!--
 我們用一張圖複習今天的內容。
@@ -742,7 +745,7 @@ course.setRemain(course.getRemain() - 1);
 
 <v-click>
 
-下一章是這個單元的最後一章：有人在申請單上動手腳，SQL Injection。
+下一章是這個單元的最後一章：有人在領貨單上動手腳，SQL Injection。
 
 </v-click>
 
@@ -751,7 +754,7 @@ course.setRemain(course.getRemain() - 1);
 
 （依序按下一步）並發問題是很多人同時改同一筆資料。悲觀鎖在查詢時上鎖，別人排隊。樂觀鎖在存檔時核對版本，撞到就丟例外。常常撞在一起用悲觀鎖，很少撞在一起用樂觀鎖。ResponseEntity 讓我們自己決定回傳的狀態碼。兩種鎖都要搭配 @Transactional。
 
-（最後一步）下一章是這個單元的最後一章。我們來看一種很有名的攻擊：有人在申請單上動手腳，SQL Injection。
+（最後一步）下一章是這個單元的最後一章。我們來看一種很有名的攻擊：有人在領貨單上動手腳，SQL Injection。
 -->
 
 ---

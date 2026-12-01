@@ -122,7 +122,7 @@ public List<Supply> getSupplyList() {
 
 # 查一項：findById() 給的是一個信封
 
-<Pairs left="咖啡店後場" right="程式" rows="doc,資深倉管交給你一個信封=code,findById(3) 回傳 Optional&lt;Supply&gt;|card,有這一項：信封裡有品項卡=code,Optional 裡面有 Supply|what,沒有這位同學：信封是空的=code,Optional 是空的|ok,拆信封：有就拿出來，沒有就當作沒有=code,result.orElse(null)" />
+<Pairs left="咖啡店後場" right="程式" rows="doc,資深倉管交給你一個信封=code,findById(3) 回傳 Optional&lt;Supply&gt;|card,有這一項：信封裡有品項卡=code,Optional 裡面有 Supply|what,沒有這一項：信封是空的=code,Optional 是空的|ok,拆信封：有就拿出來，沒有就當作沒有=code,result.orElse(null)" />
 
 <!--
 第二個是查一項，findById()。給它編號，它幫你找。

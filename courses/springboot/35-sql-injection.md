@@ -48,7 +48,7 @@ style: |
 <!--
 大家好，歡迎來到第三十五章，也是資料庫這個單元的最後一章。
 
-前面我們學了很多種把資料存進資料庫、拿出來的方法。今天換一個角度：如果有人不懷好意，故意在申請單上動手腳呢？
+前面我們學了很多種把資料存進資料庫、拿出來的方法。今天換一個角度：如果有人不懷好意，故意在領貨單上動手腳呢？
 
 這種攻擊非常有名，叫做 SQL Injection。好消息是，我們前面學的寫法，其實已經在防它了。今天把原因講清楚。
 -->
@@ -81,70 +81,70 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 1
-# 有人在申請單上動手腳
+# 有人在領貨單上動手腳
 
 <!--
-先看教務處發生的事。
+先看後場發生的事。
 -->
 
 ---
 
-# 一張「照著抄」的申請單
+# 一張「照著抄」的領貨單
 
-教務處有一個「用姓名查同學」的功能。新來的工讀生這樣寫：
+後場有一個「用品名查原物料」的功能。新來的工讀生這樣寫：
 
 ```java
-String sql = "SELECT id, name FROM student WHERE name = '" + name + "'";
+String sql = "SELECT id, name FROM supply WHERE name = '" + name + "'";
 ```
 
 <v-clicks>
 
-- 意思是：把對方說的名字，**直接接在** SQL 字串的中間
-- 對方說 `Judy` → `SELECT id, name FROM student WHERE name = 'Judy'`
-- 看起來很正常，也查得到 Judy
+- 意思是：把對方說的品名，**直接接在** SQL 字串的中間
+- 對方說 `全脂牛奶` → `SELECT id, name FROM supply WHERE name = '全脂牛奶'`
+- 看起來很正常，也查得到 全脂牛奶
 
 </v-clicks>
 
 <!--
-教務處有一個功能：用姓名查同學。新來的工讀生這樣寫。
+後場有一個功能：用品名查原物料。新來的工讀生這樣寫。
 
-（下一步）他用加號，把對方說的名字，直接接在 SQL 字串的中間。前後各有一個單引號，因為 SQL 裡的文字要用單引號包起來。
+（下一步）他用加號，把對方說的品名，直接接在 SQL 字串的中間。前後各有一個單引號，因為 SQL 裡的文字要用單引號包起來。
 
-（下一步）如果對方說的是 Judy，接起來的 SQL 就是 WHERE name = 'Judy'。
+（下一步）如果對方說的是全脂牛奶，接起來的 SQL 就是 WHERE name = '全脂牛奶'。
 
-（下一步）看起來很正常，也查得到 Judy。
+（下一步）看起來很正常，也查得到全脂牛奶。
 
-這種寫法就像櫃台的人完全不想，對方說什麼，就一字不漏照著抄到申請單上。
+這種寫法就像櫃台的人完全不想，對方說什麼，就一字不漏照著抄到領貨單上。
 -->
 
 ---
 
-# 如果對方說的不是名字
+# 如果對方說的不是品名
 
 有人在姓名欄輸入：`' OR '1'='1`
 
-<UrlParts parts="…WHERE name = ';;程式寫好的;;申請單原本的字;;前面這一段是程式寫好的，最後是一個單引號||' OR '1'='1;;對方輸入的;;姓名欄的內容;;對方輸入的第一個單引號，把「名字」提早結束了；後面接了一句 OR '1'='1||';;程式寫好的;;結尾的引號;;程式原本準備的結尾引號，剛好補在最後面，整句 SQL 沒有語法錯誤" />
+<UrlParts parts="…WHERE name = ';;程式寫好的;;領貨單原本的字;;前面這一段是程式寫好的，最後是一個單引號||' OR '1'='1;;對方輸入的;;姓名欄的內容;;對方輸入的第一個單引號，把「名字」提早結束了；後面接了一句 OR '1'='1||';;程式寫好的;;結尾的引號;;程式原本準備的結尾引號，剛好補在最後面，整句 SQL 沒有語法錯誤" />
 
 <v-click>
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
-⚠️ 條件變成「名字是空的，<b>或者</b> '1' 等於 '1'」。後半句永遠成立，所以<b>全校同學的資料都被查出來了</b>。
+⚠️ 條件變成「品名是空的，<b>或者</b> '1' 等於 '1'」。後半句永遠成立，所以<b>整本庫存簿的資料都被查出來了</b>。
 </div>
 
 </v-click>
 
 <!--
-但是如果對方說的不是名字呢？有人在姓名欄輸入了這一串奇怪的字：單引號、OR、'1'='1。
+但是如果對方說的不是品名呢？有人在品名欄輸入了這一串奇怪的字：單引號、OR、'1'='1。
 
 我們把接起來的 SQL 拆開看。
 
-（下一步）前面這一段是程式寫好的，最後是一個單引號，準備開始放名字。
+（下一步）前面這一段是程式寫好的，最後是一個單引號，準備開始放品名。
 
-（下一步）中間是對方輸入的。他的第一個字就是單引號，把「名字」提早結束了。所以名字變成空的。後面接了一句 OR '1'='1。
+（下一步）中間是對方輸入的。他的第一個字就是單引號，把「品名」提早結束了。所以品名變成空的。後面接了一句 OR '1'='1。
 
 （下一步）最後是程式原本準備的結尾引號，剛好補在最後面。所以整句 SQL 沒有任何語法錯誤，資料庫會照常執行。
 
-（下一步）條件變成：名字是空的，或者 '1' 等於 '1'。後半句永遠成立。所以每一位同學都符合條件，全校同學的資料都被查出來了。
+（下一步）條件變成：品名是空的，或者 '1' 等於 '1'。後半句永遠成立。所以每一項原物料都符合條件，整本庫存簿的資料都被查出來了。
 
 對方輸入的東西，本來應該只是「資料」，結果變成了「指令」的一部分。這就是 SQL Injection，中文叫 SQL 注入，或 SQL 隱碼攻擊。
 -->
@@ -153,7 +153,7 @@ String sql = "SELECT id, name FROM student WHERE name = '" + name + "'";
 
 # 更糟的例子：不用密碼就登入
 
-教務系統的登入功能：
+後場系統的員工登入功能：
 
 ```java
 String sql = "SELECT * FROM staff WHERE account = '" + account
@@ -175,7 +175,7 @@ SELECT * FROM staff WHERE account = 'admin' -- ' AND password = '隨便打'
 </v-click>
 
 <!--
-再看一個更糟的例子。教務系統的登入功能，用帳號和密碼去查職員的資料表，查得到就算登入成功。寫法一樣是用加號接起來。
+再看一個更糟的例子。後場系統的員工登入功能，用帳號和密碼去查員工的資料表，查得到就算登入成功。寫法一樣是用加號接起來。
 
 有人在帳號欄輸入 admin，後面接一個單引號，再接兩個減號。在 SQL 裡，兩個減號代表「後面都是註解」，資料庫會忽略它。
 
@@ -218,9 +218,9 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 申請單和資料，分開交
+# 領貨單和資料，分開交
 
-<Pairs left="照著抄（危險）" right="留空格再填（安全）" sign="vs" rows="form,對方說什麼，就抄進申請單=ok,申請單先印好，只留空格|no,對方的話變成申請單的一部分=ok,對方的話只能填進空格裡|what,資料庫分不出哪些是指令=ok,資料庫先看懂指令，再收資料|code,用 + 把字串接起來=code,參數化查詢：?、:名字、#{ }" />
+<Pairs left="照著抄（危險）" right="留空格再填（安全）" sign="vs" rows="form,對方說什麼，就抄進領貨單=ok,領貨單先印好，只留空格|no,對方的話變成領貨單的一部分=ok,對方的話只能填進空格裡|what,資料庫分不出哪些是指令=ok,資料庫先看懂指令，再收資料|code,用 + 把字串接起來=code,參數化查詢：?、:名字、#{ }" />
 
 <v-click>
 
@@ -231,13 +231,13 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-防範的方法，就是第二十四章學的：申請單留空格，再填值。我們把兩種做法放在一起看。
+防範的方法，就是第二十四章學的：領貨單留空格，再填值。我們把兩種做法放在一起看。
 
-（下一步）危險的做法是照著抄：對方說什麼，就抄進申請單。安全的做法是：申請單先印好，只留空格。
+（下一步）危險的做法是照著抄：對方說什麼，就抄進領貨單。安全的做法是：領貨單先印好，只留空格。
 
-（下一步）照著抄，對方的話會變成申請單的一部分。留空格，對方的話只能填進空格裡。
+（下一步）照著抄，對方的話會變成領貨單的一部分。留空格，對方的話只能填進空格裡。
 
-（下一步）照著抄，資料庫拿到的是一整句話，分不出哪些是我們寫的指令、哪些是對方給的資料。留空格，資料庫會先收到申請單，把指令看懂、定下來；之後才收到要填的資料。
+（下一步）照著抄，資料庫拿到的是一整句話，分不出哪些是我們寫的指令、哪些是對方給的資料。留空格，資料庫會先收到領貨單，把指令看懂、定下來；之後才收到要填的資料。
 
 （下一步）對應到程式：危險的是用加號把字串接起來。安全的是參數化查詢，也就是問號、冒號加名字、井字號加大括號這些空格的寫法。
 
@@ -249,7 +249,7 @@ class: flex flex-col justify-center items-center text-center
 # 同樣的輸入，這次沒事了
 
 ```java
-String sql = "SELECT id, name FROM student WHERE name = :name";
+String sql = "SELECT id, name FROM supply WHERE name = :name";
 Map<String, Object> map = new HashMap<>();
 map.put("name", name);
 ```
@@ -258,9 +258,9 @@ map.put("name", name);
 
 <v-clicks>
 
-- 資料庫先看懂申請單：「查 `name` 等於**某個值**的同學」
+- 資料庫先看懂領貨單：「查 `name` 等於**某個值**的原物料」
 - 再收到那個值：一整串 `' OR '1'='1`
-- 於是它去找「名字剛好叫做 `' OR '1'='1`」的同學
+- 於是它去找「品名剛好叫做 `' OR '1'='1`」的原物料
 - 當然找不到 → 回傳空的結果，**攻擊失敗**
 
 </v-clicks>
@@ -270,15 +270,15 @@ map.put("name", name);
 
 對方一樣輸入那一串奇怪的字。這次會怎樣？
 
-（下一步）資料庫先看懂申請單：這是要查 name 等於某個值的同學。這時候指令的樣子就定下來了，不會再變。
+（下一步）資料庫先看懂領貨單：這是要查 name 等於某個值的原物料。這時候指令的樣子就定下來了，不會再變。
 
 （下一步）接著才收到那個值，就是那一整串字。
 
-（下一步）於是資料庫老老實實地去找：有沒有哪位同學，名字剛好叫做「單引號 OR '1'='1」。
+（下一步）於是資料庫老老實實地去找：有沒有哪一項原物料，品名剛好叫做「單引號 OR '1'='1」。
 
 （下一步）當然找不到。所以回傳空的結果，攻擊失敗。
 
-那一串字裡的單引號和 OR，這次只是名字裡的普通文字，完全沒有機會變成指令。
+那一串字裡的單引號和 OR，這次只是品名裡的普通文字，完全沒有機會變成指令。
 -->
 
 ---
@@ -334,14 +334,14 @@ class: flex flex-col justify-center items-center text-center
 
 ```java
 // ❌ 危險：用 + 把輸入接進 SQL
-String sql = "SELECT id, name FROM student WHERE name = '" + name + "'";
-namedParameterJdbcTemplate.query(sql, new HashMap<>(), new StudentRowMapper());
+String sql = "SELECT id, name FROM supply WHERE name = '" + name + "'";
+namedParameterJdbcTemplate.query(sql, new HashMap<>(), new SupplyRowMapper());
 
 // ✅ 安全：留空格，值放進 Map
-String sql = "SELECT id, name FROM student WHERE name = :name";
+String sql = "SELECT id, name FROM supply WHERE name = :name";
 Map<String, Object> map = new HashMap<>();
 map.put("name", name);
-namedParameterJdbcTemplate.query(sql, map, new StudentRowMapper());
+namedParameterJdbcTemplate.query(sql, map, new SupplyRowMapper());
 ```
 
 <v-click>
@@ -367,18 +367,18 @@ namedParameterJdbcTemplate.query(sql, map, new StudentRowMapper());
 # Spring Data JPA
 
 ```java
-public interface StudentRepository extends JpaRepository<Student, Integer> {
+public interface SupplyRepository extends JpaRepository<Supply, Integer> {
 
     // ✅ 方法名稱查詢：JPA 自己產生 SQL，安全
-    List<Student> findByName(String name);
+    List<Supply> findByName(String name);
 
     // ✅ @Query 搭配 :名字 或 ?1，安全
-    @Query("select s from Student s where s.name = :name")
-    List<Student> searchByName(@Param("name") String name);
+    @Query("select s from Supply s where s.name = :name")
+    List<Supply> searchByName(@Param("name") String name);
 
     // ✅ 原生 SQL 一樣要用空格
-    @Query(value = "select * from student where name = :name", nativeQuery = true)
-    List<Student> searchByNameNative(@Param("name") String name);
+    @Query(value = "select * from supply where name = :name", nativeQuery = true)
+    List<Supply> searchByNameNative(@Param("name") String name);
 }
 ```
 
@@ -400,12 +400,12 @@ JPA 大部分的寫法天生就安全。只要記得一件事：不要自己用�
 
 ```java
 // ✅ 安全：#{ } 是空格
-@Select("SELECT id, name FROM student WHERE name = #{name}")
-List<Student> findByName(@Param("name") String name);
+@Select("SELECT id, name FROM supply WHERE name = #{name}")
+List<Supply> findByName(@Param("name") String name);
 
 // ❌ 危險：${ } 是「直接把字貼上去」
-@Select("SELECT id, name FROM student WHERE name = '${name}'")
-List<Student> findByNameUnsafe(@Param("name") String name);
+@Select("SELECT id, name FROM supply WHERE name = '${name}'")
+List<Supply> findByNameUnsafe(@Param("name") String name);
 ```
 
 <v-clicks>
@@ -465,7 +465,7 @@ List<Student> findByNameUnsafe(@Param("name") String name);
 
 # 想一想
 
-<Poll question="下面哪一個寫法有 SQL Injection 的風險？" options='@Select("… WHERE name = #{name}")|@Query("select s from Student s where s.name = :name")|"… WHERE name = :name" 搭配 map.put("name", name)|"… WHERE name = &apos;" + name + "&apos;"' answer="4" />
+<Poll question="下面哪一個寫法有 SQL Injection 的風險？" options='@Select("… WHERE name = #{name}")|@Query("select s from Supply s where s.name = :name")|"… WHERE name = :name" 搭配 map.put("name", name)|"… WHERE name = &apos;" + name + "&apos;"' answer="4" />
 
 <!--
 確認一下。
@@ -495,12 +495,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 練習：找出漏洞並修好它
 
-這個 `StudentDao` 的方法有 SQL Injection 的漏洞：
+這個 `SupplyDao` 的方法有 SQL Injection 的漏洞：
 
 ```java
-public List<Student> searchByName(String name) {
-    String sql = "SELECT id, name FROM student WHERE name LIKE '%" + name + "%'";
-    return namedParameterJdbcTemplate.query(sql, new HashMap<>(), new StudentRowMapper());
+public List<Supply> searchByName(String name) {
+    String sql = "SELECT id, name FROM supply WHERE name LIKE '%" + name + "%'";
+    return namedParameterJdbcTemplate.query(sql, new HashMap<>(), new SupplyRowMapper());
 }
 ```
 
@@ -509,7 +509,7 @@ public List<Student> searchByName(String name) {
 3. 提示：`LIKE` 兩邊的 `%`，可以改成放在「要填的值」裡面
 
 <!--
-練習題。這個 StudentDao 的方法，功能是用名字做模糊查詢：名字裡包含某些字的同學都查出來。但是它有 SQL Injection 的漏洞。
+練習題。這個 SupplyDao 的方法，功能是用品名做模糊查詢：品名裡包含某些字的原物料都查出來。但是它有 SQL Injection 的漏洞。
 
 請回答三件事。漏洞在哪裡？怎麼改成安全的寫法？
 
@@ -525,11 +525,11 @@ public List<Student> searchByName(String name) {
 **漏洞：** 用 `+` 把 `name` 直接接進 SQL。輸入 `' OR '1'='1' -- ` 就能查出所有人。
 
 ```java
-public List<Student> searchByName(String name) {
-    String sql = "SELECT id, name FROM student WHERE name LIKE :keyword";
+public List<Supply> searchByName(String name) {
+    String sql = "SELECT id, name FROM supply WHERE name LIKE :keyword";
     Map<String, Object> map = new HashMap<>();
     map.put("keyword", "%" + name + "%");
-    return namedParameterJdbcTemplate.query(sql, map, new StudentRowMapper());
+    return namedParameterJdbcTemplate.query(sql, map, new SupplyRowMapper());
 }
 ```
 
@@ -564,18 +564,18 @@ public List<Student> searchByName(String name) {
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="no,對方說什麼就抄進申請單=code,用 + 把輸入接進 SQL 字串|what,姓名欄裡偷寫一句指令=code,SQL Injection|ok,申請單先印好，只留空格=code,參數化查詢（PreparedStatement）|form,空格的三種樣子=code,? ／ :名字 ／ #{ }|what,看起來像空格，其實是照抄=code,MyBatis 的 ${ }" />
+<Pairs left="咖啡店後場" right="程式" rows="no,對方說什麼就抄進領貨單=code,用 + 把輸入接進 SQL 字串|what,姓名欄裡偷寫一句指令=code,SQL Injection|ok,領貨單先印好，只留空格=code,參數化查詢（PreparedStatement）|form,空格的三種樣子=code,? ／ :名字 ／ #{ }|what,看起來像空格，其實是照抄=code,MyBatis 的 ${ }" />
 
 <!--
 我們用一張圖複習今天的內容。
 
-（下一步）對方說什麼就抄進申請單，是用加號把輸入接進 SQL 字串。
+（下一步）對方說什麼就抄進領貨單，是用加號把輸入接進 SQL 字串。
 
 （下一步）姓名欄裡偷寫一句指令，是 SQL Injection。
 
-（下一步）申請單先印好、只留空格，是參數化查詢，背後是 PreparedStatement。
+（下一步）領貨單先印好、只留空格，是參數化查詢，背後是 PreparedStatement。
 
 （下一步）空格的三種樣子：問號、冒號加名字、井字號加大括號。
 
@@ -609,13 +609,13 @@ public List<Student> searchByName(String name) {
 
 <v-clicks>
 
-- **檔案室**：資料庫、連線設定（第 22–23 章）
-- **承辦人員自己來**：Spring JDBC 的 `update()`、`query()`（第 24–25 章）
-- **資深助理**：Spring Data JPA、`@Query`（第 26–28 章）
-- **申請單自己寫、雜事交給他**：MyBatis 和 XML Mapper（第 29–31 章）
+- **倉庫**：資料庫、連線設定（第 22–23 章）
+- **倉管自己來**：Spring JDBC 的 `update()`、`query()`（第 24–25 章）
+- **資深倉管**：Spring Data JPA、`@Query`（第 26–28 章）
+- **領貨單自己寫、雜事交給他**：MyBatis 和 XML Mapper（第 29–31 章）
 - **兩件事算同一件**：交易 `@Transactional`（第 33 章）
 - **同時搶同一筆**：悲觀鎖、樂觀鎖（第 34 章）
-- **申請單被動手腳**：SQL Injection（第 35 章）
+- **領貨單被動手腳**：SQL Injection（第 35 章）
 
 </v-clicks>
 
@@ -628,7 +628,7 @@ public List<Student> searchByName(String name) {
 <!--
 這一章也是資料庫單元的最後一章。我們回頭看一下走過的路。
 
-（依序按下一步）一開始，我們認識了檔案室，也就是資料庫，並且設定好連線。接著是承辦人員自己來的 Spring JDBC。然後請來資深助理 Spring Data JPA。再認識申請單自己寫、雜事交給他的 MyBatis。後面三章處理三種狀況：兩件事要算同一件的交易；同時搶同一筆資料的鎖；還有今天的 SQL Injection。
+（依序按下一步）一開始，我們認識了倉庫，也就是資料庫，並且設定好連線。接著是倉管自己來的 Spring JDBC。然後請來資深倉管 Spring Data JPA。再認識領貨單自己寫、雜事交給他的 MyBatis。後面三章處理三種狀況：兩件事要算同一件的交易；同時搶同一筆資料的鎖；還有今天的 SQL Injection。
 
 （最後一步）到這裡，你已經有能力做出一個「接請求、存資料、回傳結果」的完整後端了。下一個單元，我們回頭把程式的架構整理清楚：為什麼要分層、每一層該放什麼。
 -->

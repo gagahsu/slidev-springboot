@@ -48,9 +48,9 @@ style: |
 <!--
 大家好，歡迎來到第三十二章。
 
-前兩章，我們把 MyBatis 的申請單直接貼在方法上面。簡單的 SQL 這樣寫很方便。
+前兩章，我們把 MyBatis 的領貨單直接貼在方法上面。簡單的 SQL 這樣寫很方便。
 
-但是申請單越寫越多、越寫越長之後，就會遇到問題。今天學另一種放法：把申請單收進一本範本夾，也就是 XML Mapper。
+但是領貨單越寫越多、越寫越長之後，就會遇到問題。今天學另一種放法：把領貨單收進一本範本夾，也就是 XML Mapper。
 -->
 
 ---
@@ -61,7 +61,7 @@ style: |
 
 - **為什麼要範本夾？** 貼在方法上的寫法有它做不到的事
 - **範本夾怎麼做？** 一個 XML 檔，和介面用名字對起來
-- **會自己變化的申請單**：動態 SQL，`<if>`、`<where>`、`<set>`、`<foreach>`
+- **會自己變化的領貨單**：動態 SQL，`<if>`、`<where>`、`<set>`、`<foreach>`
 - **換了放法，哪裡要改？** 這次連 Dao 都不用改
 
 </v-clicks>
@@ -73,7 +73,7 @@ style: |
 
 （下一步）第二，範本夾怎麼做。它是一個 XML 檔，和介面用名字對起來。
 
-（下一步）第三，會自己變化的申請單，叫做動態 SQL。這是今天的重點。
+（下一步）第三，會自己變化的領貨單，叫做動態 SQL。這是今天的重點。
 
 （下一步）第四，換了放法之後，程式哪裡要改。這次連 Dao 都不用改。
 -->
@@ -92,12 +92,12 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 貼在方法上的申請單，有三個麻煩
+# 貼在方法上的領貨單，有三個麻煩
 
 <v-clicks>
 
 - **太長**：SQL 一長，要用加號把好幾段字串接起來，很難讀
-- **不會變化**：老師查同學，有時只給名字、有時只給編號。一張寫死的申請單應付不了
+- **不會變化**：咖啡師查原物料，有時只給品名、有時只給編號。一張寫死的領貨單應付不了
 - **太分散**：SQL 散在每個方法上面，想一次檢查全部很不方便
 
 </v-clicks>
@@ -111,11 +111,11 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-貼在方法上的申請單，有三個麻煩。
+貼在方法上的領貨單，有三個麻煩。
 
 （下一步）第一，太長。SQL 一長，在 Java 裡要用加號把好幾段字串接起來，很難讀。
 
-（下一步）第二，不會變化。舉個例子：老師來查同學，有時候只給名字，有時候只給編號，有時候兩個都給。一張寫死的申請單應付不了這麼多種情況。
+（下一步）第二，不會變化。舉個例子：咖啡師來查原物料，有時候只給品名，有時候只給編號，有時候兩個都給。一張寫死的領貨單應付不了這麼多種情況。
 
 （下一步）第三，太分散。SQL 散在每個方法上面，想一次檢查全部很不方便。
 
@@ -126,7 +126,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 把故事對應到程式
 
-<Pairs left="教務處" right="程式" rows="form,申請單貼在方法上=code,Annotation 寫法：@Select、@Insert…|book,申請單收進一本範本夾=doc,XML Mapper：StudentMapper.xml|what,範本夾封面寫「這是誰的」=code,namespace：介面完整的名稱|doc,每張範本的編號=code,id：和介面的方法名稱一樣" />
+<Pairs left="咖啡店後場" right="程式" rows="form,領貨單貼在方法上=code,Annotation 寫法：@Select、@Insert…|book,領貨單收進一本範本夾=doc,XML Mapper：SupplyMapper.xml|what,範本夾封面寫「這是誰的」=code,namespace：介面完整的名稱|doc,每張範本的編號=code,id：和介面的方法名稱一樣" />
 
 <v-click>
 
@@ -139,9 +139,9 @@ class: flex flex-col justify-center items-center text-center
 <!--
 把故事對應到程式。
 
-（下一步）申請單貼在方法上，是前兩章的 Annotation 寫法。
+（下一步）領貨單貼在方法上，是前兩章的 Annotation 寫法。
 
-（下一步）申請單收進一本範本夾，是 XML Mapper。我們會建立一個 StudentMapper.xml。
+（下一步）領貨單收進一本範本夾，是 XML Mapper。我們會建立一個 SupplyMapper.xml。
 
 （下一步）範本夾的封面要寫清楚「這是誰的」。對應到 XML 裡的 namespace，寫的是介面完整的名稱。
 
@@ -193,9 +193,9 @@ mybatis.configuration.map-underscore-to-camel-case=true
 # Step 2：在 Eclipse 建立 XML 檔
 
 1. 在 `src/main/resources` 上按右鍵 → **New → Folder**，名稱填 `mappers`
-2. 在 `mappers` 資料夾上按右鍵 → **New → File**，檔名填 `StudentMapper.xml`
+2. 在 `mappers` 資料夾上按右鍵 → **New → File**，檔名填 `SupplyMapper.xml`
 3. 把下一頁的內容貼進去
-4. 把 `namespace` 改成你自己的 `package名稱.StudentMapper`
+4. 把 `namespace` 改成你自己的 `package名稱.SupplyMapper`
 
 <div class="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-gray-700 text-left">
 ⚠️ Eclipse 可能會在 XML 上顯示紅色的錯誤標記，那是它檢查不到格式定義檔，不影響執行。
@@ -206,11 +206,11 @@ mybatis.configuration.map-underscore-to-camel-case=true
 
 在 src/main/resources 上按右鍵，New，Folder，名稱填 mappers。
 
-在 mappers 資料夾上按右鍵，New，File，檔名填 StudentMapper.xml。
+在 mappers 資料夾上按右鍵，New，File，檔名填 SupplyMapper.xml。
 
 把下一頁的內容貼進去。
 
-再把 namespace 改成你自己的 package 名稱加上 StudentMapper。package 名稱可以打開 StudentMapper.java，看第一行就知道。
+再把 namespace 改成你自己的 package 名稱加上 SupplyMapper。package 名稱可以打開 SupplyMapper.java，看第一行就知道。
 
 提醒一下，Eclipse 可能會在 XML 上顯示紅色的錯誤標記。那是它檢查不到格式的定義檔，不影響執行，可以不用理它。
 -->
@@ -225,17 +225,17 @@ mybatis.configuration.map-underscore-to-camel-case=true
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.demo.StudentMapper">
-    <select id="findAll" resultType="com.example.demo.Student">
-        SELECT id, name FROM student
+<mapper namespace="com.example.demo.SupplyMapper">
+    <select id="findAll" resultType="com.example.demo.Supply">
+        SELECT id, name FROM supply
     </select>
 </mapper>
 ```
 
 - 前三行是固定的開頭，照抄就好
-- `<mapper namespace="…">`：封面，寫 `StudentMapper` 介面完整的名稱（包含 package）
+- `<mapper namespace="…">`：封面，寫 `SupplyMapper` 介面完整的名稱（包含 package）
 - `<select id="findAll" …>`：一張查詢的範本，`id` 要和方法名稱一樣；中間就是 SQL
-- `resultType`：查回來的每一列，要抄成哪一種資料卡
+- `resultType`：查回來的每一列，要抄成哪一種品項卡
 
 </CodeSteps>
 
@@ -244,11 +244,11 @@ mybatis.configuration.map-underscore-to-camel-case=true
 
 （下一步）前三行是固定的開頭，告訴大家這是一個 MyBatis 的 XML 檔。照抄就好。
 
-（下一步）mapper 這個標籤是封面。namespace 寫 StudentMapper 介面完整的名稱，包含 package。所有的範本都放在 mapper 的開頭和結尾之間。
+（下一步）mapper 這個標籤是封面。namespace 寫 SupplyMapper 介面完整的名稱，包含 package。所有的範本都放在 mapper 的開頭和結尾之間。
 
 （下一步）裡面的 select 是一張查詢的範本。id 是 findAll，要和介面裡的方法名稱一模一樣。標籤中間就是 SQL，可以自由換行。
 
-（下一步）resultType 是告訴 MyBatis：查回來的每一列，要抄成哪一種資料卡。這裡也要寫完整的名稱。就算方法回傳的是 List，這裡還是寫 Student。
+（下一步）resultType 是告訴 MyBatis：查回來的每一列，要抄成哪一種品項卡。這裡也要寫完整的名稱。就算方法回傳的是 List，這裡還是寫 Supply。
 -->
 
 ---
@@ -260,18 +260,18 @@ mybatis.configuration.map-underscore-to-camel-case=true
 ```java {1-8|10-15|all}
 // 之前：SQL 貼在方法上
 @Mapper
-public interface StudentMapper {
-    @Insert("INSERT INTO student(id, name) VALUES (#{id}, #{name})")
-    int insert(Student student);
-    @Select("SELECT id, name FROM student")
-    List<Student> findAll();
+public interface SupplyMapper {
+    @Insert("INSERT INTO supply(id, name) VALUES (#{id}, #{name})")
+    int insert(Supply supply);
+    @Select("SELECT id, name FROM supply")
+    List<Supply> findAll();
 }
 
 // 現在：SQL 搬到 XML，介面只留方法
 @Mapper
-public interface StudentMapper {
-    int insert(Student student);
-    List<Student> findAll();
+public interface SupplyMapper {
+    int insert(Supply supply);
+    List<Supply> findAll();
 }
 ```
 
@@ -298,20 +298,20 @@ SQL 搬到 XML 之後，介面要跟著改。
 <CodeSteps>
 
 ```xml {1-3|5-7|9-11|13-15|all}
-<insert id="insert" parameterType="com.example.demo.Student">
-    INSERT INTO student(id, name) VALUES (#{id}, #{name})
+<insert id="insert" parameterType="com.example.demo.Supply">
+    INSERT INTO supply(id, name) VALUES (#{id}, #{name})
 </insert>
 
-<update id="update" parameterType="com.example.demo.Student">
-    UPDATE student SET name = #{name} WHERE id = #{id}
+<update id="update" parameterType="com.example.demo.Supply">
+    UPDATE supply SET name = #{name} WHERE id = #{id}
 </update>
 
 <delete id="deleteById">
-    DELETE FROM student WHERE id = #{id}
+    DELETE FROM supply WHERE id = #{id}
 </delete>
 
-<select id="findById" resultType="com.example.demo.Student">
-    SELECT id, name FROM student WHERE id = #{id}
+<select id="findById" resultType="com.example.demo.Supply">
+    SELECT id, name FROM supply WHERE id = #{id}
 </select>
 ```
 
@@ -326,7 +326,7 @@ SQL 搬到 XML 之後，介面要跟著改。
 <!--
 新增、修改、刪除、查詢，各有一種標籤。
 
-（下一步）insert。parameterType 是傳進來的參數型別，這裡是 Student。空格一樣用 #{}。
+（下一步）insert。parameterType 是傳進來的參數型別，這裡是 Supply。空格一樣用 #{}。
 
 （下一步）update。寫法相同。
 
@@ -341,7 +341,7 @@ SQL 搬到 XML 之後，介面要跟著改。
 
 # 想一想
 
-<Poll question='介面裡的方法是 List&lt;Student&gt; findAll();，XML 裡對應的範本，id 應該寫什麼？' options="StudentMapper|findAll|Student|可以隨便取" answer="2" />
+<Poll question='介面裡的方法是 List&lt;Supply&gt; findAll();，XML 裡對應的範本，id 應該寫什麼？' options="SupplyMapper|findAll|Supply|可以隨便取" answer="2" />
 
 <!--
 確認一下。
@@ -376,13 +376,13 @@ class: flex flex-col justify-center items-center text-center
 <CodeSteps>
 
 ```xml {1-4|6-8|all}
-<resultMap id="studentResultMap" type="com.example.demo.Student">
+<resultMap id="studentResultMap" type="com.example.demo.Supply">
     <id     column="s_id"   property="id"/>
     <result column="s_name" property="name"/>
 </resultMap>
 
 <select id="findAll" resultMap="studentResultMap">
-    SELECT s_id, s_name FROM student
+    SELECT s_id, s_name FROM supply
 </select>
 ```
 
@@ -397,13 +397,13 @@ class: flex flex-col justify-center items-center text-center
 
 但是如果名字完全不一樣呢？例如資料表的欄位叫 s_id、s_name，變數叫 id、name。這時候要自己寫一份對照表。
 
-（下一步）這份對照表叫 resultMap。type 是要抄成哪一種資料卡。裡面每一行，column 是欄位名稱，property 是變數名稱。主鍵那一行用 id 標籤，其他用 result 標籤。
+（下一步）這份對照表叫 resultMap。type 是要抄成哪一種品項卡。裡面每一行，column 是欄位名稱，property 是變數名稱。主鍵那一行用 id 標籤，其他用 result 標籤。
 
 這其實就是第二十五章的 RowMapper，只是換成用 XML 寫。
 
 （下一步）查詢的時候，把 resultType 換成 resultMap，指向這份對照表的 id。
 
-（下一步）如果只是底線和駝峰的差別，用上一章那行設定就好，不用寫這個。我們的 student 表欄位名稱沒有問題，所以這一頁知道有這個寫法就可以。
+（下一步）如果只是底線和駝峰的差別，用上一章那行設定就好，不用寫這個。我們的 supply 表欄位名稱沒有問題，所以這一頁知道有這個寫法就可以。
 -->
 
 ---
@@ -412,7 +412,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 4
-# 會自己變化的申請單：動態 SQL
+# 會自己變化的領貨單：動態 SQL
 
 <!--
 接下來是今天的重點。
@@ -420,13 +420,13 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 一張申請單，四種情況
+# 一張領貨單，四種情況
 
-老師到教務處查同學。名字和編號，他可能**有給，也可能沒給**：
+咖啡師到後場查原物料。品名和編號，他可能**有給，也可能沒給**：
 
 <v-clicks>
 
-- 只給名字 → `SELECT … WHERE name = ?`
+- 只給品名 → `SELECT … WHERE name = ?`
 - 只給編號 → `SELECT … WHERE id = ?`
 - 兩個都給 → `SELECT … WHERE name = ? AND id = ?`
 - 都沒給 → `SELECT …`（查全部）
@@ -442,9 +442,9 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-老師到教務處查同學。名字和編號這兩個條件，他可能有給，也可能沒給。
+咖啡師到後場查原物料。品名和編號這兩個條件，他可能有給，也可能沒給。
 
-（下一步）只給名字，SQL 的條件只有 name。
+（下一步）只給品名，SQL 的條件只有 name。
 
 （下一步）只給編號，條件只有 id。
 
@@ -452,7 +452,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）都沒給，就沒有 WHERE，查全部。
 
-四種情況，要執行的 SQL 都不一樣。難道要寫四張申請單、四個方法嗎？
+四種情況，要執行的 SQL 都不一樣。難道要寫四張領貨單、四個方法嗎？
 
 （下一步）不用。我們可以在範本上註明：「有填這一格，才加這一句」。MyBatis 會依照實際傳進來的值，組出該執行的 SQL。這就是動態 SQL。
 -->
@@ -464,8 +464,8 @@ class: flex flex-col justify-center items-center text-center
 <CodeSteps>
 
 ```xml {2|4-6|7-9|3,10|all}
-<select id="findByCondition" resultType="com.example.demo.Student">
-    SELECT id, name FROM student
+<select id="findByCondition" resultType="com.example.demo.Supply">
+    SELECT id, name FROM supply
     <where>
         <if test="name != null">
             AND name = #{name}
@@ -477,8 +477,8 @@ class: flex flex-col justify-center items-center text-center
 </select>
 ```
 
-- 固定的部分：不管怎樣都要查 `student`
-- `<if test="name != null">`：有給名字，才加上這一句
+- 固定的部分：不管怎樣都要查 `supply`
+- `<if test="name != null">`：有給品名，才加上這一句
 - 有給編號，才加上這一句
 - `<where>`：裡面有條件時才補上 `WHERE`，並且自動去掉最前面多出來的 `AND`
 
@@ -487,9 +487,9 @@ class: flex flex-col justify-center items-center text-center
 <!--
 寫成 XML 是這樣。
 
-（下一步）第一行 SQL 是固定的部分，不管怎樣都要查 student。
+（下一步）第一行 SQL 是固定的部分，不管怎樣都要查 supply。
 
-（下一步）第一個 if。test 裡寫的是判斷的條件：name 不等於 null，也就是有給名字。條件成立，才會加上裡面那一句 AND name = #{name}。
+（下一步）第一個 if。test 裡寫的是判斷的條件：name 不等於 null，也就是有給品名。條件成立，才會加上裡面那一句 AND name = #{name}。
 
 （下一步）第二個 if 一樣：有給編號，才加上這一句。
 
@@ -500,12 +500,12 @@ class: flex flex-col justify-center items-center text-center
 
 # 想一想
 
-<Poll question="用上一頁的 findByCondition，只傳入 name=Judy，id 是 null。MyBatis 會執行哪一句？" options="SELECT id, name FROM student|SELECT id, name FROM student WHERE name = 'Judy'|SELECT id, name FROM student WHERE AND name = 'Judy'|SELECT id, name FROM student WHERE name = 'Judy' AND id = null" answer="2" />
+<Poll question="用上一頁的 findByCondition，只傳入 name=全脂牛奶，id 是 null。MyBatis 會執行哪一句？" options="SELECT id, name FROM supply|SELECT id, name FROM supply WHERE name = '全脂牛奶'|SELECT id, name FROM supply WHERE AND name = '全脂牛奶'|SELECT id, name FROM supply WHERE name = '全脂牛奶' AND id = null" answer="2" />
 
 <!--
 確認一下。
 
-用上一頁的 findByCondition，只傳入 name 是 Judy，id 是 null。MyBatis 會執行哪一句？
+用上一頁的 findByCondition，只傳入 name 是全脂牛奶，id 是 null。MyBatis 會執行哪一句？
 
 （等大家作答）
 
@@ -519,11 +519,11 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 # `<set>`：有填才更新
 
 ```xml
-<update id="updateSelective" parameterType="com.example.demo.Student">
-    UPDATE student
+<update id="updateSelective" parameterType="com.example.demo.Supply">
+    UPDATE supply
     <set>
         <if test="name != null">name = #{name},</if>
-        <if test="score != null">score = #{score},</if>
+        <if test="stock != null">stock = #{stock},</if>
     </set>
     WHERE id = #{id}
 </update>
@@ -531,7 +531,7 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 
 <v-clicks>
 
-- 只想改成績、不想動名字時，Body 只給 `score` 就好
+- 只想改庫存、不想動品名時，Body 只給 `stock` 就好
 - 沒給的欄位不會出現在 SQL 裡，原本的值不會被蓋成空的
 - `<set>`：自動補上 `SET`，並且去掉最後多出來的逗號
 
@@ -540,9 +540,9 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 <!--
 同樣的想法也可以用在修改。
 
-假設學生資料卡有名字和成績。有時候只想改成績，不想動名字。
+假設品項卡有品名和庫存。有時候只想改庫存，不想動品名。
 
-（下一步）用這個寫法，Body 只給 score 就好。
+（下一步）用這個寫法，Body 只給 stock 就好。
 
 （下一步）沒給的欄位，if 不成立，就不會出現在 SQL 裡。所以原本的值不會被蓋成空的。如果用寫死的 UPDATE，沒給的欄位會被改成 null，資料就不見了。
 
@@ -556,8 +556,8 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 <CodeSteps>
 
 ```xml {2-3|4-5,7|6|all}
-<select id="findByIds" resultType="com.example.demo.Student">
-    SELECT id, name FROM student
+<select id="findByIds" resultType="com.example.demo.Supply">
+    SELECT id, name FROM supply
     WHERE id IN
     <foreach collection="ids" item="id"
              open="(" separator="," close=")">
@@ -569,7 +569,7 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 - 目標是組出 `WHERE id IN (1, 2, 3)`
 - `<foreach>`：把一串值一個一個拿出來。`collection` 是那一串的名字，`item` 是每一個的暫時名字；`open`、`separator`、`close` 是開頭、中間、結尾要放的符號
 - 每拿到一個，就放一個空格 `#{id}`
-- 介面的方法：`List<Student> findByIds(@Param("ids") List<Integer> ids);`
+- 介面的方法：`List<Supply> findByIds(@Param("ids") List<Integer> ids);`
 
 </CodeSteps>
 
@@ -593,7 +593,7 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 
 ```xml
 <insert id="batchInsert">
-    INSERT INTO student(id, name) VALUES
+    INSERT INTO supply(id, name) VALUES
     <foreach collection="list" item="s" separator=",">
         (#{s.id}, #{s.name})
     </foreach>
@@ -602,21 +602,21 @@ name 有值，所以加上 name 的條件。id 是 null，那一句不會加。w
 
 <v-clicks>
 
-- 傳進來的是一串學生，每拿到一位就產生一組 `(編號, 名字)`，中間用逗號隔開
-- `#{s.id}`：`s` 是這一位學生，`s.id` 是他的編號
-- 組出來的是 `VALUES (2, 'Tom'), (3, 'Amy')`，一趟就全部新增
-- 介面的方法：`int batchInsert(@Param("list") List<Student> list);`
+- 傳進來的是一串原物料，每拿到一項就產生一組 `(編號, 品名)`，中間用逗號隔開
+- `#{s.id}`：`s` 是這一項原物料，`s.id` 是它的編號
+- 組出來的是 `VALUES (2, '燕麥奶'), (3, '焦糖糖漿')`，一趟就全部新增
+- 介面的方法：`int batchInsert(@Param("list") List<Supply> list);`
 
 </v-clicks>
 
 <!--
 foreach 也可以用在新增，一次新增很多筆。
 
-（下一步）傳進來的是一串學生。每拿到一位，就產生一組括號，裡面是編號和名字，中間用逗號隔開。
+（下一步）傳進來的是一串原物料。每拿到一項，就產生一組括號，裡面是編號和品名，中間用逗號隔開。
 
-（下一步）#{s.id} 的 s 是這一位學生，s.id 就是他的編號。
+（下一步）#{s.id} 的 s 是這一項原物料，s.id 就是它的編號。
 
-（下一步）最後組出來的 SQL 是 VALUES 後面接好幾組資料，一趟就全部新增。這和第二十四章「一疊申請單一次送」是同樣的目的。
+（下一步）最後組出來的 SQL 是 VALUES 後面接好幾組資料，一趟就全部新增。這和第二十四章「一疊領貨單一次送」是同樣的目的。
 
 （下一步）介面的方法一樣用 @Param 標上名字。
 -->
@@ -635,14 +635,14 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 這次連承辦人員都不用改
+# 這次連倉管都不用改
 
-<Pairs left="哪一層" right="SQL 搬到 XML 之後" sign="→" rows="clerk,櫃台：StudentController=ok,不用改|teacher,組長：StudentService=ok,不用改|staff,承辦人員：StudentDao=ok,不用改|doc,StudentMapper 介面=doc,只把方法上面的 @Insert、@Select 等拿掉" />
+<Pairs left="哪一層" right="SQL 搬到 XML 之後" sign="→" rows="clerk,櫃台：SupplyController=ok,不用改|teacher,店長：SupplyService=ok,不用改|staff,倉管：SupplyDao=ok,不用改|doc,SupplyMapper 介面=doc,只把方法上面的 @Insert、@Select 等拿掉" />
 
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 因為方法的名稱、參數、回傳型別都沒變。Dao 呼叫的還是 <code>studentMapper.insert(student)</code>，它不需要知道 SQL 放在哪。
+💡 因為方法的名稱、參數、回傳型別都沒變。Dao 呼叫的還是 <code>supplyMapper.insert(supply)</code>，它不需要知道 SQL 放在哪。
 </div>
 
 </v-click>
@@ -652,13 +652,13 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）櫃台，不用改。
 
-（下一步）組長，不用改。
+（下一步）店長，不用改。
 
-（下一步）承辦人員 StudentDao，這次也不用改。
+（下一步）倉管 SupplyDao，這次也不用改。
 
-（下一步）只有 StudentMapper 介面，把方法上面的 @Insert、@Select 這些標註拿掉。
+（下一步）只有 SupplyMapper 介面，把方法上面的 @Insert、@Select 這些標註拿掉。
 
-（下一步）原因就是剛才強調的：方法的名稱、參數、回傳型別都沒變。Dao 呼叫的還是 studentMapper.insert(student)，它不需要知道 SQL 是貼在方法上，還是收在範本夾裡。
+（下一步）原因就是剛才強調的：方法的名稱、參數、回傳型別都沒變。Dao 呼叫的還是 supplyMapper.insert(supply)，它不需要知道 SQL 是貼在方法上，還是收在範本夾裡。
 
 改完之後，用和前兩章完全一樣的方式測試新增、修改、刪除、查詢，結果應該一模一樣。
 -->
@@ -670,31 +670,31 @@ class: flex flex-col justify-center items-center text-center
 <CodeSteps>
 
 ```java {1-2|4-7|9-12|14-20|all}
-// StudentMapper
-List<Student> findByCondition(@Param("id") Integer id, @Param("name") String name);
+// SupplyMapper
+List<Supply> findByCondition(@Param("id") Integer id, @Param("name") String name);
 
-// StudentDao
-public List<Student> getStudentsByCondition(Integer id, String name) {
-    return studentMapper.findByCondition(id, name);
+// SupplyDao
+public List<Supply> getSuppliesByCondition(Integer id, String name) {
+    return supplyMapper.findByCondition(id, name);
 }
 
-// StudentService
-public List<Student> getStudentsByCondition(Integer id, String name) {
-    return studentDao.getStudentsByCondition(id, name);
+// SupplyService
+public List<Supply> getSuppliesByCondition(Integer id, String name) {
+    return supplyDao.getSuppliesByCondition(id, name);
 }
 
-// StudentController
-@GetMapping("/students/search-dynamic")
-public List<Student> getStudentsByCondition(
+// SupplyController
+@GetMapping("/supplies/search-dynamic")
+public List<Supply> getSuppliesByCondition(
         @RequestParam(name = "id", required = false) Integer id,
         @RequestParam(name = "name", required = false) String name) {
-    return studentService.getStudentsByCondition(id, name);
+    return supplyService.getSuppliesByCondition(id, name);
 }
 ```
 
 - 介面：補上方法，名稱要和 XML 的 `id` 一樣
-- 承辦人員：轉交給 `StudentMapper`
-- 組長：轉交給承辦人員
+- 倉管：轉交給 `SupplyMapper`
+- 店長：轉交給倉管
 - 櫃台：兩個參數都加 `required = false`，沒帶的就是 `null`
 
 </CodeSteps>
@@ -702,11 +702,11 @@ public List<Student> getStudentsByCondition(
 <!--
 剛才寫的 findByCondition，我們幫它接上三層，做成一個搜尋 API。
 
-（下一步）先在 StudentMapper 介面補上方法。名稱要和 XML 裡的 id 一樣，兩個參數用 @Param 標上名字。
+（下一步）先在 SupplyMapper 介面補上方法。名稱要和 XML 裡的 id 一樣，兩個參數用 @Param 標上名字。
 
-（下一步）承辦人員，轉交給 StudentMapper。
+（下一步）倉管，轉交給 SupplyMapper。
 
-（下一步）組長，轉交給承辦人員。
+（下一步）店長，轉交給倉管。
 
 （下一步）櫃台。重點在兩個 @RequestParam 後面都加了 required = false，意思是「這個參數可以不帶」。第十八章學過，不加的話，前端沒帶這個參數會收到 400 的錯誤。加了之後，沒帶的參數就是 null，剛好交給 XML 裡的 if 去判斷。
 -->
@@ -719,10 +719,10 @@ public List<Student> getStudentsByCondition(
 
 <v-clicks>
 
-- `GET /students/search-dynamic` → 沒有 `WHERE`，查全部
-- `GET /students/search-dynamic?name=Judy` → `WHERE name = ?`
-- `GET /students/search-dynamic?id=1` → `WHERE id = ?`
-- `GET /students/search-dynamic?id=1&name=Judy` → `WHERE name = ? AND id = ?`
+- `GET /supplies/search-dynamic` → 沒有 `WHERE`，查全部
+- `GET /supplies/search-dynamic?name=全脂牛奶` → `WHERE name = ?`
+- `GET /supplies/search-dynamic?id=1` → `WHERE id = ?`
+- `GET /supplies/search-dynamic?id=1&name=全脂牛奶` → `WHERE name = ? AND id = ?`
 
 </v-clicks>
 
@@ -782,14 +782,14 @@ public List<Student> getStudentsByCondition(
 
 ---
 
-# 複習：教務處對照表
+# 複習：後場對照表
 
-<Pairs left="教務處" right="程式" rows="book,申請單的範本夾=doc,XML Mapper（放在 resources/mappers）|what,封面：這是誰的=code,namespace = 介面完整的名稱|doc,範本的編號=code,id = 方法名稱|form,有填這一格，才加這一句=code,&lt;if&gt; 搭配 &lt;where&gt; 或 &lt;set&gt;|cabinet,一串值，一個一個列出來=code,&lt;foreach&gt;" />
+<Pairs left="咖啡店後場" right="程式" rows="book,領貨單的範本夾=doc,XML Mapper（放在 resources/mappers）|what,封面：這是誰的=code,namespace = 介面完整的名稱|doc,範本的編號=code,id = 方法名稱|form,有填這一格，才加這一句=code,&lt;if&gt; 搭配 &lt;where&gt; 或 &lt;set&gt;|cabinet,一串值，一個一個列出來=code,&lt;foreach&gt;" />
 
 <!--
 我們用一張圖複習今天的內容。
 
-（下一步）申請單的範本夾，是 XML Mapper。
+（下一步）領貨單的範本夾，是 XML Mapper。
 
 （下一步）封面寫這是誰的，是 namespace，等於介面完整的名稱。
 

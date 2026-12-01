@@ -3,16 +3,16 @@ import { computed } from 'vue'
 import { useFixedSteps } from '../lib/steps'
 import Art from './Art.vue'
 
-// ch32 story: giving a demerit means changing two books (student register: score -10,
-// demerit book: +1 record). mode="broken": the second step fails and the first one stays.
+// ch33 story (café back room): discarding expired milk means changing two books (stock ledger: -2 bottles,
+// waste book: +1 record). mode="broken": the second step fails and the first one stays.
 // mode="tx": both steps are one transaction, so the first one is rolled back.
 const props = defineProps<{ mode?: 'broken' | 'tx' }>()
 const tx = computed(() => props.mode === 'tx')
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
 const captions = computed(() => tx.value
-  ? ['組長先說好：這兩件事算「同一件」', '第一件：學籍簿扣 10 分（先用鉛筆寫）', '第二件：寫記過簿的時候出錯了', '因為算同一件，第一件也擦掉：分數回到 80']
-  : ['小明遲到要記過。教務處要改兩本簿子', '第一件：學籍簿扣 10 分，成功', '第二件：寫記過簿的時候出錯了', '結果：分數被扣了，記過簿卻沒有紀錄。兩本簿子對不起來'])
+  ? ['店長先說好：這兩件事算「同一件」', '第一件：庫存簿扣 2 瓶（先用鉛筆寫）', '第二件：寫報廢簿的時候出錯了', '因為算同一件，第一件也擦掉：庫存回到 10 瓶']
+  : ['2 瓶全脂牛奶過期要報廢。後場要改兩本簿子', '第一件：庫存簿扣 2 瓶，成功', '第二件：寫報廢簿的時候出錯了', '結果：庫存被扣了，報廢簿卻沒有紀錄。兩本簿子對不起來'])
 const rolled = computed(() => tx.value && at(3))
 </script>
 
@@ -20,18 +20,18 @@ const rolled = computed(() => tx.value && at(3))
   <div class="anim-stage two-books" :class="{ tx }">
     <i v-if="tx" class="frame"><em>同一筆交易</em></i>
     <div class="book b1" :class="{ hot: live && local === 1, bad: !tx && at(3), back: rolled }">
-      <h4><Art name="book" size="28" />學籍簿</h4>
-      <p>小明的分數</p>
-      <b><s v-if="at(1) && !rolled">80</s><span>{{ at(1) && !rolled ? 70 : 80 }}</span></b>
-      <small :class="{ off: !at(1) }">{{ rolled ? '已復原' : tx ? '扣 10 分（鉛筆）' : '扣 10 分 ✓' }}</small>
+      <h4><Art name="book" size="28" />庫存簿</h4>
+      <p>全脂牛奶的庫存</p>
+      <b><s v-if="at(1) && !rolled">10</s><span>{{ at(1) && !rolled ? 8 : 10 }}</span></b>
+      <small :class="{ off: !at(1) }">{{ rolled ? '已復原' : tx ? '扣 2 瓶（鉛筆）' : '扣 2 瓶 ✓' }}</small>
     </div>
     <div class="book b2" :class="{ hot: live && local === 2, bad: at(2) }">
-      <h4><Art name="book" size="28" />記過簿</h4>
-      <p>小明的記過紀錄</p>
+      <h4><Art name="book" size="28" />報廢簿</h4>
+      <p>全脂牛奶的報廢紀錄</p>
       <b><span>0 筆</span></b>
       <small :class="{ off: !at(2) }">寫入失敗 ✗</small>
     </div>
-    <div class="who"><Art :name="tx ? 'teacher' : 'staff'" size="64" /><span>{{ tx ? '組長' : '承辦人員' }}</span></div>
+    <div class="who"><Art :name="tx ? 'teacher' : 'staff'" size="64" /><span>{{ tx ? '店長' : '倉管' }}</span></div>
     <p class="caption"><span>{{ local + 1 }}</span>{{ captions[local] }}</p>
   </div>
 </template>
