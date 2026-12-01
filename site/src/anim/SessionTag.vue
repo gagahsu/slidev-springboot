@@ -8,7 +8,7 @@ import Art from './Art.vue'
 defineProps<{ terms?: boolean }>()
 const { local, live } = useFixedSteps(3)
 const at = (n: number) => !live.value || local.value >= n
-const captions = ['阿哲 第一次來，告訴櫃台「我是阿哲」', '櫃台在後面開一格置物櫃，把「這位是阿哲」放進去', '櫃台發一張號碼牌給阿哲，上面只有置物櫃的號碼', '之後阿哲每次來都出示號碼牌，櫃台打開那一格，就知道他是誰']
+const captions = ['阿哲第一次來，告訴櫃台「我是阿哲」', '櫃台在後面開一格置物櫃，把「這位是阿哲」放進去', '櫃台發一張號碼牌給阿哲，上面只有置物櫃的號碼', '之後阿哲每次來都出示號碼牌，櫃台打開那一格，就知道他是誰']
 </script>
 
 <template>
@@ -18,7 +18,7 @@ const captions = ['阿哲 第一次來，告訴櫃台「我是阿哲」', '櫃�
       <b>阿哲<em v-if="terms">瀏覽器</em></b>
       <div class="tag" :class="{ off: !at(2) }"><Art name="card" size="22" /><span>A7</span><em v-if="terms">Cookie：JSESSIONID</em></div>
     </div>
-    <div class="say s1" :class="{ off: at(3) }">我是 阿哲<em v-if="terms">POST /session/login</em></div>
+    <div class="say s1" :class="{ off: at(3) }">我是阿哲<em v-if="terms">POST /session/login</em></div>
     <div class="say s2" :class="{ off: !at(3) }">（出示號碼牌 A7）<em v-if="terms">每次請求自動帶上 Cookie</em></div>
     <div class="desk">
       <Art name="clerk" size="78" />

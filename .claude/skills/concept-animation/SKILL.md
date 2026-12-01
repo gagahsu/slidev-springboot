@@ -14,7 +14,7 @@ description: 把教材裡難懂的觀念改成「一步一步會動的示意動�
 
 1. 使用者指定的章節（`courses/<course>/NN-*.md`）：整章讀過，找出要改的那幾頁與前後文。
 2. `CLAUDE.md` 的「Site internals」動畫元件清單：**先找能重用或擴充的元件**（`<Flow>`、`<CodeSteps>`、`<Pairs>`、各故事元件、`<CafeStack>`），不要重做已有的東西。
-3. 這一章屬於哪個單元故事（CLAUDE.md「Chapter rewrite for beginners」：Spring Boot 單元 1 小明列印、單元 2 手搖飲、單元 3–6 教務處、單元 7 與各課專題 = 轉角咖啡 `specs/CAFE-SPEC.md` / `specs/SHOP-SPEC.md`）。動畫裡的角色、資料、名字**跟著該章既有的故事與範例資料**，不要另起一個新故事。
+3. 這一章屬於哪個單元故事（CLAUDE.md「Chapter rewrite for beginners」：Spring Boot 單元 1 小明列印、單元 2 手搖飲、單元 3–6 轉角咖啡後場（倉庫、倉管、店長）、單元 7 與各課專題 = 轉角咖啡 `specs/CAFE-SPEC.md` / `specs/SHOP-SPEC.md`）。動畫裡的角色、資料、名字**跟著該章既有的故事與範例資料**，不要另起一個新故事。
 
 ## 1. 判斷值不值得做
 
@@ -107,6 +107,6 @@ description: 把教材裡難懂的觀念改成「一步一步會動的示意動�
 - 一步改好幾件事（訊息移動＋表格變＋畫面重排同時發生）→ 拆成兩步。
 - 最後一步停在錯誤畫面 → 列印與預覽看起來像系統壞了。
 - 範例資料跟該章其他頁、spec 或 seed.sql 對不上（品名、價格、編號）。
-- 在動畫裡換了故事角色（教務處章節突然出現咖啡店）。
+- 在動畫裡換了故事角色（例如手搖飲店的章節突然出現小明列印）。
 - 長字串（SQL、JSON）讓小卡超出舞台，或在窄區塊裡把標題擠成直排。
 - 忘了 `prefers-reduced-motion`：一律透過 `animated()` 判斷，不要自己呼叫 `animate` 而不檢查。
