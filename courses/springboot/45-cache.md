@@ -212,13 +212,13 @@ class: flex flex-col justify-center items-center text-center
 implementation 'org.springframework.boot:spring-boot-starter-cache'
 ```
 
-**二、打開功能**（`SchoolApplication`）：
+**二、打開功能**（`BackroomApplication`）：
 
 ```java {3}
 @SpringBootApplication
 @EnableScheduling
 @EnableCaching
-public class SchoolApplication { … }
+public class BackroomApplication { … }
 ```
 
 <v-clicks>

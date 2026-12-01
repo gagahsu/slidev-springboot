@@ -211,7 +211,7 @@ com.example.backroom
 ├── entity          庫存簿正本（PO）
 ├── dto             登記單、庫存報表（DTO）
 ├── vo              不能改的值（VO）
-└── SchoolApplication.java
+└── BackroomApplication.java
 ```
 
 <v-clicks>
@@ -234,7 +234,7 @@ com.example.backroom
 
 （下一步）分了資料夾之後，有一件事要注意。不同資料夾的類別互相使用的時候，要 import。不用自己打，在 Eclipse 按 Ctrl + Shift + O，它會自動補上。今天的投影片為了節省空間，import 都省略了。
 
-SchoolApplication.java 是專案的啟動類別，留在最外層不要動。Spring 會從它所在的位置往下掃描所有的資料夾。
+BackroomApplication.java 是專案的啟動類別，留在最外層不要動。Spring 會從它所在的位置往下掃描所有的資料夾。
 -->
 
 ---

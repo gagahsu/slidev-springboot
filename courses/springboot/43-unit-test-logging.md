@@ -94,13 +94,13 @@ class: flex flex-col justify-center items-center text-center
 
 # 改了一個小地方
 
-後場調整了等第的規定：「70 分以上是 C」改成「60 分以上是 C」。
+後場調整了庫存狀態的規定：「10 瓶以上算充足」改成「20 瓶以上算充足」。
 
 <v-clicks>
 
-- 店長改完，自己拿一張 65 分的成績單試了一下，沒問題，就上路了
-- 隔天發現：90 分的同學等第變成 C 了
-- 原來改的時候，不小心動到了判斷的順序
+- 店長改完，自己拿 15 瓶試了一下，顯示偏低，沒問題，就上路了
+- 隔天發現：倉庫裡已經 0 瓶的牛奶，報表上寫「偏低」，沒有人去叫貨
+- 原來改的時候，不小心動到了「缺貨」那一行
 
 </v-clicks>
 
@@ -113,13 +113,13 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-後場調整了等第的規定。原本 70 分以上是 C，現在改成 60 分以上是 C。
+後場調整了庫存狀態的規定。原本 10 瓶以上算充足，現在改成 20 瓶以上才算充足。
 
-（下一步）店長改完，自己拿一張 65 分的成績單試了一下。等第是 C，沒問題。就上路了。
+（下一步）店長改完，自己拿 15 瓶試了一下。顯示偏低，沒問題。就上路了。
 
-（下一步）隔天發現，90 分的同學，等第變成 C 了。
+（下一步）隔天發現，倉庫裡已經 0 瓶的牛奶，報表上寫的是偏低，不是缺貨。所以沒有人去叫貨。
 
-（下一步）原來改的時候，不小心動到了判斷的順序。
+（下一步）原來改的時候，不小心動到了「缺貨」那一行。
 
 （下一步）問題出在哪裡？店長只試了這次改的地方，沒有試原本就會動的地方。程式越大，改一處壞另一處的機會越高。而且每改一次，就要用 Postman 把所有功能重新試一遍，根本試不完。
 -->
@@ -128,7 +128,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 後場的做法：一份演練清單
 
-<Pairs left="用手試" right="演練清單" sign="vs" rows="you,想到什麼試什麼=doc,每一種情況都寫下來：95 分應該是 A…|no,每次都要人來做，很慢=ok,交給機器照著跑，幾秒鐘跑完|what,改完之後，容易漏掉舊的情況=ok,每次改完全部重跑，舊的情況也會檢查到" />
+<Pairs left="用手試" right="演練清單" sign="vs" rows="you,想到什麼試什麼=doc,每一種情況都寫下來：25 瓶應該是充足…|no,每次都要人來做，很慢=ok,交給機器照著跑，幾秒鐘跑完|what,改完之後，容易漏掉舊的情況=ok,每次改完全部重跑，舊的情況也會檢查到" />
 
 <v-click>
 
@@ -141,7 +141,7 @@ class: flex flex-col justify-center items-center text-center
 <!--
 後場後來的做法，是準備一份演練清單。
 
-（下一步）用手試，是想到什麼試什麼。演練清單是把每一種情況都寫下來：95 分應該是 A，85 分應該是 B，以此類推。
+（下一步）用手試，是想到什麼試什麼。演練清單是把每一種情況都寫下來：25 瓶應該是充足，5 瓶應該是偏低，0 瓶應該是缺貨。
 
 （下一步）用手試，每次都要人來做，很慢。演練清單交給機器照著跑，幾秒鐘就跑完。
 
@@ -226,16 +226,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class StockVOTest {
 
     @Test
-    void stock85_gradeIsB() {
+    void stock85_levelIsEnough() {
         StockVO stock = new StockVO(85);
-        String grade = stock.getStockLevel();
-        assertEquals("B", grade);
+        String level = stock.getStockLevel();
+        assertEquals("充足", level);
     }
 }
 ```
 
 - `@Test`：這個方法是一個測試。方法沒有回傳值、沒有參數
-- 三個步驟：**準備**（建立 85 分）→ **執行**（問等第）→ **檢查**（應該是 B）
+- 三個步驟：**準備**（建立 85 瓶）→ **執行**（問庫存狀態）→ **檢查**（應該是充足）
 - `assertEquals(預期的值, 實際的值)`：兩個不一樣，測試就失敗
 
 <!--
@@ -247,9 +247,9 @@ class StockVOTest {
 
 （下一步）類別的名字是 StockVOTest。測試的類別不用加 public。
 
-（下一步）方法上面加 @Test，告訴 JUnit 這個方法是一個測試。測試的方法沒有回傳值，也沒有參數。方法的名字建議寫出「什麼情況、預期什麼結果」，這裡是「85 分，等第是 B」。
+（下一步）方法上面加 @Test，告訴 JUnit 這個方法是一個測試。測試的方法沒有回傳值，也沒有參數。方法的名字建議寫出「什麼情況、預期什麼結果」，這裡是「85 瓶，狀態是充足」。
 
-（下一步）方法的內容分三個步驟。前兩行：準備，建立一個 85 分的 StockVO；執行，問它等第是什麼。
+（下一步）方法的內容分三個步驟。前兩行：準備，建立一個 85 瓶的 StockVO；執行，問它的庫存狀態是什麼。
 
 （下一步）第三行：檢查。assertEquals 有兩個參數，前面是預期的值，後面是實際的值。兩個一樣，測試通過。不一樣，測試失敗。assert 是「斷言」的意思：我斷定結果一定是這樣。
 
@@ -265,7 +265,7 @@ class StockVOTest {
 <v-clicks>
 
 - Eclipse 會打開 JUnit 視窗。**綠色**的橫條：全部通過
-- 把 `"B"` 故意改成 `"A"` 再跑一次 → **紅色**的橫條，並且告訴你：`expected: <A> but was: <B>`
+- 把 `"充足"` 故意改成 `"偏低"` 再跑一次 → **紅色**的橫條，並且告訴你：`expected: <偏低> but was: <充足>`
 - 不用啟動 Spring Boot、不用開 Postman，一秒鐘就跑完
 
 </v-clicks>
@@ -283,11 +283,11 @@ class StockVOTest {
 
 （下一步）Eclipse 會打開一個 JUnit 視窗。看到綠色的橫條，代表全部通過。
 
-（下一步）我們故意把預期的值從 B 改成 A，再跑一次。這次是紅色的橫條。下面會告訴你：預期是 A，但實際是 B。
+（下一步）我們故意把預期的值從充足改成偏低，再跑一次。這次是紅色的橫條。下面會告訴你：預期是偏低，但實際是充足。
 
 （下一步）請注意，我們沒有啟動 Spring Boot，也沒有開 Postman。一秒鐘就跑完了。
 
-（下一步）紅色不是壞事。它代表程式的行為和你預期的不一樣，而且是在上線之前就知道。記得把預期的值改回 B。
+（下一步）紅色不是壞事。它代表程式的行為和你預期的不一樣，而且是在上線之前就知道。記得把預期的值改回充足。
 -->
 
 ---
@@ -296,35 +296,35 @@ class StockVOTest {
 
 ```java {1-4|6-9|11-14}
 @Test
-void stock90_gradeIsA() {
-    assertEquals("A", new StockVO(90).getStockLevel());
+void stock20_levelIsEnough() {
+    assertEquals("充足", new StockVO(20).getStockLevel());
 }
 
 @Test
-void stock69_gradeIsF() {
-    assertEquals("F", new StockVO(69).getStockLevel());
+void stock0_levelIsOut() {
+    assertEquals("缺貨", new StockVO(0).getStockLevel());
 }
 
 @Test
-void stock200_throwsException() {
-    assertThrows(IllegalArgumentException.class, () -> new StockVO(200));
+void stock2000_throwsException() {
+    assertThrows(IllegalArgumentException.class, () -> new StockVO(2000));
 }
 ```
 
-- 一個情況寫一個測試方法。特別要測**邊界**：剛好 90、剛好 69
+- 一個情況寫一個測試方法。特別要測**邊界**：剛好 20、剛好 0
 - `assertThrows(例外的類別, () -> 要執行的程式)`：這段程式**應該要丟出**這種例外
 - `() -> …` 是把一段程式包起來，交給 `assertThrows` 去執行
 
 <!--
 一個測試不夠。我們多寫幾種情況。
 
-（下一步）90 分，等第應該是 A。
+（下一步）20 瓶，應該是充足。
 
-（下一步）69 分，等第應該是 F。
+（下一步）0 瓶，應該是缺貨。開頭故事裡出錯的，就是這一種。
 
-測試的時候，特別要測邊界。規定是 90 分以上是 A，那剛好 90 分算不算？這種地方最容易寫錯。
+測試的時候，特別要測邊界。規定是 20 瓶以上算充足，那剛好 20 瓶算不算？這種地方最容易寫錯。
 
-（下一步）第三個測試不太一樣。200 分是不合法的，我們預期它會丟出例外。這種情況用 assertThrows。第一個參數是預期的例外類別。第二個參數是要執行的程式。
+（下一步）第三個測試不太一樣。2000 瓶超過上限，是不合法的，我們預期它會丟出例外。這種情況用 assertThrows。第一個參數是預期的例外類別。第二個參數是要執行的程式。
 
 這裡有一個新的寫法：括號、箭頭。它的意思是把後面那一段程式包起來，交給 assertThrows 去執行。assertThrows 會幫我們執行它，然後看它有沒有丟出指定的例外。有丟，測試通過。沒丟，測試失敗。
 
@@ -453,26 +453,26 @@ void getSupplyById_found() {
     SupplyResponse res = supplyService.getSupplyById(1);
 
     assertEquals("全脂牛奶", res.getName());
-    assertEquals("B", res.getStockLevel());
+    assertEquals("充足", res.getStockLevel());
 }
 ```
 
 - `when(…).thenReturn(…)`：**當**有人呼叫 `findById(1)`，**就回傳**這個信封
 - 這是劇本。上面要加 `import static org.mockito.Mockito.*;`
-- 檢查的是店長做的事：有沒有把 PO 正確抄成成績單、等第有沒有算對
+- 檢查的是店長做的事：有沒有把 PO 正確抄成庫存報表、庫存狀態有沒有算對
 
 <!--
 接著寫測試方法。
 
-（下一步）準備。先做一個 PO：1 號、全脂牛奶、85 分。
+（下一步）準備。先做一個 PO：1 號、全脂牛奶、85 瓶。
 
 （下一步）給替身劇本。when 括號裡寫「什麼情況」，thenReturn 括號裡寫「回傳什麼」。合起來是：當有人呼叫 findById(1) 的時候，就回傳這個裝著 PO 的信封。Optional.of 是把東西裝進信封。when 這個方法要在檔案最上面加一行 import static，內容寫在投影片上。
 
 （下一步）執行。呼叫真正的店長的 getSupplyById(1)。店長會去問倉管，而倉管是替身，會照劇本回答。
 
-（下一步）檢查。成績單上的名字應該是全脂牛奶，等第應該是 B。
+（下一步）檢查。庫存報表上的品名應該是全脂牛奶，狀態應該是充足。
 
-（下一步）整個過程沒有用到資料庫。我們檢查的是店長做的事：有沒有把 PO 正確抄成成績單、等第有沒有算對。
+（下一步）整個過程沒有用到資料庫。我們檢查的是店長做的事：有沒有把 PO 正確抄成庫存報表、庫存狀態有沒有算對。
 -->
 
 ---
@@ -536,7 +536,7 @@ Mockito 常用的寫法整理在這裡。
 
 <v-clicks>
 
-- 專案裡原本就有一個 `SchoolApplicationTests`，上面有 `@SpringBootTest`
+- 專案裡原本就有一個 `BackroomApplicationTests`，上面有 `@SpringBootTest`
 - `@SpringBootTest`：測試時把**整個** Spring Boot 啟動起來（包含連資料庫）。最接近真實，但是慢
 - `@WebMvcTest(SupplyController.class)`：只啟動 Controller 這一層，搭配 `MockMvc` 模擬發請求、`@MockitoBean` 做 Service 的替身
 - 這類同時檢查好幾個部分的測試，叫做**整合測試**
@@ -554,7 +554,7 @@ Mockito 常用的寫法整理在這裡。
 <!--
 這一頁是補充。
 
-（下一步）專案裡原本就有一個測試，叫做 SchoolApplicationTests，上面有 @SpringBootTest。它是建立專案的時候自動產生的。
+（下一步）專案裡原本就有一個測試，叫做 BackroomApplicationTests，上面有 @SpringBootTest。它是建立專案的時候自動產生的。
 
 （下一步）@SpringBootTest 的意思是：測試的時候，把整個 Spring Boot 啟動起來，包含連資料庫。它最接近真實的情況，但是慢，而且資料庫沒開就會失敗。
 
@@ -589,7 +589,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 4
-# 值班日誌：Log
+# 進出紀錄本：Log
 
 <!--
 接下來是今天的第二個主題。
@@ -603,16 +603,16 @@ class: flex flex-col justify-center items-center text-center
 
 - 開發的時候出錯，我們就坐在電腦前，可以馬上看、馬上試
 - 程式上線之後，它在遠方的機器上自己跑。半夜出錯，沒有人看到
-- 隔天有人來問：「昨天晚上我新增的同學怎麼不見了？」
+- 隔天店長來問：「昨天晚上我登記的燕麥奶怎麼不見了？」
 
 </v-clicks>
 
 <v-click>
 
-後場的做法是寫**值班日誌**：幾點、誰、辦了什麼、結果如何。出事的時候翻日誌，就能還原經過。
+倉庫的做法是寫**進出紀錄本**：幾點、誰、辦了什麼、結果如何。出事的時候翻日誌，就能還原經過。
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-💡 程式的值班日誌叫做 <b>Log</b>（日誌）。它是上線之後，了解程式發生什麼事最主要的依據。
+💡 程式的進出紀錄本叫做 <b>Log</b>（日誌）。它是上線之後，了解程式發生什麼事最主要的依據。
 </div>
 
 </v-click>
@@ -624,11 +624,11 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）程式上線之後，它在遠方的機器上自己跑。半夜出錯，沒有人看到。
 
-（下一步）隔天有人來問：昨天晚上我新增的同學怎麼不見了？我們要怎麼知道昨天晚上發生了什麼？
+（下一步）隔天店長來問：昨天晚上我登記的燕麥奶怎麼不見了？我們要怎麼知道昨天晚上發生了什麼？
 
-（下一步）後場的做法是寫值班日誌。幾點、誰、辦了什麼、結果如何，都記下來。出事的時候翻日誌，就能還原經過。
+（下一步）倉庫的做法是寫進出紀錄本。幾點、誰、辦了什麼、結果如何，都記下來。出事的時候翻日誌，就能還原經過。
 
-程式的值班日誌叫做 Log，中文是日誌。它是上線之後，了解程式發生什麼事最主要的依據。
+程式的進出紀錄本叫做 Log，中文是日誌。它是上線之後，了解程式發生什麼事最主要的依據。
 
 其實我們每天都在看 Log。Spring Boot 啟動的時候，console 印出來的那一大串，就是 Spring 自己寫的日誌。
 -->
@@ -644,10 +644,10 @@ public class SupplyService {
             LoggerFactory.getLogger(SupplyService.class);
 
     public SupplyResponse createSupply(CreateSupplyRequest req) {
-        log.debug("準備新增學生，name={}, stock={}", req.getName(), req.getStock());
+        log.debug("準備新增原物料，name={}, stock={}", req.getName(), req.getStock());
         // …（中間不變）
         Supply saved = supplyRepository.save(po);
-        log.info("學生新增成功，id={}", saved.getId());
+        log.info("原物料新增成功，id={}", saved.getId());
         return toResponse(saved);
     }
 }
@@ -661,7 +661,7 @@ public class SupplyService {
 
 （下一步）先在類別的最上面加這兩行，準備一本屬於這個類別的日誌。這是固定的寫法，只有最後括號裡的類別名稱要換成自己的。import 的時候要注意，Logger 和 LoggerFactory 都請選 org.slf4j 開頭的。
 
-（下一步）然後在想記錄的地方寫 log 點什麼。這一行是 log.debug，記下準備新增的學生姓名和成績。
+（下一步）然後在想記錄的地方寫 log 點什麼。這一行是 log.debug，記下準備新增的品名和庫存。
 
 （下一步）這一行是 log.info，記下新增成功，還有新的編號。
 
@@ -731,7 +731,7 @@ Lombok 的 `@Slf4j` 會自動幫我們準備好 `log`。
 </v-click>
 
 <!--
-值班日誌不可能什麼都記，不然重要的事會被淹沒。所以日誌分成五個等級，由輕到重。
+進出紀錄本不可能什麼都記，不然重要的事會被淹沒。所以日誌分成五個等級，由輕到重。
 
 （下一步）TRACE。最瑣碎的細節，很少用。
 
@@ -793,7 +793,7 @@ logging.file.name=logs/backroom.log
 
 （下一步）第四行，logging.file.name，指定一個檔案。加了之後，日誌除了印在 console，也會寫進專案資料夾底下的 logs/backroom.log。
 
-重新啟動，新增一位同學。console 會多出兩行我們寫的日誌，前面有時間、等級、類別名稱。再打開 logs 資料夾，可以看到同樣的內容。在 Eclipse 的專案上按 F5 重新整理，才看得到新的資料夾。
+重新啟動，新增一項原物料。console 會多出兩行我們寫的日誌，前面有時間、等級、類別名稱。再打開 logs 資料夾，可以看到同樣的內容。在 Eclipse 的專案上按 F5 重新整理，才看得到新的資料夾。
 -->
 
 ---
@@ -807,7 +807,7 @@ logging.logback.rollingpolicy.max-history=7
 
 <v-clicks>
 
-- 值班日誌寫滿一本，就換一本新的；太舊的就銷毀
+- 進出紀錄本寫滿一本，就換一本新的；太舊的就銷毀
 - `max-file-size`：一個檔案最大多少，超過就換新檔
 - `max-history`：舊的檔案保留幾天
 - 上線的環境建議用 `INFO`。開 `DEBUG` 日誌量會非常大，佔空間也拖慢速度
@@ -817,7 +817,7 @@ logging.logback.rollingpolicy.max-history=7
 <!--
 最後一個補充。日誌檔不能無限長大。
 
-（下一步）值班日誌寫滿一本，就換一本新的。太舊的就銷毀。
+（下一步）進出紀錄本寫滿一本，就換一本新的。太舊的就銷毀。
 
 （下一步）max-file-size，一個檔案最大多少。超過就換一個新檔，舊的會被改名收起來。
 
@@ -867,7 +867,7 @@ class: flex flex-col justify-center items-center text-center
 <v-clicks>
 
 - **找不到**：劇本讓 `findById(99)` 回傳空的信封 → 預期 `updateSupply(99, req)` 回傳 `null`
-- **成績不合法**：劇本讓 `findById(1)` 回傳一位同學，`req` 的成績是 `200` → 預期丟出 `IllegalArgumentException`
+- **庫存不合法**：劇本讓 `findById(1)` 回傳一項原物料，`req` 的庫存是 `2000` → 預期丟出 `IllegalArgumentException`
 
 </v-clicks>
 
@@ -884,7 +884,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）第一個，找不到的情況。劇本讓 findById(99) 回傳空的信封。預期 updateSupply(99, req) 回傳 null。
 
-（下一步）第二個，成績不合法的情況。劇本讓 findById(1) 回傳一位同學。req 的成績設成 200。預期會丟出 IllegalArgumentException。
+（下一步）第二個，庫存不合法的情況。劇本讓 findById(1) 回傳一項原物料。req 的庫存設成 2000。預期會丟出 IllegalArgumentException。
 
 （下一步）兩個都是綠色才算完成。提示：req 是 new 一個 CreateSupplyRequest 之後，用 setter 設定內容。
 
@@ -909,7 +909,7 @@ void updateSupply_notFound() {
 void updateSupply_invalidStock() {
     when(supplyRepository.findById(1)).thenReturn(Optional.of(new Supply()));
     CreateSupplyRequest req = new CreateSupplyRequest();
-    req.setName("全脂牛奶"); req.setStock(200);
+    req.setName("全脂牛奶"); req.setStock(2000);
 
     assertThrows(IllegalArgumentException.class,
             () -> supplyService.updateSupply(1, req));
@@ -921,9 +921,9 @@ void updateSupply_invalidStock() {
 
 第一個測試。劇本是回傳空的信封。準備一個 req。呼叫 updateSupply，用 assertNull 檢查結果是 null。
 
-第二個測試。劇本是回傳一個裝著 Supply 的信封，內容不重要，所以直接 new 一個空的。req 的成績設成 200。用 assertThrows 檢查會丟出 IllegalArgumentException。
+第二個測試。劇本是回傳一個裝著 Supply 的信封，內容不重要，所以直接 new 一個空的。req 的庫存設成 2000。用 assertThrows 檢查會丟出 IllegalArgumentException。
 
-第二個測試其實還可以多檢查一件事：成績不合法的時候，店長不應該存檔。可以再加一行 verify(supplyRepository, never()).save(any())，意思是「save 從來沒有被呼叫過」。有興趣的同學可以試試看。
+第二個測試其實還可以多檢查一件事：庫存不合法的時候，店長不應該存檔。可以再加一行 verify(supplyRepository, never()).save(any())，意思是「save 從來沒有被呼叫過」。有興趣的人可以試試看。
 -->
 
 ---
@@ -931,23 +931,23 @@ void updateSupply_invalidStock() {
 # 練習 2：幫刪除和查詢加上日誌
 
 1. 在 `SupplyService` 準備好 `log`（自己寫兩行，或用 `@Slf4j`）
-2. `getSupplyById()`：查不到的時候，寫一筆 **WARN**：「查不到學生，id=…」
-3. `deleteSupply()`：刪除之後，寫一筆 **INFO**：「已刪除學生，id=…」
+2. `getSupplyById()`：查不到的時候，寫一筆 **WARN**：「查不到原物料，id=…」
+3. `deleteSupply()`：刪除之後，寫一筆 **INFO**：「已刪除原物料，id=…」
 4. `application.properties`：`service` 資料夾調成 `DEBUG`，並且輸出到 `logs/backroom.log`
-5. 用 Postman 查一個不存在的編號、刪除一位同學，確認 console 和檔案裡都有紀錄
+5. 用 Postman 查一個不存在的編號、刪除一項原物料，確認 console 和檔案裡都有紀錄
 
 <!--
 練習二，日誌。
 
 第一，在 SupplyService 準備好 log。可以自己寫那兩行，或是用 @Slf4j。
 
-第二，getSupplyById 查不到的時候，寫一筆 WARN，內容是「查不到學生」加上編號。
+第二，getSupplyById 查不到的時候，寫一筆 WARN，內容是「查不到原物料」加上編號。
 
-第三，deleteSupply 刪除之後，寫一筆 INFO，內容是「已刪除學生」加上編號。
+第三，deleteSupply 刪除之後，寫一筆 INFO，內容是「已刪除原物料」加上編號。
 
 第四，在 application.properties 把 service 資料夾調成 DEBUG，並且輸出到 logs/backroom.log。
 
-第五，用 Postman 查一個不存在的編號，再刪除一位同學。確認 console 和檔案裡都有紀錄。
+第五，用 Postman 查一個不存在的編號，再刪除一項原物料。確認 console 和檔案裡都有紀錄。
 
 請先暫停，自己試試看。
 -->
@@ -960,7 +960,7 @@ void updateSupply_invalidStock() {
 public SupplyResponse getSupplyById(Integer id) {
     Supply po = supplyRepository.findById(id).orElse(null);
     if (po == null) {
-        log.warn("查不到學生，id={}", id);
+        log.warn("查不到原物料，id={}", id);
         return null;
     }
     return toResponse(po);
@@ -968,7 +968,7 @@ public SupplyResponse getSupplyById(Integer id) {
 
 public void deleteSupply(Integer id) {
     supplyRepository.deleteById(id);
-    log.info("已刪除學生，id={}", id);
+    log.info("已刪除原物料，id={}", id);
 }
 ```
 
@@ -993,7 +993,7 @@ deleteSupply，刪除之後加一行 log.info。刪除是重要的動作，值�
 
 # 複習：後場對照表
 
-<Pairs left="咖啡店後場" right="程式" rows="doc,演練清單：這個情況應該是這個結果=code,單元測試：@Test + assertEquals…|staff,演練時假扮倉管的替身=code,Mock：@Mock、@InjectMocks|form,給替身的劇本=code,when(…).thenReturn(…)|book,值班日誌=code,Log：log.info(…)、log.warn(…)|what,日誌要記多細=code,等級：DEBUG < INFO < WARN < ERROR" />
+<Pairs left="咖啡店後場" right="程式" rows="doc,演練清單：這個情況應該是這個結果=code,單元測試：@Test + assertEquals…|staff,演練時假扮倉管的替身=code,Mock：@Mock、@InjectMocks|form,給替身的劇本=code,when(…).thenReturn(…)|book,倉庫的進出紀錄本=code,Log：log.info(…)、log.warn(…)|what,日誌要記多細=code,等級：DEBUG < INFO < WARN < ERROR" />
 
 <!--
 我們用一張圖複習今天的內容。
@@ -1004,7 +1004,7 @@ deleteSupply，刪除之後加一行 log.info。刪除是重要的動作，值�
 
 （下一步）給替身的劇本，是 when 加 thenReturn。
 
-（下一步）值班日誌，是 Log。
+（下一步）倉庫的進出紀錄本，是 Log。
 
 （下一步）日誌要記多細，是等級：DEBUG、INFO、WARN、ERROR，由輕到重。
 -->

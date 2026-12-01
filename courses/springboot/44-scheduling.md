@@ -61,7 +61,7 @@ style: |
 
 - **排程是什麼？** 不是有人來才做，而是時間到了自己做
 - **怎麼設定時間？** 固定頻率、固定延遲、cron 表達式
-- **有什麼要注意的？** 把時間寫進設定檔；預設只有一位工友
+- **有什麼要注意的？** 把時間寫進設定檔；預設只有一位值班工讀生
 
 </v-clicks>
 
@@ -72,7 +72,7 @@ style: |
 
 （下一步）第二，怎麼設定時間。有三種方式：固定頻率、固定延遲、cron 表達式。
 
-（下一步）第三，有什麼要注意的。包含把時間寫進設定檔，還有一個容易忽略的地方：預設只有一位工友。
+（下一步）第三，有什麼要注意的。包含把時間寫進設定檔，還有一個容易忽略的地方：預設只有一位值班工讀生。
 -->
 
 ---
@@ -84,27 +84,27 @@ class: flex flex-col justify-center items-center text-center
 # 時間到了就要做的事
 
 <!--
-先看學校。
+先看轉角咖啡。
 -->
 
 ---
 
 # 沒有人來請，也要做
 
-學校裡有很多事，不是「有人到櫃台」才發生的：
+店裡有很多事，不是「有人到櫃台」才發生的：
 
 <v-clicks>
 
-- 每天早上 8 點，敲上課鐘
-- 每天放學後，巡一次教室、關燈
-- 每個月 1 號，結算上個月的出缺席
-- 每學期結束，把不及格的名單整理給導師
+- 每天早上 8 點，打開門口的招牌燈
+- 每天打烊後，巡一次倉庫、關冷氣
+- 每個月 1 號，結算上個月的報廢量
+- 每天凌晨，把快沒貨的清單整理給店長
 
 </v-clicks>
 
 <v-click>
 
-學校請了一位**工友**，給他一張**時間表**。他不用等人吩咐，時間到了就去做。
+店裡排了一位**值班工讀生**，給他一張**時間表**。他不用等人吩咐，時間到了就去做。
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
 💡 讓程式照著時間表自動執行工作，叫做<b>排程</b>（Scheduling）。
@@ -113,17 +113,17 @@ class: flex flex-col justify-center items-center text-center
 </v-click>
 
 <!--
-學校裡有很多事，不是有人到櫃台才發生的。
+店裡有很多事，不是有人到櫃台才發生的。
 
-（下一步）每天早上 8 點，敲上課鐘。
+（下一步）每天早上 8 點，打開門口的招牌燈。
 
-（下一步）每天放學後，巡一次教室、關燈。
+（下一步）每天打烊後，巡一次倉庫、關冷氣。
 
-（下一步）每個月 1 號，結算上個月的出缺席。
+（下一步）每個月 1 號，結算上個月的報廢量。
 
-（下一步）每學期結束，把不及格的名單整理給導師。
+（下一步）每天凌晨，把快沒貨的清單整理給店長，隔天一早好叫貨。
 
-（下一步）這些事如果靠人記得去做，一定會忘。所以學校請了一位工友，給他一張時間表。他不用等人吩咐，時間到了就去做。
+（下一步）這些事如果靠人記得去做，一定會忘。所以店裡排了一位值班工讀生，給他一張時間表。他不用等人吩咐，時間到了就去做。
 
 讓程式照著時間表自動執行工作，叫做排程，英文是 Scheduling。
 
@@ -134,16 +134,16 @@ class: flex flex-col justify-center items-center text-center
 
 # 對照到程式
 
-<Pairs left="學校" right="程式" rows="staff,工友=code,加了 @Scheduled 的方法|doc,時間表上的一行=code,@Scheduled(…) 括號裡的設定|key,校長宣布「開始照時間表做事」=code,@EnableScheduling|what,沒有人來請，時間到就做=code,不需要請求，由 Spring 自動呼叫" />
+<Pairs left="轉角咖啡" right="程式" rows="staff,值班工讀生=code,加了 @Scheduled 的方法|doc,時間表上的一行=code,@Scheduled(…) 括號裡的設定|key,店長宣布「開始照時間表做事」=code,@EnableScheduling|what,沒有人來請，時間到就做=code,不需要請求，由 Spring 自動呼叫" />
 
 <!--
 對應到程式。
 
-（下一步）工友，是加了 @Scheduled 的方法。
+（下一步）值班工讀生，是加了 @Scheduled 的方法。
 
 （下一步）時間表上的一行，是 @Scheduled 括號裡的設定。
 
-（下一步）校長宣布「開始照時間表做事」，是 @EnableScheduling。少了這一步，時間表寫得再好，也沒有人照著做。
+（下一步）店長宣布「開始照時間表做事」，是 @EnableScheduling。少了這一步，時間表寫得再好，也沒有人照著做。
 
 （下一步）沒有人來請、時間到就做，是不需要請求，由 Spring 自動呼叫。
 -->
@@ -152,7 +152,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 想一想
 
-<Poll question="下面哪一件事，最適合用排程來做？" options="使用者按下「查詢成績」|使用者送出新增學生的表單|每天凌晨 2 點清除過期的資料|使用者登入" answer="3" />
+<Poll question="下面哪一件事，最適合用排程來做？" options="咖啡師按下「查詢庫存」|咖啡師送出登記新品的表單|每天凌晨 2 點清除過期的資料|使用者登入" answer="3" />
 
 <!--
 來想一題。
@@ -182,14 +182,14 @@ class: flex flex-col justify-center items-center text-center
 
 # 步驟一：宣布開始
 
-打開 `SchoolApplication`，加一行：
+打開 `BackroomApplication`，加一行：
 
 ```java {2}
 @SpringBootApplication
 @EnableScheduling
-public class SchoolApplication {
+public class BackroomApplication {
     public static void main(String[] args) {
-        SpringApplication.run(SchoolApplication.class, args);
+        SpringApplication.run(BackroomApplication.class, args);
     }
 }
 ```
@@ -203,7 +203,7 @@ public class SchoolApplication {
 </v-clicks>
 
 <!--
-步驟一。打開專案的啟動類別 SchoolApplication，在類別上面加一行 @EnableScheduling。
+步驟一。打開專案的啟動類別 BackroomApplication，在類別上面加一行 @EnableScheduling。
 
 （下一步）它的作用是打開排程的功能。
 
@@ -216,18 +216,18 @@ public class SchoolApplication {
 
 ---
 
-# 步驟二：寫一位工友
+# 步驟二：排一位值班工讀生
 
-新增 `scheduler` 資料夾，建立 `BellScheduler`：
+新增 `scheduler` 資料夾，建立 `SignScheduler`：
 
 ```java {1-2|5|6-8|all}
 @Slf4j
 @Component
-public class BellScheduler {
+public class SignScheduler {
 
     @Scheduled(fixedRate = 5000)
-    public void ringBell() {
-        log.info("噹！噹！噹！");
+    public void turnOnSign() {
+        log.info("招牌燈亮了！");
     }
 }
 ```
@@ -237,7 +237,7 @@ public class BellScheduler {
 - 方法**沒有回傳值、沒有參數**。因為是 Spring 自動呼叫的，沒有人可以給參數、收結果
 
 <!--
-步驟二。在 com.example.backroom 底下新增一個 scheduler 資料夾，建立 BellScheduler。
+步驟二。在 com.example.backroom 底下新增一個 scheduler 資料夾，建立 SignScheduler。
 
 （下一步）類別上面加 @Component，把它交給 Spring 管理。不是 Bean 的類別，裡面的 @Scheduled 不會生效。上面的 @Slf4j 是上一章學的，讓我們可以用 log。
 
@@ -247,7 +247,7 @@ public class BellScheduler {
 
 要注意：排程的方法沒有回傳值，也沒有參數。因為它是 Spring 自動呼叫的，沒有人可以給它參數，也沒有人會收它的結果。
 
-（下一步）啟動專案。不用開 Postman，什麼都不用做。看 console，每隔 5 秒會出現一行「噹！噹！噹！」，前面有時間。這就是我們的第一個排程。
+（下一步）啟動專案。不用開 Postman，什麼都不用做。看 console，每隔 5 秒會出現一行「招牌燈亮了！」，前面有時間。這就是我們的第一個排程。
 -->
 
 ---
@@ -269,11 +269,11 @@ class: flex flex-col justify-center items-center text-center
 <RateDelay terms />
 
 <!--
-前兩種很像，我們用一張圖比較。假設工友每次做事要花 3 秒，設定的數字都是 5 秒。
+前兩種很像，我們用一張圖比較。假設值班工讀生每次做事要花 3 秒，設定的數字都是 5 秒。
 
-上面是固定頻率，fixedRate。工友看的是時鐘。每 5 秒開始一次，不管上一次做了多久。所以開始的時間是第 0 秒、第 5 秒、第 10 秒。
+上面是固定頻率，fixedRate。值班工讀生看的是時鐘。每 5 秒開始一次，不管上一次做了多久。所以開始的時間是第 0 秒、第 5 秒、第 10 秒。
 
-（下一步）下面是固定延遲，fixedDelay。工友看的是做完的時間。做完之後，休息 5 秒，才開始下一次。第 0 秒開始，第 3 秒做完，休息到第 8 秒才開始第二次。
+（下一步）下面是固定延遲，fixedDelay。值班工讀生看的是做完的時間。做完之後，休息 5 秒，才開始下一次。第 0 秒開始，第 3 秒做完，休息到第 8 秒才開始第二次。
 
 （下一步）所以同樣設定 5 秒、每次做 3 秒，結果不一樣。固定頻率是每 5 秒一次。固定延遲是每 8 秒一次，因為要加上做事的時間。
 -->
@@ -312,7 +312,7 @@ public void restFiveSeconds() { … }
 
 # 第三種：cron，指定「幾點幾分」
 
-「每 5 秒一次」不夠用。敲上課鐘要的是「**上課日的早上 8 點整**」。
+「每 5 秒一次」不夠用。開招牌燈要的是「**平日的早上 8 點整**」。
 
 <UrlParts parts="0;;秒;;0 秒;;第一格是秒。0 代表整分的時候||0;;分;;0 分;;第二格是分。0 代表整點的時候||8;;時;;早上 8 點;;第三格是時，24 小時制。晚上 8 點要寫 20||*;;日;;每一天;;第四格是幾號。星號代表「每一個」||*;;月;;每個月;;第五格是幾月||MON-FRI;;星期;;星期一到星期五;;第六格是星期幾。減號代表「從…到…」" />
 
@@ -320,13 +320,13 @@ public void restFiveSeconds() { … }
 
 ```java
 @Scheduled(cron = "0 0 8 * * MON-FRI")
-public void ringMorningBell() { … }
+public void turnOnMorningSign() { … }
 ```
 
 </v-click>
 
 <!--
-第三種方式。每 5 秒一次這種寫法，沒辦法表達「幾點幾分」。敲上課鐘要的是：上課日的早上 8 點整。
+第三種方式。每 5 秒一次這種寫法，沒辦法表達「幾點幾分」。開招牌燈要的是：平日的早上 8 點整。
 
 這種時候用 cron 表達式。它是一串用空白隔開的六個格子。我們一格一格看。
 
@@ -386,7 +386,7 @@ cron 常用的符號有四個。
 
 # 常用的 cron
 
-<Pairs left="想要的時間" right="cron" rows="doc,每分鐘=code,0 * * * * *|doc,每 5 分鐘=code,0 */5 * * * *|doc,每天早上 8 點=code,0 0 8 * * *|doc,上課日早上 8 點=code,0 0 8 * * MON-FRI|doc,每天凌晨 1 點半=code,0 30 1 * * *|doc,每個月 1 號凌晨 2 點=code,0 0 2 1 * *" />
+<Pairs left="想要的時間" right="cron" rows="doc,每分鐘=code,0 * * * * *|doc,每 5 分鐘=code,0 */5 * * * *|doc,每天早上 8 點=code,0 0 8 * * *|doc,平日早上 8 點=code,0 0 8 * * MON-FRI|doc,每天凌晨 1 點半=code,0 30 1 * * *|doc,每個月 1 號凌晨 2 點=code,0 0 2 1 * *" />
 
 <v-click>
 
@@ -405,7 +405,7 @@ cron 常用的符號有四個。
 
 （下一步）每天早上 8 點。
 
-（下一步）上課日早上 8 點。
+（下一步）平日早上 8 點。
 
 （下一步）每天凌晨 1 點半。秒是 0，分是 30，時是 1。
 
@@ -441,46 +441,46 @@ class: flex flex-col justify-center items-center text-center
 # 讓排程做點正事
 
 <!--
-敲鐘只是示範。來做一個真的會用到的排程。
+開招牌燈只是示範。來做一個真的會用到的排程。
 -->
 
 ---
 
-# 每天統計不及格的人數
+# 每天統計快沒貨的原物料
 
 ```java {1-3|5-6|8|9-14|15}
 @Slf4j
 @Component
-public class FailingReportScheduler {
+public class LowStockReportScheduler {
 
     @Autowired
     private SupplyService supplyService;
 
     @Scheduled(cron = "0 30 1 * * *")
-    public void countFailingSupplies() {
+    public void countLowStockSupplies() {
         int count = 0;
         for (SupplyResponse supply : supplyService.getAllSupplies()) {
-            if (supply.getStock() < 60) {
+            if (supply.getStock() < 10) {
                 count = count + 1;
             }
         }
-        log.info("目前不及格的學生人數：{}", count);
+        log.info("目前快沒貨的原物料：{} 項", count);
     }
 }
 ```
 
 <!--
-在 scheduler 資料夾再建立一個 FailingReportScheduler。它每天統計一次不及格的學生人數。
+在 scheduler 資料夾再建立一個 LowStockReportScheduler。它每天統計一次快沒貨的原物料有幾項，也就是庫存不到 10 的。
 
 （下一步）類別上面一樣是 @Slf4j 和 @Component。
 
-（下一步）注入 SupplyService。因為排程的類別是 Bean，所以可以注入其他的 Bean。注意這裡找的是店長，不是直接找 Repository。工友和櫃台一樣，是事情的起點，要遵守第三十六章的規則：不跨層。
+（下一步）注入 SupplyService。因為排程的類別是 Bean，所以可以注入其他的 Bean。注意這裡找的是店長，不是直接找 Repository。值班工讀生和櫃台一樣，是事情的起點，要遵守第三十六章的規則：不跨層。
 
 （下一步）@Scheduled 用 cron，每天凌晨 1 點半。統計這類工作通常安排在半夜，那時候使用的人最少。
 
-（下一步）方法的內容。請店長給所有學生的資料，用 for 迴圈一個一個看，成績小於 60 的就加 1。
+（下一步）方法的內容。請店長給所有原物料的資料，用 for 迴圈一項一項看，庫存小於 10 的就加 1。
 
-（下一步）最後把結果寫進日誌。真正的系統可能會把結果存進資料庫，或是寄信給導師。
+（下一步）最後把結果寫進日誌。真正的系統可能會把結果存進資料庫，或是寄信給店長。
 
 要測試的話，總不能等到凌晨 1 點半。可以先把 cron 改成 0 接五個星號，每分鐘執行一次，確認沒問題再改回來。
 -->
@@ -490,12 +490,12 @@ public class FailingReportScheduler {
 # 把時間搬到設定檔
 
 ```java
-@Scheduled(cron = "${scheduler.failing-report.cron:0 30 1 * * *}")
-public void countFailingSupplies() { … }
+@Scheduled(cron = "${scheduler.low-stock-report.cron:0 30 1 * * *}")
+public void countLowStockSupplies() { … }
 ```
 
 ```properties
-scheduler.failing-report.cron=0 * * * * *
+scheduler.low-stock-report.cron=0 * * * * *
 ```
 
 <v-clicks>
@@ -527,7 +527,7 @@ class: flex flex-col justify-center items-center text-center
 ---
 
 # Part 5
-# 補充：只有一位工友
+# 補充：只有一位值班工讀生
 
 <!--
 最後是一個容易忽略的地方。這一段是補充。
@@ -537,7 +537,7 @@ class: flex flex-col justify-center items-center text-center
 
 # 一件事拖太久，其他事都得等
 
-Spring 的排程，預設**只有一位工友**。所有的排程工作都是他一個人做，一次只能做一件。
+Spring 的排程，預設**只有一位值班工讀生**。所有的排程工作都是他一個人做，一次只能做一件。
 
 ```java
 @Scheduled(fixedRate = 1000)
@@ -558,20 +558,20 @@ public void slowJob() throws InterruptedException {
 </v-clicks>
 
 <!--
-Spring 的排程，預設只有一位工友。所有的排程工作都是他一個人做，一次只能做一件。
+Spring 的排程，預設只有一位值班工讀生。所有的排程工作都是他一個人做，一次只能做一件。
 
 請看這兩個排程。quickJob 每秒執行一次，很快就做完。slowJob 每 3 秒執行一次，但是裡面用 Thread.sleep 假裝要做 10 秒。
 
 （下一步）執行之後會發現：slowJob 在做的那 10 秒，quickJob 完全不會執行。
 
-（下一步）本來應該每秒一次的工作，被卡住了。因為工友只有一位，他正在忙。
+（下一步）本來應該每秒一次的工作，被卡住了。因為值班工讀生只有一位，他正在忙。
 
-這裡的「工友」，在程式裡的正式名稱叫做執行緒，英文是 Thread。可以把它想成「一個正在做事的人」。預設排程只有一個執行緒。
+這裡的「值班工讀生」，在程式裡的正式名稱叫做執行緒，英文是 Thread。可以把它想成「一個正在做事的人」。預設排程只有一個執行緒。
 -->
 
 ---
 
-# 解法：多請幾位工友
+# 解法：多請幾位值班工讀生
 
 最簡單的做法，在 `application.properties` 加一行：
 
@@ -581,7 +581,7 @@ spring.task.scheduling.pool.size=3
 
 <v-clicks>
 
-- 意思是排程用的工友有 3 位。一位在忙，其他的工作由另外兩位做
+- 意思是排程用的值班工讀生有 3 位。一位在忙，其他的工作由另外兩位做
 - 另一種做法是 `@Async`：把某一件工作**交給別人去做，自己不等它做完**。啟動類別要加 `@EnableAsync`，方法上加 `@Async`
 - 正式使用 `@Async` 時，還要設定「最多請幾個人」（執行緒池），這是進階的主題
 
@@ -596,11 +596,11 @@ spring.task.scheduling.pool.size=3
 </v-click>
 
 <!--
-解法是多請幾位工友。
+解法是多請幾位值班工讀生。
 
 最簡單的做法，是在 application.properties 加一行，spring.task.scheduling.pool.size 等於 3。
 
-（下一步）意思是排程用的工友有 3 位。一位在忙的時候，其他的工作由另外兩位做，就不會被卡住。
+（下一步）意思是排程用的值班工讀生有 3 位。一位在忙的時候，其他的工作由另外兩位做，就不會被卡住。
 
 （下一步）另一種做法是 @Async。它的意思是：把某一件工作交給別人去做，自己不等它做完。要在啟動類別加 @EnableAsync，再到方法上加 @Async。
 
@@ -623,14 +623,14 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# 練習 1：每 10 秒報告學生人數
+# 練習 1：每 10 秒報告原物料項數
 
 在 `scheduler` 資料夾新增 `SupplyCountScheduler`：
 
 <v-clicks>
 
 - 啟動之後先等 5 秒，之後每 10 秒執行一次
-- 每次用 `supplyService.getAllSupplies()` 取得所有學生，寫一筆 INFO：「目前學生人數：N」
+- 每次用 `supplyService.getAllSupplies()` 取得所有原物料，寫一筆 INFO：「目前原物料：N 項」
 - 提示：`List` 的 `size()` 可以知道裡面有幾筆
 
 </v-clicks>
@@ -638,7 +638,7 @@ class: flex flex-col justify-center items-center text-center
 <v-click>
 
 <div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
-✅ 啟動後觀察 console。用 Postman 新增一位學生，下一次報告的數字應該會加 1。
+✅ 啟動後觀察 console。用 Postman 新增一項原物料，下一次報告的數字應該會加 1。
 </div>
 
 </v-click>
@@ -648,11 +648,11 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）啟動之後先等 5 秒，之後每 10 秒執行一次。
 
-（下一步）每次用 supplyService 的 getAllSupplies 取得所有學生，寫一筆 INFO 的日誌：目前學生人數是多少。
+（下一步）每次用 supplyService 的 getAllSupplies 取得所有原物料，寫一筆 INFO 的日誌：目前有幾項原物料。
 
 （下一步）提示：List 的 size 方法可以知道裡面有幾筆。
 
-（下一步）啟動後觀察 console。然後用 Postman 新增一位學生，下一次報告的數字應該會加 1。
+（下一步）啟動後觀察 console。然後用 Postman 新增一項原物料，下一次報告的數字應該會加 1。
 
 請先暫停，自己試試看。
 -->
@@ -672,7 +672,7 @@ public class SupplyCountScheduler {
     @Scheduled(fixedRate = 10000, initialDelay = 5000)
     public void reportSupplyCount() {
         int count = supplyService.getAllSupplies().size();
-        log.info("目前學生人數：{}", count);
+        log.info("目前原物料：{} 項", count);
     }
 }
 ```
@@ -684,28 +684,28 @@ public class SupplyCountScheduler {
 
 @Scheduled 裡寫兩個屬性，用逗號隔開。fixedRate 是 10000，每 10 秒。initialDelay 是 5000，啟動之後先等 5 秒。
 
-方法裡取得所有學生，用 size 算出數量，寫進日誌。
+方法裡取得所有原物料，用 size 算出數量，寫進日誌。
 
 觀察完之後，可以把這個類別的 @Component 先註解掉，不然 console 會一直被它洗版。
 -->
 
 ---
 
-# 練習 2：及格人數，時間寫在設定檔
+# 練習 2：庫存充足的項數，時間寫在設定檔
 
-1. 新增 `PassingReportScheduler`，統計成績 **60 分以上**的學生人數，寫一筆 INFO
+1. 新增 `EnoughStockReportScheduler`，統計庫存 **20 以上**的原物料項數，寫一筆 INFO
 2. 執行時間：每天早上 **7 點整**
-3. 時間要能從 `application.properties` 設定，名字是 `scheduler.passing-report.cron`；沒有設定時用上面的時間當預設值
+3. 時間要能從 `application.properties` 設定，名字是 `scheduler.enough-stock-report.cron`；沒有設定時用上面的時間當預設值
 4. 測試時，在設定檔把它改成每分鐘執行一次
 
 <!--
 練習二。
 
-第一，新增一個 PassingReportScheduler，統計成績 60 分以上的學生人數，寫一筆 INFO 的日誌。
+第一，新增一個 EnoughStockReportScheduler，統計庫存 20 以上的原物料項數，寫一筆 INFO 的日誌。
 
 第二，執行時間是每天早上 7 點整。
 
-第三，時間要能從 application.properties 設定，名字是 scheduler.passing-report.cron。沒有設定的時候，用每天早上 7 點當預設值。
+第三，時間要能從 application.properties 設定，名字是 scheduler.enough-stock-report.cron。沒有設定的時候，用每天早上 7 點當預設值。
 
 第四，測試的時候，在設定檔把它改成每分鐘執行一次。
 
@@ -719,51 +719,51 @@ public class SupplyCountScheduler {
 ```java
 @Slf4j
 @Component
-public class PassingReportScheduler {
+public class EnoughStockReportScheduler {
     @Autowired
     private SupplyService supplyService;
 
-    @Scheduled(cron = "${scheduler.passing-report.cron:0 0 7 * * *}")
-    public void countPassingSupplies() {
+    @Scheduled(cron = "${scheduler.enough-stock-report.cron:0 0 7 * * *}")
+    public void countEnoughStockSupplies() {
         int count = 0;
         for (SupplyResponse supply : supplyService.getAllSupplies()) {
-            if (supply.getStock() >= 60) {
+            if (supply.getStock() >= 20) {
                 count = count + 1;
             }
         }
-        log.info("目前及格的學生人數：{}", count);
+        log.info("目前庫存充足的原物料：{} 項", count);
     }
 }
 ```
 
 ```properties
-scheduler.passing-report.cron=0 * * * * *
+scheduler.enough-stock-report.cron=0 * * * * *
 ```
 
 <!--
 參考答案。
 
-結構和不及格統計一樣。差別有兩個地方。
+結構和快沒貨的統計一樣。差別有兩個地方。
 
-第一，cron 用錢字號大括號的寫法。名字是 scheduler.passing-report.cron，冒號後面是預設值，每天早上 7 點整：秒 0、分 0、時 7。
+第一，cron 用錢字號大括號的寫法。名字是 scheduler.enough-stock-report.cron，冒號後面是預設值，每天早上 7 點整：秒 0、分 0、時 7。
 
-第二，判斷的條件改成大於等於 60。
+第二，判斷的條件改成大於等於 20。
 
 下面是測試用的設定，每分鐘執行一次。測試完把這一行刪掉，程式就會用預設的早上 7 點。
 -->
 
 ---
 
-# 複習：學校對照表
+# 複習：轉角咖啡對照表
 
-<Pairs left="學校" right="程式" rows="key,宣布開始照時間表做事=code,@EnableScheduling|staff,工友和他的一項工作=code,@Component 類別裡的 @Scheduled 方法|doc,看時鐘，每隔多久開始一次=code,fixedRate|doc,做完之後，休息多久再做=code,fixedDelay|doc,指定幾點幾分、星期幾=code,cron：秒 分 時 日 月 週|what,只有一位工友，一件事拖太久大家都等=code,預設單一執行緒" />
+<Pairs left="轉角咖啡" right="程式" rows="key,宣布開始照時間表做事=code,@EnableScheduling|staff,值班工讀生和他的一項工作=code,@Component 類別裡的 @Scheduled 方法|doc,看時鐘，每隔多久開始一次=code,fixedRate|doc,做完之後，休息多久再做=code,fixedDelay|doc,指定幾點幾分、星期幾=code,cron：秒 分 時 日 月 週|what,只有一位值班工讀生，一件事拖太久大家都等=code,預設單一執行緒" />
 
 <!--
 我們用一張圖複習今天的內容。
 
 （下一步）宣布開始照時間表做事，是 @EnableScheduling。
 
-（下一步）工友和他的一項工作，是 @Component 類別裡的 @Scheduled 方法。
+（下一步）值班工讀生和他的一項工作，是 @Component 類別裡的 @Scheduled 方法。
 
 （下一步）看時鐘、每隔多久開始一次，是 fixedRate。
 
@@ -771,7 +771,7 @@ scheduler.passing-report.cron=0 * * * * *
 
 （下一步）指定幾點幾分、星期幾，是 cron。六格：秒、分、時、日、月、週。
 
-（下一步）只有一位工友、一件事拖太久大家都等，是預設只有一個執行緒。
+（下一步）只有一位值班工讀生、一件事拖太久大家都等，是預設只有一個執行緒。
 -->
 
 ---
