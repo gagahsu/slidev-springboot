@@ -64,7 +64,7 @@ layout: default
 - **常用 API**（Ch 12–14、18）— Math、日期時間、字串、正規表達式、包裝類別
 - **工程實務**（Ch 21–21）— 套件、例外處理
 - **現代 Java**（Ch 26–26）— 集合框架、Lambda 與 Stream
-- **綜合練習** — 圖書館借閱系統
+- **綜合練習** — 轉角咖啡點餐系統
 
 <!--
 【核心說明】
@@ -974,47 +974,47 @@ Integer::intValue 是方法參考，等價於 s -> s.intValue()。整條管線�
 layout: default
 ---
 
-# 綜合練習：圖書館借閱系統
+# 綜合練習：轉角咖啡點餐系統
 ### 任務說明
 
-整合全課程知識，設計一個小型借閱系統：
+整合全課程知識，幫轉角咖啡設計一個小型點餐系統：
 
-1. **封裝**：`Book` 類別 — `private` 的書名、作者、是否借出 + 建構子 + getter
-2. **繼承與多形**：`Ebook extends Book`，Override `toString()` 加上「(電子書)」
-3. **集合**：`Map<String, Book>` 當館藏（key 是書號，如 `"B001"`）
-4. **例外**：借閱已借出的書 → 拋自訂 `BookUnavailableException`，`main` 以 try-catch 處理
-5. **Stream**：列出所有「未借出」的書、統計借出比例
-6. **Regex**：書號格式驗證 — 必須是 `B` + 3 位數字
+1. **封裝**：`MenuItem` 類別 — `private` 的品名、價格、是否供應中 + 建構子 + getter
+2. **繼承與多形**：`SeasonalItem extends MenuItem`，Override `toString()` 加上「(季節限定)」
+3. **集合**：`Map<String, MenuItem>` 當菜單（key 是品項代碼，如 `"P001"`）
+4. **例外**：點了暫停供應的品項 → 拋自訂 `ItemUnavailableException`，`main` 以 try-catch 處理
+5. **Stream**：列出所有「供應中」的品項、統計暫停供應的比例
+6. **Regex**：品項代碼格式驗證 — 必須是 `P` + 3 位數字
 
 <!--
 【題目設計說明】
 這是全課程的畢業考，五大篇全部入鏡：封裝與建構子（第二篇）、繼承多形（第二篇）、Map 與 Stream（第五篇）、自訂例外（第四篇）、Regex（第三篇）、而所有邏輯底層都是第一篇的語法。
 
 【給學生的提示】
-建議實作順序：先讓 Book/Ebook 能動（printAll 驗證多形）→ 再加 Map 館藏 → 再加借書方法與例外 → 最後加 Stream 統計和 Regex 驗證。一次寫一層，每層都先跑通。
+建議實作順序：先讓 MenuItem/SeasonalItem 能動（printAll 驗證多形）→ 再加 Map 菜單 → 再加點餐方法與例外 → 最後加 Stream 統計和 Regex 驗證。一次寫一層，每層都先跑通。
 -->
 
 ---
 
 # 綜合練習：解題提示
 
-1. **借書方法**：先 Regex 驗書號 → 查 Map（可能是 null！）→ 檢查借出狀態 → 拋例外或更新
-2. **多形**：館藏 Map 的 value 型態是 `Book`，放 `Ebook` 也沒問題，`toString()` 自動跑子類別版本
-3. **Stream 統計**：`books.values().stream().filter(b -> !b.isBorrowed())`
+1. **點餐方法**：先 Regex 驗品項代碼 → 查 Map（可能是 null！）→ 檢查是否供應中 → 拋例外或加入訂單
+2. **多形**：菜單 Map 的 value 型態是 `MenuItem`，放 `SeasonalItem` 也沒問題，`toString()` 自動跑子類別版本
+3. **Stream 統計**：`menu.values().stream().filter(MenuItem::isAvailable)`
 
 ```java
-public void borrow(String id) throws BookUnavailableException {
-    if (!id.matches("B\\d{3}")) throw new BookUnavailableException("書號格式錯誤");
-    Book book = books.get(id);
-    if (book == null) throw new BookUnavailableException("查無此書：" + id);
-    if (book.isBorrowed()) throw new BookUnavailableException("已被借出：" + id);
-    book.setBorrowed(true);
+public void order(String code) throws ItemUnavailableException {
+    if (!code.matches("P\\d{3}")) throw new ItemUnavailableException("品項代碼格式錯誤");
+    MenuItem item = menu.get(code);
+    if (item == null) throw new ItemUnavailableException("查無此品項：" + code);
+    if (!item.isAvailable()) throw new ItemUnavailableException("暫停供應：" + item.getName());
+    cart.add(item);
 }
 ```
 
 <!--
 【解題重點】
-borrow 方法是「防禦式程式設計」的縮影：三層檢查（格式 → 存在 → 狀態）全部通過才改資料，任何一層失敗都用例外明確告知原因。這正是 demo 章「有警衛的門」的完整體。
+order 方法是「防禦式程式設計」的縮影：三層檢查（格式 → 存在 → 狀態）全部通過才改資料，任何一層失敗都用例外明確告知原因。這正是 demo 章「有警衛的門」的完整體。
 
 寫完這題，你已經具備讀懂任何 Java 專案基本結構的能力——因為真實專案就是這些元素的放大版。
 -->

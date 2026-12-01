@@ -286,16 +286,16 @@ layout: default
 # 練習 1：設計 Notification 抽象類別
 ### 任務說明
 
-設計一套抽象類別，模擬「發送通知」的情境：
+設計一套抽象類別，模擬轉角咖啡「寄出訂位確認」的情境：
 1. 建立抽象類別 `Notification`，內含一個方法 `void send()`（先用「空實作」`{}`，裡面不寫任何內容）
-2. 建立子類別 `EmailNotification extends Notification`，`override` `send()`，印出 `"以 Email 發送通知"`
-3. 建立子類別 `SmsNotification extends Notification`，`override` `send()`，印出 `"以 SMS 發送通知"`
+2. 建立子類別 `EmailNotification extends Notification`，`override` `send()`，印出 `"以 Email 寄出訂位確認"`
+3. 建立子類別 `SmsNotification extends Notification`，`override` `send()`，印出 `"以簡訊寄出訂位確認"`
 4. 在 `main()` 中分別建立兩個子類別物件並呼叫 `send()`；接著嘗試 `new Notification()`，觀察會發生什麼事
 
 **預期輸出：**
 ```
-以 Email 發送通知
-以 SMS 發送通知
+以 Email 寄出訂位確認
+以簡訊寄出訂位確認
 ```
 
 <!--
@@ -325,19 +325,19 @@ abstract class Notification {
 }
 class EmailNotification extends Notification {
     @Override
-    public void send() { System.out.println("以 Email 發送通知"); }
+    public void send() { System.out.println("以 Email 寄出訂位確認"); }
 }
 class SmsNotification extends Notification {
     @Override
-    public void send() { System.out.println("以 SMS 發送通知"); }
+    public void send() { System.out.println("以簡訊寄出訂位確認"); }
 }
 ```
 
 ```java
 Notification n1 = new EmailNotification();
 Notification n2 = new SmsNotification();
-n1.send(); // 以 Email 發送通知
-n2.send(); // 以 SMS 發送通知
+n1.send(); // 以 Email 寄出訂位確認
+n2.send(); // 以簡訊寄出訂位確認
 // Notification n3 = new Notification(); // 編譯錯誤！
 ```
 
@@ -631,31 +631,31 @@ layout: default
 # 練習 3：Employee 抽象類別混用兩種方法
 ### 任務說明
 
-設計一套抽象類別，練習「抽象方法 + 普通方法混用」：
+以轉角咖啡的員工為例，設計一套抽象類別，練習「抽象方法 + 普通方法混用」：
 1. 建立抽象類別 `Employee`，內含：
    - 普通方法 `void clockIn()`，印出 `"打卡上班"`（所有員工都一樣，不需 override）
    - 抽象方法 `abstract void work();`（每種員工的工作內容不同）
-2. 建立子類別 `Engineer extends Employee`，`override` `work()`，印出 `"撰寫程式"`
-3. 建立子類別 `Designer extends Employee`，`override` `work()`，印出 `"設計畫面"`
-4. 在 `main()` 中分別建立 `Engineer` 與 `Designer` 物件，依序呼叫 `clockIn()` 與 `work()`
+2. 建立子類別 `Barista extends Employee`（咖啡師），`override` `work()`，印出 `"沖煮咖啡"`
+3. 建立子類別 `Cashier extends Employee`（櫃台），`override` `work()`，印出 `"點餐結帳"`
+4. 在 `main()` 中分別建立 `Barista` 與 `Cashier` 物件，依序呼叫 `clockIn()` 與 `work()`
 
 **預期輸出：**
 ```
 打卡上班
-撰寫程式
+沖煮咖啡
 打卡上班
-設計畫面
+點餐結帳
 ```
 
 <!--
 【任務鋪陳】
-這一節學到抽象類別可以「同時擁有」抽象方法和普通方法——共同的部分（打卡）寫一次給大家用，各自不同的部分（工作內容）留給子類別實作。這個練習就是把這個概念套用到「員工」這個更貼近職場的情境。
+這一節學到抽象類別可以「同時擁有」抽象方法和普通方法——共同的部分（打卡）寫一次給大家用，各自不同的部分（工作內容）留給子類別實作。這個練習就是把這個概念套用到「咖啡店員工」這個更貼近職場的情境。
 
 【引導思考】
 想一想：`clockIn()` 為什麼適合宣告成普通方法，而 `work()` 適合宣告成抽象方法？如果反過來，會發生什麼問題？
 
 【等待與觀察】
-給大家 5 分鐘。提示：`Engineer` 和 `Designer` 都不需要再寫一次 `clockIn()`，因為它是繼承來的。
+給大家 5 分鐘。提示：`Barista` 和 `Cashier` 都不需要再寫一次 `clockIn()`，因為它是繼承來的。
 -->
 ---
 layout: default
@@ -674,26 +674,26 @@ abstract class Employee {
     }
     abstract void work();         // 抽象方法，各自實作
 }
-class Engineer extends Employee {
+class Barista extends Employee {
     @Override
-    void work() { System.out.println("撰寫程式"); }
+    void work() { System.out.println("沖煮咖啡"); }
 }
-class Designer extends Employee {
+class Cashier extends Employee {
     @Override
-    void work() { System.out.println("設計畫面"); }
+    void work() { System.out.println("點餐結帳"); }
 }
 ```
 
 ```java
-Employee e1 = new Engineer();
-Employee e2 = new Designer();
-e1.clockIn(); e1.work(); // 打卡上班 → 撰寫程式
-e2.clockIn(); e2.work(); // 打卡上班 → 設計畫面
+Employee e1 = new Barista();
+Employee e2 = new Cashier();
+e1.clockIn(); e1.work(); // 打卡上班 → 沖煮咖啡
+e2.clockIn(); e2.work(); // 打卡上班 → 點餐結帳
 ```
 
 <!--
 【帶讀解法】
-重點在於：`Engineer` 和 `Designer` 都沒有重新寫 `clockIn()`，因為「打卡」這個動作對所有員工都一樣，寫在 `Employee` 裡讓大家共用就好；但 `work()` 因為每種職務的工作內容不同，所以宣告成抽象方法，強制每個子類別都要交出自己的版本。
+重點在於：`Barista` 和 `Cashier` 都沒有重新寫 `clockIn()`，因為「打卡」這個動作對所有員工都一樣，寫在 `Employee` 裡讓大家共用就好；但 `work()` 因為每種職務的工作內容不同，所以宣告成抽象方法，強制每個子類別都要交出自己的版本。
 
 💼 業界實務：
 這正是「求同存異」的具體應用——團隊裡常見的 `BaseController`、`AbstractService` 這類抽象類別，通常都會把「共用的流程」寫成普通方法，把「各自不同的業務邏輯」設計成抽象方法。
@@ -879,54 +879,55 @@ layout: default
 layout: default
 ---
 
-# 練習 4：Account 抽象類別的建構方法與 Upcasting
+# 練習 4：MemberCard 抽象類別的建構方法與 Upcasting
 ### 任務說明
 
 設計一套抽象類別，練習「抽象類別的建構方法、`protected` 屬性與 Upcasting」：
-1. 建立抽象類別 `Account`，內含：
-   - `protected String owner`，建構方法 `Account(String owner)` 接收參數並印出 `"開戶完成"`
+以轉角咖啡的會員卡為例：
+1. 建立抽象類別 `MemberCard`，內含：
+   - `protected String owner`，建構方法 `MemberCard(String owner)` 接收參數並印出 `"辦卡完成"`
    - 抽象方法 `abstract void showType();`
-2. 建立子類別 `SavingsAccount extends Account`：
+2. 建立子類別 `GoldCard extends MemberCard`：
    - 建構方法呼叫 `super(owner)`
-   - `override` `showType()`，印出 `owner + " 的帳戶類型：活存"`
+   - `override` `showType()`，印出 `owner + " 的會員卡：金卡"`
 3. 在 `main()` 中：
-   - 用 `Account acc = new SavingsAccount("古古");`（Upcasting）建立物件
-   - 呼叫 `acc.showType()`
+   - 用 `MemberCard card = new GoldCard("王小明");`（Upcasting）建立物件
+   - 呼叫 `card.showType()`
    - 觀察建構方法的執行順序
 
 **預期輸出：**
 ```
-開戶完成
-古古 的帳戶類型：活存
+辦卡完成
+王小明 的會員卡：金卡
 ```
 
 <!--
 【任務鋪陳】
-這一節學到抽象類別也可以有建構方法和 `protected` 屬性，而且可以用 Upcasting 宣告物件。這個練習就是把這幾個概念整合到一個更貼近生活的「帳戶」情境。
+這一節學到抽象類別也可以有建構方法和 `protected` 屬性，而且可以用 Upcasting 宣告物件。這個練習就是把這幾個概念整合到一個更貼近生活的「會員卡」情境。
 
 【引導思考】
-想一想：`SavingsAccount` 的建構方法第一行要寫什麼？`Account acc = new SavingsAccount("古古")` 這一行，`acc` 能呼叫 `Account` 裡所有的方法嗎？
+想一想：`GoldCard` 的建構方法第一行要寫什麼？`MemberCard card = new GoldCard("王小明")` 這一行，`card` 能呼叫 `MemberCard` 裡所有的方法嗎？
 
 【等待與觀察】
-給大家 6 分鐘。提示：`Account` 不能 `new`，但它的建構方法仍然會在 `new SavingsAccount(...)` 時被呼叫。
+給大家 6 分鐘。提示：`MemberCard` 不能 `new`，但它的建構方法仍然會在 `new GoldCard(...)` 時被呼叫。
 -->
 ---
 layout: default
 ---
 
-# 練習 4：Account 抽象類別的建構方法與 Upcasting
+# 練習 4：MemberCard 抽象類別的建構方法與 Upcasting
 ### 解題提示（1/2）
 
-1. `Account` 的建構方法接收 `owner`，存入 `protected` 屬性，並印出 `"開戶完成"`
-2. `SavingsAccount` 建構方法第一行 `super(owner)`
-3. `Account acc = new SavingsAccount("古古")` 是合法的 Upcasting，因為 `Account` 本身雖不能 `new`，但可以當作變數型態
+1. `MemberCard` 的建構方法接收 `owner`，存入 `protected` 屬性，並印出 `"辦卡完成"`
+2. `GoldCard` 建構方法第一行 `super(owner)`
+3. `MemberCard card = new GoldCard("王小明")` 是合法的 Upcasting，因為 `MemberCard` 本身雖不能 `new`，但可以當作變數型態
 
 ```java
-abstract class Account {
+abstract class MemberCard {
     protected String owner;
-    Account(String owner) {
+    MemberCard(String owner) {
         this.owner = owner;
-        System.out.println("開戶完成");
+        System.out.println("辦卡完成");
     }
     abstract void showType();
 }
@@ -934,38 +935,38 @@ abstract class Account {
 
 <!--
 【帶讀解法】
-重點有兩個：第一，`new SavingsAccount("古古")` 執行時，會先呼叫 `Account` 的建構方法（印出「開戶完成」），再執行 `SavingsAccount` 自己的建構方法；第二，`Account acc = ...` 是 Upcasting——雖然 `Account` 不能直接 `new`，但完全可以當作變數的宣告型態。
+重點有兩個：第一，`new GoldCard("王小明")` 執行時，會先呼叫 `MemberCard` 的建構方法（印出「辦卡完成」），再執行 `GoldCard` 自己的建構方法；第二，`MemberCard card = ...` 是 Upcasting——雖然 `MemberCard` 不能直接 `new`，但完全可以當作變數的宣告型態。
 
 💼 業界實務：
-這種「父類別管共用初始化、子類別補上細節」的設計，在企業系統的帳戶、訂單等模組裡很常見，例如所有帳戶開戶都要做的「建檔、發送通知」邏輯放在父類別，各帳戶類型自己的規則放在子類別。
+這種「父類別管共用初始化、子類別補上細節」的設計，在會員、帳戶、訂單等模組裡很常見，例如所有會員卡都要做的「建檔、寄出歡迎通知」邏輯放在父類別，金卡、銀卡各自的優惠規則放在子類別。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 4：Account 抽象類別的建構方法與 Upcasting
+# 練習 4：MemberCard 抽象類別的建構方法與 Upcasting
 ### 解題提示（2/2）
 
 ```java
-class SavingsAccount extends Account {
-    SavingsAccount(String owner) {
+class GoldCard extends MemberCard {
+    GoldCard(String owner) {
         super(owner);
     }
     @Override
     void showType() {
-        System.out.println(owner + " 的帳戶類型：活存");
+        System.out.println(owner + " 的會員卡：金卡");
     }
 }
 ```
 
 ```java
-Account acc = new SavingsAccount("古古"); // Upcasting，先印出「開戶完成」
-acc.showType(); // 古古 的帳戶類型：活存
+MemberCard card = new GoldCard("王小明"); // Upcasting，先印出「辦卡完成」
+card.showType(); // 王小明 的會員卡：金卡
 ```
 
 <!--
-子類別 SavingsAccount：建構方法第一行 super(owner)，再實作抽象方法 showType。下面用父類別型態 Account 宣告變數，這就是 Upcasting。
+子類別 GoldCard：建構方法第一行 super(owner)，再實作抽象方法 showType。下面用父類別型態 MemberCard 宣告變數，這就是 Upcasting。
 -->
 ---
 layout: section

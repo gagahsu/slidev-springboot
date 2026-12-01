@@ -304,14 +304,14 @@ while (it.hasNext()) {
 layout: default
 ---
 
-# 練習 1：水果攤的 Collection 操作
+# 練習 1：咖啡菜單的 Collection 操作
 ### 任務說明
 
-建立 `List<String> fruits`，初始內容為「蘋果、香蕉、橘子、葡萄」，完成以下操作：
+建立 `List<String> coffees`，初始內容為轉角咖啡的咖啡類品項「美式咖啡、拿鐵、卡布奇諾、手沖單品」，完成以下操作：
 
 1. 印出 `size()`
-2. 用 `contains()` 檢查是否有「西瓜」
-3. 用 `Iterator` 遍歷整個清單，並移除「香蕉」
+2. 用 `contains()` 檢查是否有「珍珠奶茶」
+3. 卡布奇諾的奶泡機壞了，今天暫停供應：用 `Iterator` 遍歷整個清單，並移除「卡布奇諾」
 4. 印出移除後的清單與 `isEmpty()` 的結果
 
 <!--
@@ -330,21 +330,21 @@ layout: default
 ### 提示說明
 
 ```java
-List<String> fruits = new ArrayList<>(List.of("蘋果", "香蕉", "橘子", "葡萄"));
-System.out.println(fruits.size());
-System.out.println(fruits.contains("西瓜"));
+List<String> coffees = new ArrayList<>(List.of("美式咖啡", "拿鐵", "卡布奇諾", "手沖單品"));
+System.out.println(coffees.size());                 // 4
+System.out.println(coffees.contains("珍珠奶茶"));    // false
 
-Iterator<String> it = fruits.iterator();
+Iterator<String> it = coffees.iterator();
 while (it.hasNext()) {
-    if (it.next().equals("香蕉")) {
+    if (it.next().equals("卡布奇諾")) {
         it.remove();
     }
 }
-System.out.println(fruits);
-System.out.println(fruits.isEmpty());
+System.out.println(coffees);   // [美式咖啡, 拿鐵, 手沖單品]
+System.out.println(coffees.isEmpty());
 ```
 
-- 若改用 `for (String f : fruits) { if (f.equals("香蕉")) fruits.remove(f); }`，會拋出 `ConcurrentModificationException`
+- 若改用 `for (String c : coffees) { if (c.equals("卡布奇諾")) coffees.remove(c); }`，會拋出 `ConcurrentModificationException`
 - 邊遍歷邊刪除，務必使用 `Iterator.remove()`
 
 <!--
@@ -529,16 +529,16 @@ System.out.println(queue.reversed()); // [D, C, B, A]
 layout: default
 ---
 
-# 練習 2：管理英雄名單
+# 練習 2：管理甜點櫃
 ### 任務說明
 
-請宣告一個 `ArrayList<String>`，儲存以下鬼殺隊成員：
-「炭治郎、禰豆子、善逸、伊之助、蜜璃」
+請宣告一個 `ArrayList<String>`，儲存轉角咖啡甜點櫃今天的品項：
+「原味司康、巴斯克乳酪、季節水果塔、提拉米蘇、檸檬塔」
 
 完成以下操作：
-1. 在「善逸」前面插入「甘露寺」
-2. 將「禰豆子」替換為「時透無一郎」
-3. 移除最後一個成員
+1. 在「季節水果塔」前面插入「布朗尼」
+2. 將「巴斯克乳酪」替換為「抹茶生乳捲」
+3. 移除最後一個品項（檸檬塔賣完了）
 4. 用 `Collections.sort()` 依字典順序排序後印出
 
 <!--
@@ -546,9 +546,9 @@ layout: default
 這題是在考我們對索引（index）的掌握，把 `add`、`set`、`remove` 跟 `Collections.sort` 串在一起。
 
 【引導思考】
-1. 加甘露寺前，先算一下善逸原本在第幾格。
+1. 加布朗尼前，先算一下季節水果塔原本在第幾格。
 2. 刪除最後一個，記得用 `size() - 1`，這是最安全的寫法。
-3. 如果索引算錯，名單可能出現「伊之助消失了」這種靈異事件，務必小心。
+3. 如果索引算錯，甜點櫃可能出現「提拉米蘇消失了」這種靈異事件，務必小心。
 -->
 
 ---
@@ -558,19 +558,19 @@ layout: default
 # 練習 2：解題提示
 ### 提示說明
 
-1. 善逸在索引 2，使用 `list.add(2, "甘露寺")` 插入
-2. 禰豆子在索引 1，使用 `list.set(1, "時透無一郎")` 替換
+1. 季節水果塔在索引 2，使用 `list.add(2, "布朗尼")` 插入
+2. 巴斯克乳酪在索引 1，使用 `list.set(1, "抹茶生乳捲")` 替換
 3. `list.remove(list.size() - 1)` 移除最後一個元素
 4. `Collections.sort(list)` 排序
 
 ```java
-List<String> m = new ArrayList<>(
-    List.of("炭治郎","禰豆子","善逸","伊之助","蜜璃"));
-m.add(2, "甘露寺");
-m.set(1, "時透無一郎");
-m.remove(m.size() - 1);
-Collections.sort(m);
-System.out.println(m);
+List<String> d = new ArrayList<>(
+    List.of("原味司康","巴斯克乳酪","季節水果塔","提拉米蘇","檸檬塔"));
+d.add(2, "布朗尼");
+d.set(1, "抹茶生乳捲");
+d.remove(d.size() - 1);
+Collections.sort(d);
+System.out.println(d);
 ```
 
 <!--
@@ -671,15 +671,15 @@ System.out.println(names.isEmpty());          // true
 layout: default
 ---
 
-# 練習 3：清點訪客名單
+# 練習 3：清點訂位客人
 ### 任務說明
 
-給定 `String[] visitors = {"Alice","Bob","Alice","Charlie","Bob","Alice"}`：
+轉角咖啡這週的訂位紀錄裡，有些客人訂了不只一次。給定 `String[] guests = {"王小明","林美玲","王小明","陳大文","林美玲","王小明"}`：
 
-1. 將其放入 `HashSet<String> uniqueVisitors`
-2. 印出 `uniqueVisitors.size()`，確認重複的姓名已被自動去除
-3. 用 `contains()` 檢查「Alice」與「David」是否在名單中
-4. 用 `remove()` 移除「Bob」，並印出移除後的 `uniqueVisitors`
+1. 將其放入 `HashSet<String> uniqueGuests`
+2. 印出 `uniqueGuests.size()`，確認重複的姓名已被自動去除
+3. 用 `contains()` 檢查「王小明」與「張雅婷」是否在名單中
+4. 林美玲取消了這週的所有訂位：用 `remove()` 移除「林美玲」，並印出移除後的 `uniqueGuests`
 
 <!--
 【任務鋪陳】
@@ -697,24 +697,24 @@ layout: default
 ### 提示說明
 
 ```java
-String[] visitors = {"Alice","Bob","Alice","Charlie","Bob","Alice"};
+String[] guests = {"王小明","林美玲","王小明","陳大文","林美玲","王小明"};
 
-Set<String> uniqueVisitors = new HashSet<>(Arrays.asList(visitors));
-System.out.println("不重複訪客數：" + uniqueVisitors.size()); // 3
+Set<String> uniqueGuests = new HashSet<>(Arrays.asList(guests));
+System.out.println("不重複客人數：" + uniqueGuests.size()); // 3
 
-System.out.println(uniqueVisitors.contains("Alice")); // true
-System.out.println(uniqueVisitors.contains("David")); // false
+System.out.println(uniqueGuests.contains("王小明")); // true
+System.out.println(uniqueGuests.contains("張雅婷")); // false
 
-uniqueVisitors.remove("Bob");
-System.out.println(uniqueVisitors);
+uniqueGuests.remove("林美玲");
+System.out.println(uniqueGuests);
 ```
 
 <!--
 【帶讀解法】
-原始陣列有 6 筆資料，但「Alice」出現 3 次、「Bob」出現 2 次，丟進 `HashSet` 之後重複的會被自動忽略，`size()` 只剩 3。
+原始陣列有 6 筆資料，但「王小明」出現 3 次、「林美玲」出現 2 次，丟進 `HashSet` 之後重複的會被自動忽略，`size()` 只剩 3。
 
 【重點提醒】
-`contains` 跟 `remove` 都是「靠值判斷」，不是靠索引；`uniqueVisitors` 印出來的順序不保證跟原始陣列一樣，這是 `HashSet` 的正常行為，不是程式有 bug。
+`contains` 跟 `remove` 都是「靠值判斷」，不是靠索引；`uniqueGuests` 印出來的順序不保證跟原始陣列一樣，這是 `HashSet` 的正常行為，不是程式有 bug。
 -->
 
 ---
@@ -864,26 +864,26 @@ for (String key : scores.keySet()) {
 layout: default
 ---
 
-# 練習 4：成績統計系統
+# 練習 4：品項銷量統計
 ### 任務說明
 
-宣告一個 `HashMap<String, Integer>` 儲存以下成績：
-炭治郎：95、善逸：70、伊之助：85、蜜璃：90
+宣告一個 `HashMap<String, Integer> sales` 儲存轉角咖啡今天各品項賣出的杯數：
+美式咖啡：95、拿鐵：70、卡布奇諾：85、手沖單品：90
 
 完成以下操作：
-1. 新增「甘露寺：88」
-2. 將「善逸」的成績更新為 80
-3. 計算全班平均分數（整數）
-4. 印出所有成績 ≥ 85 的學生姓名
+1. 新增「伯爵紅茶：88」
+2. 拿鐵漏記了 10 杯：將「拿鐵」更新為 80
+3. 計算平均每個品項賣幾杯（整數）
+4. 印出所有賣出 ≥ 85 杯的品名
 
 <!--
 【任務鋪陳】
 這次來練習 `Map`，這題很有實戰感，把 `put`、`values()`、`entrySet()` 一次用上。
 
 【引導思考】
-1. 計算總分時，可以用 `for (int s : scores.values())`，不需要拿 Key。
-2. 找高分名單時，要用 `entrySet()`，因為最後要印出名字（Key）。
-3. 善逸的成績更新，就是再 `put` 一次——Map 會直接把舊分數覆蓋掉。
+1. 計算總杯數時，可以用 `for (int s : sales.values())`，不需要拿 Key。
+2. 找熱賣品項時，要用 `entrySet()`，因為最後要印出品名（Key）。
+3. 拿鐵的杯數更新，就是再 `put` 一次——Map 會直接把舊數字覆蓋掉。
 -->
 
 ---
@@ -893,16 +893,16 @@ layout: default
 # 練習 4：解題提示
 ### 提示說明
 
-1. `map.put("甘露寺", 88)` — 新增
-2. `map.put("善逸", 80)` — 覆蓋舊值即為更新
-3. 用 `values()` 取得所有分數，加總後除以 `size()`
+1. `sales.put("伯爵紅茶", 88)` — 新增
+2. `sales.put("拿鐵", 80)` — 覆蓋舊值即為更新
+3. 用 `values()` 取得所有杯數，加總後除以 `size()`
 4. 用 `entrySet()` 遍歷，判斷 `entry.getValue() >= 85`
 
 ```java
 int total = 0;
-for (int s : scores.values()) total += s;
-System.out.println("平均：" + total / scores.size());
-for (var e : scores.entrySet())
+for (int s : sales.values()) total += s;
+System.out.println("平均：" + total / sales.size());   // 87
+for (var e : sales.entrySet())
     if (e.getValue() >= 85)
         System.out.println(e.getKey());
 ```
@@ -1066,12 +1066,14 @@ System.out.println(Collections.min(nums)); // 1
 layout: default
 ---
 
-# 練習 6：樂透號碼產生器
+# 練習 6：週年慶摸彩機
 ### 任務說明
+
+轉角咖啡週年慶發出 49 張摸彩券，這次改用洗牌的方式抽獎：
 
 1. 建立 `List<Integer> numbers`，依序加入 1 ~ 49
 2. 使用 `Collections.shuffle(numbers)` 打亂順序
-3. 取出前 6 個元素（`subList(0, 6)`），複製成新的 List 並用 `Collections.sort()` 排序後印出，作為本期樂透號碼
+3. 取出前 6 個元素（`subList(0, 6)`），複製成新的 List 並用 `Collections.sort()` 排序後印出，作為得獎號碼
 4. 印出原始 `numbers` 的 `Collections.max()` 與 `Collections.min()`
 
 <!--
@@ -1079,7 +1081,7 @@ layout: default
 這題是 `Collections` 工具類別的綜合應用，順便回顧一下 `subList` 的用法。
 
 【引導思考】
-洗牌、抽號、排序，三個步驟就能做出一台簡易樂透機。
+洗牌、抽號、排序，三個步驟就能做出一台簡易摸彩機。
 -->
 
 ---
@@ -1098,7 +1100,7 @@ for (int i = 1; i <= 49; i++) {
 Collections.shuffle(numbers);
 List<Integer> result = new ArrayList<>(numbers.subList(0, 6));
 Collections.sort(result);
-System.out.println("本期樂透號碼：" + result);
+System.out.println("得獎號碼：" + result);
 
 System.out.println("最大值：" + Collections.max(numbers));
 System.out.println("最小值：" + Collections.min(numbers));
@@ -1128,24 +1130,24 @@ List、Set、Map、Collections 都各自練習過了，最後這一題要把今�
 layout: default
 ---
 
-# 練習 7 (綜合)：選課系統
+# 練習 7 (綜合)：訂位簿
 ### 任務說明
 
-整合 List、Set、Map 與 Collections 工具類別，設計一個簡易選課系統：
+整合 List、Set、Map 與 Collections 工具類別，幫轉角咖啡設計一本簡易的訂位簿：
 
-- 使用 `Map<String, List<String>> courseEnrollment` 儲存「課程 → 已選課學生名單」
-- 撰寫 `enroll(map, course, student)` 方法：將學生加入指定課程的名單；若該課程尚未開課，先建立一個新的 `ArrayList` 再加入
-- 使用範例資料呼叫 `enroll`，模擬多位學生選修多門課程（部分課程重複選修）
-- 統計「總共有多少不重複的學生」選了至少一門課（提示：用 `Set<String>` 收集所有學生姓名）
-- 將每門課程的學生名單用 `Collections.sort()` 排序後印出
-- 找出選課人數最多的課程名稱並印出
+- 使用 `Map<String, List<String>> bookings` 儲存「日期 → 當天訂位的客人名單」（日期先用字串，例如 `"12/05"`）
+- 撰寫 `book(map, date, guest)` 方法：將客人加入指定日期的名單；若那一天還沒有任何訂位，先建立一個新的 `ArrayList` 再加入
+- 使用範例資料呼叫 `book`，模擬多位客人在不同日期訂位（有些客人訂了不只一天）
+- 統計「總共有多少不重複的客人」至少訂了一次（提示：用 `Set<String>` 收集所有客人姓名）
+- 將每一天的客人名單用 `Collections.sort()` 排序後印出
+- 找出訂位最多的那一天並印出
 
 <!--
 【任務鋪陳】
 這是本章的期末總驗收：List 裝名單、Map 做對應、Set 去重、Collections 排序，一次到位，把今天四個部分的內容全部串起來。
 
 【引導思考】
-想像我們在做學校選課系統的後台，每門課都是一個「名單盒子」，而所有名單盒子又被放進一個用課程名稱當標籤的大櫃子裡。
+想像櫃台那本訂位簿：每一天是一頁「名單」，而所有的頁又被裝訂成一本用日期當標籤的簿子。
 -->
 
 ---
@@ -1153,30 +1155,30 @@ layout: default
 ---
 
 # 練習 7 (綜合)：解題提示
-### enroll 方法 + 統計不重複學生數
+### book 方法 + 統計不重複客人數
 
 ```java
-static void enroll(Map<String, List<String>> map, String course, String student) {
-    if (!map.containsKey(course)) {
-        map.put(course, new ArrayList<>());
+static void book(Map<String, List<String>> map, String date, String guest) {
+    if (!map.containsKey(date)) {
+        map.put(date, new ArrayList<>());
     }
-    map.get(course).add(student);
+    map.get(date).add(guest);
 }
 
-// 統計不重複學生數
-Set<String> allStudents = new HashSet<>();
-for (List<String> students : courseEnrollment.values()) {
-    allStudents.addAll(students);
+// 統計不重複客人數
+Set<String> allGuests = new HashSet<>();
+for (List<String> guests : bookings.values()) {
+    allGuests.addAll(guests);
 }
-System.out.println("不重複學生數：" + allStudents.size());
+System.out.println("不重複客人數：" + allGuests.size());
 ```
 
 <!--
 【帶讀解法】
-`enroll`：先檢查課程是否存在於 `Map` 中，不存在就先放一個空的 `ArrayList` 進去，再把學生加進該 `List`。
+`book`：先檢查那一天是否已經存在於 `Map` 中，不存在就先放一個空的 `ArrayList` 進去，再把客人加進該 `List`。
 
 【重點提醒】
-不重複學生數的算法：把所有課程的名單通通 `addAll` 進同一個 `HashSet`，重複的姓名自然會被吃掉——這正是 `Set` 去重特性的實際應用。下一頁接著看排序印出名單與找出選課人數最多的課程。
+不重複客人數的算法：把每一天的名單通通 `addAll` 進同一個 `HashSet`，重複的姓名自然會被吃掉——這正是 `Set` 去重特性的實際應用。下一頁接著看排序印出名單與找出訂位最多的那一天。
 -->
 
 ---
@@ -1184,20 +1186,20 @@ layout: default
 ---
 
 # 練習 7 (綜合)：解題提示
-### 排序印出名單 + 找出選課人數最多的課程
+### 排序印出名單 + 找出訂位最多的那一天
 
 ```java
-String maxCourse = null;
+String busiestDate = null;
 int maxCount = -1;
-for (var entry : courseEnrollment.entrySet()) {
+for (var entry : bookings.entrySet()) {
     Collections.sort(entry.getValue());
     System.out.println(entry.getKey() + "：" + entry.getValue());
     if (entry.getValue().size() > maxCount) {
         maxCount = entry.getValue().size();
-        maxCourse = entry.getKey();
+        busiestDate = entry.getKey();
     }
 }
-System.out.println("選課人數最多：" + maxCourse + "（" + maxCount + " 人）");
+System.out.println("訂位最多：" + busiestDate + "（" + maxCount + " 組）");
 ```
 
 <!--
@@ -1205,7 +1207,7 @@ System.out.println("選課人數最多：" + maxCourse + "（" + maxCount + " �
 `entrySet` 遍歷時直接對 `entry.getValue()`（也就是那個 `List`）呼叫 `sort`，原地排序，不需要額外建立新的清單。
 
 【最後叮嚀】
-用兩個變數 `maxCourse`／`maxCount` 邊遍歷邊比較，是找最大值最直覺的寫法。這題用到的全部都是今天教過的東西，如果卡關，回去翻翻對應的小節投影片，答案都在裡面。
+用兩個變數 `busiestDate`／`maxCount` 邊遍歷邊比較，是找最大值最直覺的寫法。這題用到的全部都是今天教過的東西，如果卡關，回去翻翻對應的小節投影片，答案都在裡面。
 -->
 
 ---

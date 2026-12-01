@@ -237,15 +237,15 @@ layout: default
 # 練習 1 (實作)：實作多種付款方式
 ### 任務說明
 
-設計一套介面，模擬「結帳時可以選擇不同付款方式」的情境：
+設計一套介面，模擬轉角咖啡櫃台「結帳時可以選擇不同付款方式」的情境：
 1. 建立介面 `Payable`，定義抽象方法 `void pay(int amount)`
 2. 類別 `CreditCard` 與 `CashPayment` 都實作 `Payable`，各自印出不同的付款訊息
-3. 在 `main()` 中，宣告型態為 `Payable` 的變數，分別指向 `CreditCard` 與 `CashPayment` 的實例，並呼叫 `pay(500)`
+3. 在 `main()` 中，宣告型態為 `Payable` 的變數，分別指向 `CreditCard` 與 `CashPayment` 的實例，並呼叫 `pay(360)`（三杯拿鐵）
 
 **預期輸出：**
 ```
-信用卡付款 500 元
-現金付款 500 元
+信用卡付款 360 元
+現金付款 360 元
 ```
 
 <!--
@@ -268,7 +268,7 @@ layout: default
 1. 定義介面 `Payable`，內含 `void pay(int amount)`
 2. `CreditCard implements Payable`，`override` `pay()`，印出「信用卡付款 X 元」
 3. `CashPayment implements Payable`，`override` `pay()`，印出「現金付款 X 元」
-4. `main()` 中分別用 `Payable` 型態的變數指向兩個實例，呼叫 `pay(500)`
+4. `main()` 中分別用 `Payable` 型態的變數指向兩個實例，呼叫 `pay(360)`
 
 ```java
 interface Payable {
@@ -287,7 +287,7 @@ class CreditCard implements Payable {
 重點在 `main()` 裡：`Payable p1 = new CreditCard();` 和 `Payable p2 = new CashPayment();`，兩個變數的「型態」一樣，但 `pay()` 執行起來的結果不一樣——這就是介面帶來的彈性。
 
 💼 業界實務：
-這種設計在真實系統裡很常見，例如電商網站的「付款模組」，背後可能有信用卡、超商代碼、行動支付等各種實作，但結帳流程的程式碼只需要認識 `Payable` 這個介面就夠了。
+這種設計在真實系統裡很常見，例如進階學程的線上商店，付款背後可能有信用卡、超商代碼、行動支付等各種實作，但結帳流程的程式碼只需要認識 `Payable` 這個介面就夠了。
 -->
 ---
 layout: section
@@ -366,13 +366,13 @@ class Circle implements Shape {
 layout: default
 ---
 
-# 練習 2：商品分類常數
+# 練習 2：咖啡豆的庫存門檻
 ### 任務說明
 
-設計一套介面，利用介面常數統一管理「庫存警示門檻」：
+轉角咖啡也賣包裝咖啡豆。設計一套介面，利用介面常數統一管理「庫存警示門檻」：
 1. 建立介面 `InventoryRule`，定義常數 `int LOW_STOCK_THRESHOLD = 10`，以及抽象方法 `void checkStock(int quantity)`
 2. 類別 `Product implements InventoryRule`，`override` `checkStock(int quantity)`：若 `quantity` 小於 `LOW_STOCK_THRESHOLD`，印出「庫存不足，請補貨」；否則印出「庫存充足」
-3. 在 `main()` 中，建立一個 `Product` 物件，分別呼叫 `checkStock(5)` 與 `checkStock(20)`
+3. 在 `main()` 中，建立一個代表「耶加雪菲咖啡豆」的 `Product` 物件，分別呼叫 `checkStock(5)` 與 `checkStock(20)`（單位：包）
 
 **預期輸出：**
 ```
@@ -385,7 +385,7 @@ layout: default
 剛才學到介面的成員變數是 `public static final`，最適合用來存放「全系統共用的常數」。這個練習就是讓你實際用一次：把「庫存警示門檻」這個數字定義在介面裡，讓所有商品類別共用同一個標準。
 
 【引導思考】
-想一想：`LOW_STOCK_THRESHOLD` 寫在介面裡，跟寫在 `Product` 類別裡，有什麼不同？如果以後想讓「服飾」「電子產品」用不同的門檻，介面常數還適合嗎？
+想一想：`LOW_STOCK_THRESHOLD` 寫在介面裡，跟寫在 `Product` 類別裡，有什麼不同？如果以後想讓「咖啡豆」「濾掛包」用不同的門檻，介面常數還適合嗎？
 
 【等待與觀察】
 給大家 6 分鐘。如果不確定常數要怎麼宣告，回頭看「介面的成員變數」那一頁的範例。
@@ -394,7 +394,7 @@ layout: default
 layout: default
 ---
 
-# 練習 2：商品分類常數
+# 練習 2：咖啡豆的庫存門檻
 ### 解題提示
 
 1. `InventoryRule` 介面：常數 `LOW_STOCK_THRESHOLD = 10`，抽象方法 `checkStock(int quantity)`
@@ -423,7 +423,7 @@ class Product implements InventoryRule {
 重點在 `Product` 裡可以直接使用 `LOW_STOCK_THRESHOLD`，不需要寫 `InventoryRule.LOW_STOCK_THRESHOLD`——因為 `Product` 已經 `implements InventoryRule`，介面的常數就像是「繼承來的家產」，可以直接用。
 
 ⚠️ 小提醒：
-如果以後真的需要「服飾」「電子產品」用不同門檻，介面常數就不適合了（因為它是全域共用、不能改的），這時候應該改用建構子參數或設定檔，這在後面章節會慢慢學到。
+如果以後真的需要「咖啡豆」「濾掛包」用不同門檻，介面常數就不適合了（因為它是全域共用、不能改的），這時候應該改用建構子參數或設定檔，這在後面章節會慢慢學到。
 -->
 ---
 layout: section

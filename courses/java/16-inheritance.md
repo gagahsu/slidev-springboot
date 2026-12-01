@@ -402,22 +402,22 @@ layout: default
 # 練習 1：設計 Employee 繼承體系
 ### 任務說明
 
-設計一套類別，練習 `extends`、`protected` 屬性與 `super()`：
+幫轉角咖啡設計員工的類別，練習 `extends`、`protected` 屬性與 `super()`：
 1. 建立父類別 `Employee`，有 `protected String name` 與 `protected int baseSalary`，建構方法接收這兩個參數並印出 `"Employee 建構"`
 2. `Employee` 有方法 `void showSalary()`，印出 `name + " 的底薪是 " + baseSalary`
-3. 建立子類別 `Manager extends Employee`，多一個 `int bonus` 屬性；建構方法呼叫 `super(name, baseSalary)` 後印出 `"Manager 建構"`，並 `override` `showSalary()`，印出底薪與獎金的加總
-4. 在 `main()` 中建立一個 `Manager` 物件，呼叫 `showSalary()`，並觀察建構方法的執行順序
+3. 建立子類別 `Manager extends Employee`（店長），多一個 `int bonus`（店長獎金）屬性；建構方法呼叫 `super(name, baseSalary)` 後印出 `"Manager 建構"`，並 `override` `showSalary()`，印出底薪與獎金的加總
+4. 在 `main()` 中建立一個 `Manager` 物件（`new Manager("阿哲", 40000, 5000)`），呼叫 `showSalary()`，並觀察建構方法的執行順序
 
 **預期輸出（最後兩行為呼叫 `showSalary()` 的結果）：**
 ```
 Employee 建構
 Manager 建構
-古古 的總薪資是 80000
+阿哲 的總薪資是 45000
 ```
 
 <!--
 【任務鋪陳】
-這一節學了 `extends`、`protected`、`super()` 和「父類別建構方法先執行」這幾個重點，這個練習就是要把它們全部串起來，做一個更貼近實務的範例：員工與經理。
+這一節學了 `extends`、`protected`、`super()` 和「父類別建構方法先執行」這幾個重點，這個練習就是要把它們全部串起來，做一個更貼近實務的範例：咖啡店的員工與店長。
 
 【引導思考】
 想一想：`Manager` 的建構方法第一行一定要寫什麼？`name` 和 `baseSalary` 為什麼可以宣告成 `protected` 而不是 `private`？
@@ -456,7 +456,7 @@ class Employee {
 重點有兩個：第一，`Manager` 的建構方法第一行必須是 `super(name, baseSalary)`，把共用的初始化邏輯交給父類別處理；第二，`new Manager(...)` 執行時，會先印出 `"Employee 建構"`，再印出 `"Manager 建構"`，驗證了「父先子後」的順序。
 
 💼 業界實務：
-這種「共同屬性放父類別、特殊邏輯子類別 override」的設計，是企業系統裡 `Employee`／`Manager`／`Director` 這類人事結構最常見的寫法。
+這種「共同屬性放父類別、特殊邏輯子類別 override」的設計，是人事系統裡 `Employee`／`Manager` 這類結構最常見的寫法；轉角咖啡的店員和店長也是一樣：大家都有底薪，只有店長多了獎金。
 -->
 
 ---

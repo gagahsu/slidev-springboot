@@ -396,54 +396,54 @@ layout: default
 layout: default
 ---
 
-# 練習 1：用函數式介面整理鬼殺隊名單
+# 練習 1：用函數式介面整理菜單品名
 ### 任務說明
 
-宣告一個 `List<String> heroes`，內容為「炭治郎、禰豆子、善逸、伊之助、蜜璃」，完成以下操作：
+宣告一個 `List<String> items`，內容為轉角咖啡的品名「美式咖啡、拿鐵、卡布奇諾、手沖單品、伯爵紅茶」，完成以下操作：
 
-1. 用 `Predicate<String>` 寫一個 lambda，判斷名字長度是否 **≥ 3**
-2. 用 `Function<String, Integer>` 寫一個 lambda，將名字轉成它的長度
-3. 用 `Consumer<String>` 寫一個 lambda，印出「隊員：」+ 名字
-4. 對 `heroes` 中的每個名字，先用 `Predicate.test()` 判斷，若成立就用 `Consumer.accept()` 印出該名字；最後用 `Function.apply()` 印出「禰豆子」的名字長度
+1. 用 `Predicate<String>` 寫一個 lambda，判斷品名長度是否 **≥ 3**
+2. 用 `Function<String, Integer>` 寫一個 lambda，將品名轉成它的長度
+3. 用 `Consumer<String>` 寫一個 lambda，印出「品項：」+ 品名
+4. 對 `items` 中的每個品名，先用 `Predicate.test()` 判斷，若成立就用 `Consumer.accept()` 印出該品名；最後用 `Function.apply()` 印出「卡布奇諾」的長度
 
 <!--
 【任務鋪陳】
 這一節學了 Lambda 語法，還有 `Predicate`、`Function`、`Consumer`、`Supplier` 四大天王。這個練習就是要把「裁判」「加工機」「大胃王」三個角色實際組裝起來用一次。
 
 【引導思考】
-想一想：`Predicate<String>` 的 lambda 要怎麼寫才能判斷「長度 >= 3」？`heroes` 要用什麼方式逐一走過去？每一步呼叫的「啟動按鈕」分別是 `.test()`、`.apply()`、`.accept()`，別搞混了。
+想一想：`Predicate<String>` 的 lambda 要怎麼寫才能判斷「長度 >= 3」？`items` 要用什麼方式逐一走過去？每一步呼叫的「啟動按鈕」分別是 `.test()`、`.apply()`、`.accept()`，別搞混了。
 -->
 
 ---
 layout: default
 ---
 
-# 練習 1：用函數式介面整理鬼殺隊名單
+# 練習 1：用函數式介面整理菜單品名
 ### 解題提示
 
 1. `Predicate<String> isLongName = name -> name.length() >= 3;`
 2. `Function<String, Integer> nameLength = name -> name.length();`
-3. `Consumer<String> printHero = name -> System.out.println("隊員：" + name);`
-4. 用 for-each 走過 `heroes`，配合 `isLongName.test(name)` 與 `printHero.accept(name)`
+3. `Consumer<String> printItem = name -> System.out.println("品項：" + name);`
+4. 用 for-each 走過 `items`，配合 `isLongName.test(name)` 與 `printItem.accept(name)`
 
 ```java
-List<String> heroes = List.of("炭治郎", "禰豆子", "善逸", "伊之助", "蜜璃");
+List<String> items = List.of("美式咖啡", "拿鐵", "卡布奇諾", "手沖單品", "伯爵紅茶");
 
 Predicate<String> isLongName = name -> name.length() >= 3;
 Function<String, Integer> nameLength = name -> name.length();
-Consumer<String> printHero = name -> System.out.println("隊員：" + name);
+Consumer<String> printItem = name -> System.out.println("品項：" + name);
 
-for (String name : heroes) {
+for (String name : items) {
     if (isLongName.test(name)) {
-        printHero.accept(name);
+        printItem.accept(name);   // 拿鐵只有 2 個字，不會印出
     }
 }
-System.out.println("禰豆子的名字長度：" + nameLength.apply("禰豆子"));
+System.out.println("卡布奇諾的長度：" + nameLength.apply("卡布奇諾"));   // 4
 ```
 
 <!--
 【帶讀解法】
-三個 lambda 對應三種「形狀」：`isLongName` 是「問是非」的 `Predicate`，呼叫用 `.test()`；`nameLength` 是「轉換」的 `Function`，呼叫用 `.apply()`；`printHero` 是「做事不回傳」的 `Consumer`，呼叫用 `.accept()`。
+三個 lambda 對應三種「形狀」：`isLongName` 是「問是非」的 `Predicate`，呼叫用 `.test()`；`nameLength` 是「轉換」的 `Function`，呼叫用 `.apply()`；`printItem` 是「做事不回傳」的 `Consumer`，呼叫用 `.accept()`。
 
 💼 業界實務：
 這種把「條件」「轉換」「動作」分別宣告成獨立的 lambda 變數，可以讓程式碼讀起來像是在「組裝積木」——之後我們會看到 Stream 的 `filter`、`map`、`forEach` 其實就是直接吃這幾種 lambda。
@@ -761,14 +761,14 @@ Stream 管道的操作順序會影響效能，這個直覺很重要，但光看�
 layout: default
 ---
 
-# 練習 3：篩選與串接英雄名單
+# 練習 3：篩選與串接品名
 ### 任務說明
 
-宣告一個 `List<String>` 包含以下名字：
-「炭治郎、禰豆子、善逸、伊之助、蜜璃、甘露寺、時透無一郎」
+宣告一個 `List<String>` 包含轉角咖啡的以下品名：
+「美式咖啡、拿鐵、卡布奇諾、手沖單品、伯爵紅茶、抹茶拿鐵、司康」
 
 用 Stream 完成以下操作：
-1. 篩選出名字長度 **≥ 3** 個字的人
+1. 篩選出品名長度 **≥ 3** 個字的品項
 2. 依字典順序排序
 3. 用 `Collectors.joining("、")` 串接後印出一行字串
 
@@ -777,7 +777,7 @@ layout: default
 聽了這麼多關於 Lambda 跟 Stream 中間操作的說明，現在來動手寫一題，把今天前半段學到的東西串起來。
 
 【問題引導】
-想像我們是鬼殺隊的人事，要從這份名單裡挑出「名字夠長」的人。名字長度怎麼算？怎麼讓他們依字母順序排好？最後要怎麼把這些名字用一個符號串成一行？
+想像我們要幫菜單板排版，只挑出「名字夠長」的品項放在大字區。品名長度怎麼算？怎麼讓它們依字典順序排好？最後要怎麼把這些品名用一個符號串成一行？
 
 【等待與觀察】
 給大家 3 分鐘練習。如果中間某一步卡住，可以先把 Stream 拆開、一步一步印出中間結果來檢查。
@@ -788,14 +788,14 @@ layout: default
 # 練習 3：解題提示
 ### 提示說明
 
-1. `filter(name -> name.length() >= 3)` 篩選
+1. `filter(n -> n.length() >= 3)` 篩選
 2. `sorted()` 依字典排序
 3. `.collect(Collectors.joining("、"))` 串接為一行
 
 ```java
-List<String> heroes = List.of(
-    "炭治郎","禰豆子","善逸","伊之助","蜜璃","甘露寺","時透無一郎");
-String result = heroes.stream()
+List<String> items = List.of(
+    "美式咖啡","拿鐵","卡布奇諾","手沖單品","伯爵紅茶","抹茶拿鐵","司康");
+String result = items.stream()
     .filter(n -> n.length() >= 3)
     .sorted()
     .collect(Collectors.joining("、"));
@@ -804,9 +804,9 @@ System.out.println(result);
 
 <!--
 【逐步解說】
-第一步：`filter` 篩出名字長度 3 個字以上的人。
-第二步：`sorted` 讓他們依照字典順序排好。
-第三步：`collect(Collectors.joining("、"))` 把排好的名字用「、」串成一行字串。
+第一步：`filter` 篩出 3 個字以上的品名，拿鐵和司康會被濾掉。
+第二步：`sorted` 讓它們依照字典順序排好。
+第三步：`collect(Collectors.joining("、"))` 把排好的品名用「、」串成一行字串。
 
 這三步串起來，就是一條完整的「篩選 → 排序 → 收集」生產線，比寫 `for` 迴圈搭配 `StringBuilder` 簡潔很多。
 -->
@@ -1084,22 +1084,22 @@ Lambda、方法參考、Stream 的中間操作跟終端操作都個別練過了�
 layout: default
 ---
 
-# 練習 4 (綜合)：成績處理綜合練習
+# 練習 4 (綜合)：訂單金額綜合練習
 ### 任務說明
 
-宣告 `List<Integer>` 成績：`{45, 78, 90, 62, 55, 85, 91, 73}`
+宣告 `List<Integer>` 轉角咖啡今天每筆訂單的金額：`{90, 240, 120, 360, 85, 160, 450, 210}`
 
 用 Stream 完成以下操作：
-1. 篩選出及格（≥ 60）的成績，依照分數**由高到低**排序
-2. 用 `Collectors.joining("、")` 將排序後的成績轉成字串並印出（提示：先用 `map` 把 `Integer` 轉成 `String`）
-3. 計算所有及格成績的總和（使用 `reduce`）
+1. 篩選出 120 元以上（≥ 120）的訂單，依照金額**由高到低**排序
+2. 用 `Collectors.joining("、")` 將排序後的金額轉成字串並印出（提示：先用 `map` 把 `Integer` 轉成 `String`）
+3. 計算這些訂單的金額總和（使用 `reduce`）
 
 <!--
 【出題前的鋪陳】
 這是今天的綜合練習，把 Lambda、方法參考、Stream 的中間操作、終端操作跟 Collectors 全部串在一起用一次。
 
 【問題引導】
-想想看：怎麼篩選及格的成績？由高到低排序要怎麼寫比較器？`Integer` 要怎麼變成 `String` 才能用 `joining`？加總要用哪個終端操作？
+想想看：怎麼篩選 120 元以上的訂單？由高到低排序要怎麼寫比較器？`Integer` 要怎麼變成 `String` 才能用 `joining`？加總要用哪個終端操作？
 
 【等待與觀察】
 給大家 5 分鐘。如果卡在某一步，可以先把前面幾步寫完、印出中間結果，再接著往下寫。
@@ -1110,32 +1110,32 @@ layout: default
 # 練習 4：解題提示
 ### 提示說明
 
-1. `filter(s -> s >= 60)` 篩選，`sorted(Comparator.reverseOrder())` 由高到低排序
+1. `filter(a -> a >= 120)` 篩選，`sorted(Comparator.reverseOrder())` 由高到低排序
 2. `map(String::valueOf)` 把 `Integer` 轉成 `String`，再 `collect(Collectors.joining("、"))`
 3. `reduce(0, Integer::sum)` 加總
 
 ```java
-List<Integer> scores = List.of(45, 78, 90, 62, 55, 85, 91, 73);
+List<Integer> amounts = List.of(90, 240, 120, 360, 85, 160, 450, 210);
 
-List<Integer> passed = scores.stream()
-    .filter(s -> s >= 60)
+List<Integer> big = amounts.stream()
+    .filter(a -> a >= 120)
     .sorted(Comparator.reverseOrder())
     .toList();
 
-String joined = passed.stream()
+String joined = big.stream()
     .map(String::valueOf)
     .collect(Collectors.joining("、"));
-System.out.println(joined); // 91、90、85、78、73、62
+System.out.println(joined); // 450、360、240、210、160、120
 
-int total = passed.stream().reduce(0, Integer::sum);
-System.out.println("及格總分：" + total); // 479
+int total = big.stream().reduce(0, Integer::sum);
+System.out.println("合計：" + total); // 1540
 ```
 
 <!--
 【逐步解說】
-第一步：`filter` 篩出及格成績，`sorted(Comparator.reverseOrder())` 由高到低排序——這是基礎版學過的「自訂比較器」用法。
+第一步：`filter` 篩出 120 元以上的訂單，`sorted(Comparator.reverseOrder())` 由高到低排序——這是基礎版學過的「自訂比較器」用法。
 第二步：用 `map(String::valueOf)` 把每個整數轉成字串（這裡也是方法參考的應用），再用 `joining` 串成一行。
-第三步：`reduce(0, Integer::sum)` 把及格成績通通加總。
+第三步：`reduce(0, Integer::sum)` 把這些訂單金額通通加總。
 
 這一題把 Lambda、方法參考、filter/sorted/map、reduce、Collectors.joining 全部用上了，是今天內容的總複習。
 -->

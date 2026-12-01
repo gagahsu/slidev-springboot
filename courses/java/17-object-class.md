@@ -554,29 +554,29 @@ layout: default
 layout: default
 ---
 
-# 練習 2：用 Objects.hash() 設計 Book
+# 練習 2：用 Objects.hash() 設計 MenuItem
 ### 任務說明
 
-設計一個 `Book` 類別，包含以下欄位：
+設計一個代表轉角咖啡品項的 `MenuItem` 類別，包含以下欄位：
 
 ```java
-class Book {
-    String isbn;
-    String title;
+class MenuItem {
+    String code;   // 品項代碼，例如 P002
+    String name;
 }
 ```
 
-1. 使用 `Objects.hash(isbn, title)` 覆寫 `hashCode()`
-2. 在 `main()` 中建立兩個 `isbn`、`title` 都相同的 `Book` 物件 `b1`、`b2`
-3. 印出 `b1.hashCode()` 與 `b2.hashCode()`，驗證兩者是否相同
-4. 再建立一個 `title` 不同的 `Book` 物件 `b3`，印出它的 `hashCode()`，觀察與 `b1` 是否不同
+1. 使用 `Objects.hash(code, name)` 覆寫 `hashCode()`
+2. 在 `main()` 中建立兩個 `code`、`name` 都相同的 `MenuItem` 物件 `m1`、`m2`
+3. 印出 `m1.hashCode()` 與 `m2.hashCode()`，驗證兩者是否相同
+4. 再建立一個 `name` 不同的 `MenuItem` 物件 `m3`，印出它的 `hashCode()`，觀察與 `m1` 是否不同
 
 <!--
 【任務鋪陳】
 剛才學到現代化的 `hashCode()` 寫法就是把要用來判斷相等的欄位丟給 `Objects.hash()`，這個練習就是讓我們動手做一次，並驗證「相同內容 → 相同雜湊碼」這個規則。
 
 【引導思考】
-想一想：如果 `Book` 完全不覆寫 `hashCode()`，`b1` 和 `b2` 的雜湊碼會相同嗎？為什麼覆寫之後就會相同？
+想一想：如果 `MenuItem` 完全不覆寫 `hashCode()`，`m1` 和 `m2` 的雜湊碼會相同嗎？為什麼覆寫之後就會相同？
 
 【等待與觀察】
 給大家 5 分鐘。提示：`Objects.hash()` 可以傳入任意數量的欄位，用逗號分隔即可。
@@ -585,43 +585,43 @@ class Book {
 layout: default
 ---
 
-# 練習 2：用 Objects.hash() 設計 Book
+# 練習 2：用 Objects.hash() 設計 MenuItem
 ### 解題提示
 
 ```java
 import java.util.Objects;
 
-class Book {
-    String isbn;
-    String title;
+class MenuItem {
+    String code;
+    String name;
 
-    Book(String isbn, String title) {
-        this.isbn = isbn;
-        this.title = title;
+    MenuItem(String code, String name) {
+        this.code = code;
+        this.name = name;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(isbn, title);
+        return Objects.hash(code, name);
     }
 }
 ```
 
 ```java
-Book b1 = new Book("978-1", "Java 入門");
-Book b2 = new Book("978-1", "Java 入門");
-Book b3 = new Book("978-1", "Java 進階");
+MenuItem m1 = new MenuItem("P002", "拿鐵");
+MenuItem m2 = new MenuItem("P002", "拿鐵");
+MenuItem m3 = new MenuItem("P002", "燕麥拿鐵");
 
-System.out.println(b1.hashCode() == b2.hashCode()); // true
-System.out.println(b1.hashCode() == b3.hashCode()); // false（通常不同）
+System.out.println(m1.hashCode() == m2.hashCode()); // true
+System.out.println(m1.hashCode() == m3.hashCode()); // false（通常不同）
 ```
 
 <!--
 【帶讀解法】
-`b1` 和 `b2` 的 `isbn`、`title` 完全相同，所以 `Objects.hash(isbn, title)` 算出來的雜湊碼也相同；`b3` 的 `title` 不同，雜湊碼通常會不同。
+`m1` 和 `m2` 的 `code`、`name` 完全相同，所以 `Objects.hash(code, name)` 算出來的雜湊碼也相同；`m3` 的 `name` 不同，雜湊碼通常會不同。
 
 ⚠️ 小提醒：
-如果 `Book` 沒有覆寫 `hashCode()`，即使 `b1` 和 `b2` 的欄位內容一模一樣，因為它們是「不同的物件」，預設的 `hashCode()` 還是會給出不同的結果——這就是為什麼我們需要根據欄位內容自己覆寫 `hashCode()`。
+如果 `MenuItem` 沒有覆寫 `hashCode()`，即使 `m1` 和 `m2` 的欄位內容一模一樣，因為它們是「不同的物件」，預設的 `hashCode()` 還是會給出不同的結果——這就是為什麼我們需要根據欄位內容自己覆寫 `hashCode()`。
 -->
 ---
 layout: section
@@ -944,7 +944,7 @@ layout: default
 # 練習 4：Override Order 的 toString()
 ### 任務說明
 
-設計一個 `Order` 類別，包含以下欄位：
+設計一個代表轉角咖啡訂單的 `Order` 類別，包含以下欄位：
 
 ```java
 class Order {
@@ -955,7 +955,7 @@ class Order {
 ```
 
 1. 不覆寫任何方法，建立一個 `Order` 物件並用 `System.out.println()` 印出，觀察預設輸出格式
-2. 覆寫 `toString()`，輸出格式為 `"訂單 O001，客戶：古古，金額：1500"`
+2. 覆寫 `toString()`，輸出格式為 `"訂單 O001，客戶：王小明，金額：360"`
 3. 再印出同一個物件，比較兩次輸出的差異
 
 <!--
@@ -995,10 +995,10 @@ class Order {
 ```
 
 ```java
-Order order = new Order("O001", "古古", 1500);
+Order order = new Order("O001", "王小明", 360);
 System.out.println(order);
 // 覆寫前：Order@1b6d3586
-// 覆寫後：訂單 O001，客戶：古古，金額：1500
+// 覆寫後：訂單 O001，客戶：王小明，金額：360
 ```
 
 <!--
@@ -1079,31 +1079,31 @@ class: flex flex-col justify-center items-center text-center
 layout: default
 ---
 
-# 練習 5 (綜合)：Employee 類別
+# 練習 5 (綜合)：Member 會員類別
 
 ### 任務說明
 
-建立一個 `Employee` 類別，包含以下欄位：
+建立一個代表轉角咖啡會員的 `Member` 類別，包含以下欄位：
 
 ```java
-class Employee {
+class Member {
     String name;
-    int age;
-    String country;
+    String phone;
+    int points;   // 集點數
 }
 ```
 
-1. 覆寫 `toString()`，輸出格式為 `"Name: xxx, Age: xx, Country: xxx"`
-2. 建立兩個屬性值相同的 `Employee` 物件，比較它們的 `hashCode()`
+1. 覆寫 `toString()`，輸出格式為 `"會員：xxx，電話：xxx，點數：xx"`
+2. 建立兩個屬性值相同的 `Member` 物件，比較它們的 `hashCode()`
 3. 觀察 `Object` 預設 `hashCode()` 的行為（屬性相同 ≠ 相同 hash 碼）
 4. 覆寫 `equals()` 與 `hashCode()`，使屬性相同的物件視為相等，且回傳相同 hash 值
 
 <!--
 【任務鋪陳】
-這一章我們學了 `toString()`、`hashCode()`、`equals()` 三個方法，這個綜合練習要把它們全部整合到同一個 `Employee` 類別裡。
+這一章我們學了 `toString()`、`hashCode()`、`equals()` 三個方法，這個綜合練習要把它們全部整合到同一個 `Member` 類別裡。
 
 【引導思考】
-先試著不覆寫任何方法，印出兩個內容相同的 `Employee` 的 `hashCode()`，看看結果是否相同。接著加上 `toString()`，再加上 `equals()` 和 `hashCode()` 的覆寫，看看結果會如何變化。記得：`equals()` 和 `hashCode()` 用到的欄位必須一致。
+先試著不覆寫任何方法，印出兩個內容相同的 `Member` 的 `hashCode()`，看看結果是否相同。接著加上 `toString()`，再加上 `equals()` 和 `hashCode()` 的覆寫，看看結果會如何變化。記得：`equals()` 和 `hashCode()` 用到的欄位必須一致。
 -->
 ---
 layout: default
@@ -1116,7 +1116,7 @@ layout: default
 ```java
 @Override
 public String toString() {
-    return "Name: " + name + ", Age: " + age + ", Country: " + country;
+    return "會員：" + name + "，電話：" + phone + "，點數：" + points;
 }
 ```
 
@@ -1128,10 +1128,10 @@ import java.util.Objects;
 @Override
 public boolean equals(Object o) {
     if (this == o) return true;
-    if (o instanceof Employee other) {
+    if (o instanceof Member other) {
         return Objects.equals(name, other.name) &&
-               age == other.age &&
-               Objects.equals(country, other.country);
+               Objects.equals(phone, other.phone) &&
+               points == other.points;
     }
     return false;
 }
@@ -1139,7 +1139,7 @@ public boolean equals(Object o) {
 
 <!--
 【逐步解說】
-第一步補上 `toString()`，讓物件可以印出有意義的內容。第二步用 `Objects.hash(name, age, country)` 計算雜湊碼，並讓 `equals()` 比較同樣這三個欄位——這就是我們今天反覆強調的「欄位要一致」原則。
+第一步補上 `toString()`，讓物件可以印出有意義的內容。第二步用 `Objects.hash(name, phone, points)` 計算雜湊碼，並讓 `equals()` 比較同樣這三個欄位——這就是我們今天反覆強調的「欄位要一致」原則。
 
 ⚠️ 易錯點提醒：
 如果只覆寫 `equals()` 卻忘記覆寫 `hashCode()`，兩個內容相同的物件在 `equals()` 比較時是 `true`，但放進 `HashSet` 後卻可能找不到彼此，這正是這兩個方法必須「成對」覆寫的原因。
@@ -1154,7 +1154,7 @@ layout: default
 ```java
 @Override
 public int hashCode() {
-    return Objects.hash(name, age, country);
+    return Objects.hash(name, phone, points);
 }
 ```
 

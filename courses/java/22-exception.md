@@ -1187,25 +1187,25 @@ layout: default
 layout: default
 ---
 
-# 練習 7 (綜合)：成績登錄系統
+# 練習 7 (綜合)：訂位人數登錄系統
 ### 任務說明
 
-整合本章所學，設計一個簡易成績登錄系統：
+整合本章所學，幫轉角咖啡設計一個簡易的訂位人數登錄系統（規則：一組訂位 1～8 位）：
 
-- 自訂例外 `InvalidScoreException extends Exception`，建構子接收 `int score`，並提供 `getScore()`
-- `addScore(List<Integer> scores, int score)` 方法，宣告 `throws InvalidScoreException`：
-  - `score < 0` 或 `score > 100` → `throw new InvalidScoreException(score)`
-  - 否則將 `score` 加入 `scores`，並印出「登錄成功：」+ `score`
-- `main` 中使用 `try-with-resources` 搭配 `Scanner` 讓使用者輸入成績（輸入 `-1` 結束輸入迴圈視為合法的「結束指令」，**不會**觸發例外，需在讀取後另外判斷）
-- 每次呼叫 `addScore`：用 `try-catch-finally` 包起來；catch 印出「成績不合法：」+ `e.getScore()`；finally 印出「本次輸入處理完畢」
-- 全部輸入結束後，計算並印出 `scores` 的平均分數（無資料時印出「尚無有效成績」）
+- 自訂例外 `InvalidPeopleException extends Exception`，建構子接收 `int people`，並提供 `getPeople()`
+- `addReservation(List<Integer> groups, int people)` 方法，宣告 `throws InvalidPeopleException`：
+  - `people < 1` 或 `people > 8` → `throw new InvalidPeopleException(people)`
+  - 否則將 `people` 加入 `groups`，並印出「登錄成功：」+ `people` + 「 位」
+- `main` 中使用 `try-with-resources` 搭配 `Scanner` 讓店員輸入人數（輸入 `-1` 結束輸入迴圈視為合法的「結束指令」，**不會**觸發例外，需在讀取後另外判斷）
+- 每次呼叫 `addReservation`：用 `try-catch-finally` 包起來；catch 印出「人數不合法：」+ `e.getPeople()`；finally 印出「本次輸入處理完畢」
+- 全部輸入結束後，計算並印出每組的平均人數（無資料時印出「尚無有效訂位」）
 
 <!--
 【任務鋪陳】
-這是這一章的期末驗收：把 try-catch-finally、throw/throws、自訂例外、try-with-resources 全部組裝起來，做出一個「不會因為亂輸入就崩潰」的成績登錄系統。
+這是這一章的期末驗收：把 try-catch-finally、throw/throws、自訂例外、try-with-resources 全部組裝起來，做出一個「不會因為亂輸入就崩潰」的訂位人數登錄系統。
 
 【引導思考】
-想像我們在開發一個老師用的成績登錄小工具：使用者可能會打錯，輸入超出 0–100 範圍的數字，甚至打了非數字。系統不該因此當掉，而是要友善地告訴使用者「這筆資料不合法」，並繼續讓他輸入下一筆。
+想像我們在開發一個店員用的訂位登錄小工具：店員可能會打錯，輸入 0 位或 12 位這種超出規則的數字，甚至打了非數字。系統不該因此當掉，而是要友善地告訴使用者「這筆資料不合法」，並繼續讓他輸入下一筆。
 -->
 ---
 layout: default
@@ -1215,31 +1215,31 @@ layout: default
 ### 提示說明
 
 ```java
-class InvalidScoreException extends Exception {
-    private final int score;
-    InvalidScoreException(int score) {
-        super("分數超出範圍：" + score);
-        this.score = score;
+class InvalidPeopleException extends Exception {
+    private final int people;
+    InvalidPeopleException(int people) {
+        super("人數超出範圍：" + people);
+        this.people = people;
     }
-    public int getScore() { return score; }
+    public int getPeople() { return people; }
 }
 
-static void addScore(List<Integer> scores, int score) throws InvalidScoreException {
-    if (score < 0 || score > 100) throw new InvalidScoreException(score);
-    scores.add(score);
-    System.out.println("登錄成功：" + score);
+static void addReservation(List<Integer> groups, int people) throws InvalidPeopleException {
+    if (people < 1 || people > 8) throw new InvalidPeopleException(people);
+    groups.add(people);
+    System.out.println("登錄成功：" + people + " 位");
 }
 ```
 
 - `try (Scanner sc = new Scanner(System.in)) { while (true) {...} }`，讀到 `-1` 就 `break`，跳出迴圈
-- 每次讀取後：`try { addScore(scores, score); } catch (InvalidScoreException e) { System.out.println("成績不合法：" + e.getScore()); } finally { System.out.println("本次輸入處理完畢"); }`
-- 平均分數：用 `scores.isEmpty()` 判斷是否印出「尚無有效成績」，否則計算總和除以筆數
+- 每次讀取後：`try { addReservation(groups, people); } catch (InvalidPeopleException e) { System.out.println("人數不合法：" + e.getPeople()); } finally { System.out.println("本次輸入處理完畢"); }`
+- 平均人數：用 `groups.isEmpty()` 判斷是否印出「尚無有效訂位」，否則計算總和除以筆數
 
 <!--
 【帶讀解法】
 這題把整章的積木組裝起來：
-1. 自訂例外 － `InvalidScoreException` 帶著不合法的分數一起被拋出
-2. throw/throws － `addScore` 拋出例外，呼叫端必須處理
+1. 自訂例外 － `InvalidPeopleException` 帶著不合法的人數一起被拋出
+2. throw/throws － `addReservation` 拋出例外，呼叫端必須處理
 3. try-catch-finally － 每次輸入都確保「本次輸入處理完畢」會被印出
 4. try-with-resources － 管理 `Scanner`，不需手動 `close()`
 

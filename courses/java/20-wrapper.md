@@ -476,12 +476,12 @@ layout: default
 layout: default
 ---
 
-# 練習 2：安全計算生命值
+# 練習 2：安全計算剩餘點數
 ### 任務說明
 
-宣告 `Integer maxHp = 100;` 與 `Integer currentDamage = null;`。
+轉角咖啡的集點卡：宣告 `Integer totalPoints = 100;`（累積點數）與 `Integer usedPoints = null;`（這位客人還沒兌換過，資料庫裡是空的）。
 
-請寫一段程式碼，計算「剩餘生命值 = maxHp - currentDamage」，但要避免 `currentDamage` 為 `null` 時發生 `NullPointerException`，若為 `null` 則視為傷害 0。
+請寫一段程式碼，計算「剩餘點數 = totalPoints - usedPoints」，但要避免 `usedPoints` 為 `null` 時發生 `NullPointerException`，若為 `null` 則視為用掉 0 點。
 
 並額外驗證：`Integer x = 100; Integer y = 100;` 用 `==` 比較的結果，與 `Integer x = 200; Integer y = 200;` 用 `==` 比較的結果是否相同。
 
@@ -490,7 +490,7 @@ layout: default
 剛才看到自動裝拆箱帶來的兩個陷阱：`==` 比較的意外結果，以及 `null` 拆箱的例外。這次把兩個陷阱放進同一個練習裡，實際感受一下。
 
 【引導思考】
-`currentDamage` 是 `null` 的時候，`maxHp - currentDamage` 會發生什麼事？要怎麼判斷才能避免程式崩潰？另外，100 跟 200 用 `==` 比較，結果真的會不一樣嗎？動手跑一次就知道。
+`usedPoints` 是 `null` 的時候，`totalPoints - usedPoints` 會發生什麼事？要怎麼判斷才能避免程式崩潰？另外，100 跟 200 用 `==` 比較，結果真的會不一樣嗎？動手跑一次就知道。
 -->
 
 ---
@@ -500,8 +500,8 @@ layout: default
 # 練習 2：解題提示
 ### 提示說明
 
-1. 用三元運算子判斷 `null`：`int remainingHp = (currentDamage != null) ? maxHp - currentDamage : maxHp;`
-2. 印出結果，確認 `currentDamage` 為 `null` 時 `remainingHp` 等於 `maxHp`
+1. 用三元運算子判斷 `null`：`int remaining = (usedPoints != null) ? totalPoints - usedPoints : totalPoints;`
+2. 印出結果，確認 `usedPoints` 為 `null` 時 `remaining` 等於 `totalPoints`
 3. 分別宣告 `Integer x = 100, y = 100;` 與 `Integer x2 = 200, y2 = 200;`，用 `==` 比較並印出結果
 4. 觀察 100 的比較結果是 `true`，200 的比較結果是 `false`，這就是 `Integer` 快取範圍造成的現象
 
@@ -914,25 +914,25 @@ static boolean isInteger(String s) {
 layout: default
 ---
 
-# 練習 5 (綜合)：簡易屬性面板
+# 練習 5 (綜合)：品項上架小工具
 ### 任務說明
 
-設計一個簡易的角色屬性輸入工具，請完成：
+幫轉角咖啡設計一個「新品項上架」的輸入工具，請完成：
 
-1. 用 `Scanner` 讀取兩個字串：角色名稱、生命值（可能是合法數字，也可能輸入錯誤格式）
-2. 使用 `isInteger()` 判斷生命值字串是否合法；若不合法，將生命值視為 `0`
-3. 將最終生命值與 `Integer` 上限做比較（用 `Integer.max` 取兩者較小值，避免超過上限 `9999`）
-4. 印出角色名稱與最終生命值
+1. 用 `Scanner` 讀取兩個字串：品名、價格（可能是合法數字，也可能輸入錯誤格式）
+2. 使用 `isInteger()` 判斷價格字串是否合法；若不合法，將價格視為 `0`
+3. 價格不能超過上限 `9999`（用 `Integer.min` 取兩者較小值）
+4. 印出品名與最終價格
 
 **範例輸入：**
 ```
-炭治郎
+焦糖瑪奇朵
 abc
 ```
 
 **範例輸出：**
 ```
-角色：炭治郎，生命值：0
+品項：焦糖瑪奇朵，價格：0
 ```
 
 <!--
@@ -940,7 +940,7 @@ abc
 這一章我們學了包裝類別的基本概念、自動裝拆箱的陷阱，還有 `Integer`、`Boolean` 等類別的常用方法。這個綜合練習，就是要把這些片段串成一個小工具。
 
 【引導思考】
-第一步要先判斷輸入的生命值字串是不是合法整數，這時候哪個練習寫過的方法可以直接拿來用？確認合法性之後，又要怎麼確保數值不會超過我們設定的上限？想一想 `isInteger`、`parseInt`、`Integer.max` 這三個工具要怎麼組合起來。
+第一步要先判斷輸入的價格字串是不是合法整數，這時候哪個練習寫過的方法可以直接拿來用？確認合法性之後，又要怎麼確保數值不會超過我們設定的上限？想一想 `isInteger`、`parseInt`、`Integer.min` 這三個工具要怎麼組合起來。
 -->
 
 ---
@@ -950,9 +950,9 @@ layout: default
 # 練習 5 (綜合)：解題提示
 ### 提示說明
 
-1. 用 `Scanner` 依序讀入角色名稱與生命值字串
-2. 呼叫前面練習寫好的 `isInteger(hpStr)`：若為 `true`，用 `Integer.parseInt(hpStr)` 轉成 `int`；若為 `false`，生命值設為 `0`
-3. 用 `Integer.min(hp, 9999)` 確保生命值不超過上限 `9999`（注意：題目要「不超過上限」，因此要取較小值）
+1. 用 `Scanner` 依序讀入品名與價格字串
+2. 呼叫前面練習寫好的 `isInteger(priceStr)`：若為 `true`，用 `Integer.parseInt(priceStr)` 轉成 `int`；若為 `false`，價格設為 `0`
+3. 用 `Integer.min(price, 9999)` 確保價格不超過上限 `9999`（注意：題目要「不超過上限」，因此要取較小值）
 4. 用 `String.format` 或字串連接，印出最終結果
 
 <!--
@@ -960,7 +960,7 @@ layout: default
 這題其實是把前面學過的小工具一個一個接起來：`isInteger` 負責「擋掉錯誤格式」，`parseInt` 負責「轉換成數字」，`Integer.min` 負責「限制範圍」。每一步都是這一章學過的內容，差別只在於把它們組合在同一個流程裡。
 
 ⚠️ 易錯點提醒：
-題目要「避免超過上限」，所以要用 `Integer.min(hp, 9999)`，取「比較小的那一個」；如果寫成 `Integer.max`，反而會讓數值不小於 9999，跟原本的需求恰好相反。寫程式時記得多想一步：到底是要「設下限」還是「設上限」。
+題目要「避免超過上限」，所以要用 `Integer.min(price, 9999)`，取「比較小的那一個」；如果寫成 `Integer.max`，反而會讓數值不小於 9999，跟原本的需求恰好相反。寫程式時記得多想一步：到底是要「設下限」還是「設上限」。
 
 💼 業界實務：
 這種「先驗證格式、轉換型態、再限制合理範圍」的三段式處理，是處理使用者輸入時非常常見的模式，幾乎所有表單驗證的邏輯都可以套用這個思路。
