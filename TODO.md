@@ -96,3 +96,14 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 ### 8. Windows 的 `cloudflared` 安裝 — `已知限制`
 
 教材寫的是下載 MSI 安裝檔，因為 Cloudflare 官方頁面沒有寫 winget 指令。若官方之後提供 winget 指令再改。
+
+### 11. SDD × Claude Code（sdd-spring）：錄影前確認 — `待辦`
+
+`courses/sdd-spring/`（18 集）、課程工作區（`projects/cafe-shop-sdd` + `cafe-shop-api` + `cafe-shop-web`，下載檔 `cafe-shop-sdd.zip`）、kit 與作業已完成（2026-12-14）。
+投影片引用的 AI 輸出都是在工作區用 `claude -p` 實際跑出來的（2026-12-14）。錄影前請：
+
+1. 用互動模式（按過「信任」）照第 2 集重跑一次：非互動模式時 `permissions.allow` 不生效，畫面和權限詢問可能跟投影片不同。
+2. Claude Code 改版後，重新確認 skills 的 frontmatter（`context: fork`、`agent`、`disable-model-invocation`、`allowed-tools`）、hooks 的 exit code 行為、`/rewind`、`/context` 與投影片一致。
+3. AI 的回覆每次不同：錄影時跑出來的結果跟投影片不一樣是正常的，挑差異大的地方在旁白說明，或換成當下的實錄。
+4. 第 13 集 security-reviewer 的發現（預設密鑰、預設 dev profile、改密碼不用舊密碼、AC-03 與清單 S9 的矛盾）只在課堂上討論，`cafe-shop-api` 沒有修改；要修就走規格版本流程。
+5. 規劃文件的 B 線入口短片（SDD 入門課加一集，用 Spring Boot 做訂位）與 A 線（Next.js 進階）都還沒做。

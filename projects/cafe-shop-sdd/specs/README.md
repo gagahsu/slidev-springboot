@@ -5,6 +5,7 @@
 - 資料夾裡：`spec.md`（做什麼）、`plan.md`（怎麼做）、`tasks.md`（工作清單）。小功能可以只有 spec.md。
 - 驗收條件編號在同一份規格裡唯一：`AC-01`、`AC-02`…；跨規格引用寫成 `003-cart AC-04`。
 - 架構上的重要決定寫成 `decisions/ADR-NNN-名稱.md`。
+- 新功能從 `_template/` 複製：`interview.md`（訪談紀錄）、`spec.md`、`plan.md`、`tasks.md`；ADR 用 `_template/adr.md`。
 
 ## 狀態
 每份 spec.md 開頭有一行狀態：

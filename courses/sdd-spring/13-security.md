@@ -294,14 +294,14 @@ tools: Read, Grep, Glob, Bash
 
 <v-click>
 
-<div class="mt-2 text-sm text-gray-600">清單是給<b>人和 AI 共用</b>的：人做 code review 也照這張勾。完整的清單在課程的下載檔。</div>
+<div class="mt-2 text-sm text-gray-600">清單是給<b>人和 AI 共用</b>的：人做 code review 也照這張勾。<a href="/downloads/sdd-spring/security-checklist.md" download>下載完整清單 security-checklist.md</a></div>
 
 </v-click>
 
 <!--
 這是清單的節錄，完整共 12 條。S1 權限表；S2 IDOR，就是改網址上的編號偷看別人的訂單；S3 大量指派；S5 密鑰；S7 外部通知；S9 錯誤訊息，不洩漏堆疊、SQL，也不洩漏「這個帳號存不存在」。記住 S9，等一下會用到。
 
-（下一步）這張清單是人和 AI 共用的。人做 code review 也照這張勾。完整的清單在課程的下載檔。
+（下一步）這張清單是人和 AI 共用的。人做 code review 也照這張勾。完整的清單可以從這裡下載。
 -->
 
 ---

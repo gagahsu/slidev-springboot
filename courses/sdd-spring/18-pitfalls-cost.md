@@ -373,12 +373,12 @@ class: flex flex-col justify-center items-center text-center
 
 <v-clicks>
 
-1. `specs/006-coupon/interview.md`、`spec.md`（每條 AC 有編號、有具體數字）
+1. `specs/007-coupon/interview.md`、`spec.md`（每條 AC 有編號、有具體數字）
 2. `/spec-review` 的結果，以及你怎麼處理每一點；規格版本 1.0
 3. 契約：`openapi.yaml` 新增的路徑和 schema（結帳的請求、訂單金額）
 4. `V3__coupon.sql`：**新增**，不改 V1、V2
 5. `plan.md`、`tasks.md`；用 `/next-task` 一個一個做，每個任務先紅燈
-6. `/acceptance 006-coupon`、`/contract-check`、`security-reviewer` 的結果都過
+6. `/acceptance 007-coupon`、`/contract-check`、`security-reviewer` 的結果都過
 7. 一個 PR：說明裡列出 AI 犯過的錯，和你**加了哪一行規則**
 
 </v-clicks>
@@ -415,7 +415,10 @@ class: flex flex-col justify-center items-center text-center
 
 <v-click>
 
-<div class="mt-3 text-center">作業檔和評分表在課程的下載檔（<code>homework.md</code>）。</div>
+<div class="mt-3 text-center">
+<a href="/downloads/sdd-spring/homework.md" download class="inline-block px-4 py-2 rounded bg-purple-100 text-purple-800 font-bold">下載作業說明 homework.md</a>
+<a href="/downloads/sdd-spring/sdd-spring-kit.zip" download class="inline-block ml-2 px-4 py-2 rounded bg-purple-100 text-purple-800 font-bold">下載範本與清單 sdd-spring-kit.zip</a>
+</div>
 
 </v-click>
 
@@ -432,7 +435,7 @@ class: flex flex-col justify-center items-center text-center
 
 反省：PR 裡記錄 AI 的錯，以及對應的指引或強制。
 
-（下一步）作業檔和評分表在課程的下載檔，叫 homework.md。
+（下一步）作業說明和評分表在 homework.md，可以直接下載。另一個壓縮檔是整門課的範本和清單：規格、計畫、任務、訪談、ADR 的範本，CLAUDE.md 範本，兩份審查清單，還有這門課用過的所有提示詞。
 -->
 
 ---
