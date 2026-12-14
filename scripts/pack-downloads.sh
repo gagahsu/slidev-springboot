@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 產生網站上給學生下載的檔案（public/downloads/），投影片用 <a href="/downloads/…" download> 連過去。
-# 改了 courses/mysql/sql/ 或 projects/cafe-static、projects/cafe-web 的樣式與圖片之後，重新執行一次：
+# 改了 courses/mysql/sql/、courses/sdd/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe 之後，重新執行一次：
 #   bash scripts/pack-downloads.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=public/downloads
 rm -rf "$out"
-mkdir -p "$out/corner_cafe" "$out/cafe_shop"
+mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd"
 
 # MySQL 課的建表與範例資料
 cp courses/mysql/sql/corner_cafe/schema.sql courses/mysql/sql/corner_cafe/seed.sql "$out/corner_cafe/"
@@ -28,5 +28,14 @@ for f in public/menu src/styles.scss $(cd $w && ls src/app/components/*/*.scss s
 done
 find "$tmp/web" -exec touch -d '2026-01-01 00:00:00' {} +
 (cd "$tmp/web" && zip -qrX - public src) > "$out/cafe-web-starter.zip"
+
+# SDD 入門課：範本與提示詞（單檔 + 一包），以及參考解答（不含 node_modules、.next、data）
+cp courses/sdd/kit/*.md "$out/sdd/"
+stage kit/sdd-kit courses/sdd/kit/*.md
+(cd "$tmp/kit" && zip -qrX - sdd-kit) > "$out/sdd/sdd-kit.zip"
+c=projects/sdd-cafe
+stage cafe/sdd-cafe $c/AGENTS.md $c/README.md $c/package.json $c/package-lock.json $c/next.config.ts \
+  $c/tsconfig.json $c/vitest.config.mts $c/.gitignore $c/.opencode $c/app $c/lib $c/specs $c/tests
+(cd "$tmp/cafe" && zip -qrX - sdd-cafe) > "$out/sdd/sdd-cafe.zip"
 
 ls -R "$out"

@@ -27,6 +27,16 @@ ch02 已改成 9.7.4 LTS 的安裝方式（`dev.mysql.com/downloads/mysql/` 的 
 - `ithome/img-15.png`（Workbench 主畫面）：卡片應該是 `Local instance MySQL97`
 - 順便確認 MSI 的 Setup Type 名稱（投影片寫 Typical）、最後一頁的 Run MySQL Configurator 選項，以及 Workbench 連 9.7 會不會跳出版本警告
 
+### 10. SDD 入門課：錄影前用 opencode + Groq 實際跑一遍 — `待辦`
+
+`courses/sdd/`（8 集）和參考解答 `projects/sdd-cafe` 已完成（2026-12-14）：程式、測試數字、curl 與畫面都實際跑過。
+**沒驗證**的是 AI 那一段：建置環境的 Groq 金鑰無效，沒辦法真的用 opencode 照第 3～7 集的提示詞做一次。錄影前請：
+
+1. 照第 2 集安裝（`npm install -g @opencode/cli`、`/connect` → Groq、`/models` 選 `openai/gpt-oss-120b`），確認指令與畫面跟投影片一樣；opencode 改版很快，不一樣就改 ch02。
+2. 用 `npx create-next-app@latest corner-cafe --ts --app --no-tailwind --eslint --no-src-dir --use-npm --yes` 建新專案，照第 3～7 集的提示詞與 `.opencode/commands/` 跑完 T1～T11，確認免費額度夠用、任務大小合適。
+3. 第 4 集「AI 找到的問題（範例）」、第 1 集「AI 會猜」的清單是依經驗寫的範例，換成錄影當下的真實結果。
+4. 第 7、8 集提到的「說明欄的表單」（A/B 線名單）還沒有網址。
+
 ## 二、專題相關，規格書有寫但還沒做
 
 ### 2. Docker 部署 — `完成`（2026-11-20）
