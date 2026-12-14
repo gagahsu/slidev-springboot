@@ -1,0 +1,20 @@
+// 回給前端的型別：一律從 openapi.yaml 產生的型別取（npm run contract:types），不直接回 Prisma 的 model。
+import type { components } from './contract/openapi';
+
+type Schemas = components['schemas'];
+
+/** { code, message, data }；data 成功時是資料，錯誤時是 null */
+export type AppResponse<T = unknown> = Omit<Schemas['AppResponse'], 'data'> & { data: T | null };
+
+export type Category = Schemas['Category'];
+export type ProductListItem = Schemas['ProductListItem'];
+export type ProductPage = Schemas['ProductPage'];
+export type ProductDetail = Schemas['ProductDetail'];
+export type Variant = Schemas['Variant'];
+
+// 001-auth
+export type Login = Schemas['Login'];
+export type RegisterRequest = Schemas['RegisterRequest'];
+export type LoginRequest = Schemas['LoginRequest'];
+/** 目前登入的人（角色以資料庫為準）；不含 passwordHash、email 等其他欄位 */
+export type SessionUser = { id: number; name: string; role: Login['role'] };

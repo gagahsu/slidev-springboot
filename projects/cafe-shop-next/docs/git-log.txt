@@ -1,0 +1,28 @@
+7a681ac Initial commit from Create Next App
+6aafd42 chore: Next.js 16 骨架 + 規格（沿用 SHOP-SPEC）+ CLAUDE.md
+6105cf8 spec: 002/004/005/006 v1.1 寫入林店長 2026-12-14 的決定
+8dc883e feat(db): Prisma 7 資料模型、第一個 migration、種子資料
+b154a83 spec(001-auth, 006-admin): 後台權限改成 /admin 頁面 + Server Actions
+a5861fc chore: .env.example 讓 AI 讀得到（只擋 .env、.env.local、.env.production）
+b3bab25 spec: constitution v1.1、001-auth v1.2、ADR-002（登入憑證 cookie + Bearer）
+c73d272 docs(002-products): plan.md、tasks.md
+e80a3cb feat(002-products): next-task run 1（人工檢查後 commit）
+327e27f feat(002-products): next-task run 2（人工檢查後 commit）
+4e57343 feat(002-products): next-task run 3（人工檢查後 commit）
+e8bb698 feat(002-products): next-task run 4（人工檢查後 commit）
+1d03866 feat(002-products): next-task run 5（人工檢查後 commit）
+7a90ad2 test(002-products): T6 公開 API 冒煙測試 [AC-07]
+dd4ddd9 feat(002-products): next-task run 1（人工檢查後 commit）
+2626d3c feat(002-products): T8 商品明細頁
+dbe48e0 spec(001-auth): v1.3 寫入林店長 2026-12-14 的決定
+cbf8c6e spec(001-auth): v1.4 格式錯誤訊息、登入後去哪裡定案
+63d37b8 docs(001-auth): plan.md、tasks.md（對應規格 v1.4）
+50ec2a5 feat(001-auth): next-task run 1（人工檢查後 commit）
+587c23a feat(001-auth): next-task run 2（人工檢查後 commit）
+547248a feat(001-auth): next-task run 3（人工檢查後 commit）
+aef573f feat(001-auth): next-task run 4（人工檢查後 commit）
+a613b78 feat(001-auth): next-task run 5（人工檢查後 commit）
+708cb70 feat(001-auth): next-task run 6（人工檢查後 commit）
+1ee6b1c feat(001-auth): next-task run 7（人工檢查後 commit）
+2cb7c21 feat(001-auth): next-task run 8（人工檢查後 commit）
+d19b743 feat(001-auth): next-task run 9（人工檢查後 commit）
