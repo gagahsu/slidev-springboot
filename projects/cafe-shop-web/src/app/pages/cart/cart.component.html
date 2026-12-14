@@ -40,6 +40,9 @@
     }
     <div>商品金額：{{ cart().itemsAmount | currency: 'TWD' : 'symbol-narrow' : '1.0-0' }}</div>
     <div>運費：{{ cart().shippingFee | currency: 'TWD' : 'symbol-narrow' : '1.0-0' }}</div>
+    @if (!loggedIn()) {
+      <p class="hint">訪客的金額是用加入購物車時的價格估算的，登入後會用最新價格重新計算。</p>
+    }
     <div class="total">合計：{{ cart().totalAmount | currency: 'TWD' : 'symbol-narrow' : '1.0-0' }}</div>
     <button mat-flat-button (click)="checkout()">前往結帳</button>
   </div>
