@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 產生網站上給學生下載的檔案（public/downloads/），投影片用 <a href="/downloads/…" download> 連過去。
-# 改了 courses/mysql/sql/、courses/sdd/kit/、courses/sdd-spring/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe、
+# 改了 courses/mysql/sql/、courses/sdd/kit/、courses/sdd-spring/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe、projects/sdd-cafe-spring、
 # projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web 之後，重新執行一次：
 #   bash scripts/pack-downloads.sh
 set -euo pipefail
@@ -38,6 +38,11 @@ c=projects/sdd-cafe
 stage cafe/sdd-cafe $c/AGENTS.md $c/README.md $c/package.json $c/package-lock.json $c/next.config.ts \
   $c/tsconfig.json $c/vitest.config.mts $c/.gitignore $c/.opencode $c/app $c/lib $c/specs $c/tests
 (cd "$tmp/cafe" && zip -qrX - sdd-cafe) > "$out/sdd/sdd-cafe.zip"
+# SDD 入門課第 9 集（加映）：同一份規格的 Spring Boot 版（不含 build、.gradle）
+c=projects/sdd-cafe-spring
+stage cafe-spring/sdd-cafe-spring $c/README.md $c/CLAUDE.md $c/build.gradle $c/settings.gradle $c/gradlew $c/gradlew.bat \
+  $c/.gitignore $c/gradle $c/specs $c/src
+(cd "$tmp/cafe-spring" && zip -qrX - sdd-cafe-spring) > "$out/sdd/sdd-cafe-spring.zip"
 
 # SDD × Claude Code（sdd-spring）：範本、清單、提示詞、作業（單檔 + 一包），以及課程工作區 cafe-shop
 s=projects/cafe-shop-sdd

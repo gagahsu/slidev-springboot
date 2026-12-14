@@ -340,7 +340,7 @@ class: flex flex-col justify-center items-center text-center
 
 <v-click>
 
-兩條線用的是**同一家轉角咖啡**、同一套 SDD 流程，只是做得更大。想知道開課消息，請填說明欄的表單，勾選想走的路線。
+兩條線用的是**同一家轉角咖啡**、同一套 SDD 流程，只是做得更大。想先試試 B 線？看加映篇 <Link to="ch09">第 9 集：同一份規格換成 Spring Boot</Link>。
 
 </v-click>
 
@@ -351,7 +351,7 @@ class: flex flex-col justify-center items-center text-center
 
 右邊是 B 線，Spring Boot 加 Angular：企業級的線上商城。重點是分層架構、交易、安全，還有一個團隊怎麼共用規格、怎麼把團隊規範寫進 AI 工具。適合在職或想轉職的後端工程師。
 
-（下一步）兩條線用的是同一家轉角咖啡，從預約訂位長大成線上商店，用的是同一套 SDD 流程，只是規模更大。想知道開課的消息，請填影片說明欄的表單，勾選你想走的路線。
+（下一步）兩條線用的是同一家轉角咖啡，從預約訂位長大成線上商店，用的是同一套 SDD 流程，只是規模更大。想先試試 B 線的感覺，可以看加映篇第 9 集：我們把同一份訂位規格交給 Claude Code，用 Spring Boot 再做一次。
 -->
 
 ---

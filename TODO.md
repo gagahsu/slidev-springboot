@@ -106,4 +106,5 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 2. Claude Code 改版後，重新確認 skills 的 frontmatter（`context: fork`、`agent`、`disable-model-invocation`、`allowed-tools`）、hooks 的 exit code 行為、`/rewind`、`/context` 與投影片一致。
 3. AI 的回覆每次不同：錄影時跑出來的結果跟投影片不一樣是正常的，挑差異大的地方在旁白說明，或換成當下的實錄。
 4. 第 13 集 security-reviewer 的發現（預設密鑰、預設 dev profile、改密碼不用舊密碼、AC-03 與清單 S9 的矛盾）只在課堂上討論，`cafe-shop-api` 沒有修改；要修就走規格版本流程。
-5. 規劃文件的 B 線入口短片（SDD 入門課加一集，用 Spring Boot 做訂位）與 A 線（Next.js 進階）都還沒做。
+5. B 線入口短片已做成 SDD 入門課第 9 集（加映，`projects/sdd-cafe-spring`，2026-12-14）。A 線（Next.js 進階）還沒做。
+6. 入門課第 9 集的課後練習（把菜單和 AI 提出的問題寫進訂位規格 v1.2）只出了題目，沒有做參考答案；`projects/sdd-cafe` 的規格仍是 v1.1。

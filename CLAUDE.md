@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository holds **teaching slides for one or more courses**, rendered by a self-built Vue/Vite site (`site/`). There are nine courses: Spring Boot (57 chapters, `courses/springboot/`), MySQL (11, `courses/mysql/`), Angular (61, `courses/angular/`), Git (20, `courses/git/`), Java (28, `courses/java/`), Java 進階 (23, `courses/java-adv/`) Docker (8, `courses/docker/`, deploys the online shop), SDD 規格驅動開發入門 (8, `courses/sdd/`, the free YouTube intro course: Next.js + SQLite with opencode + Groq) and SDD × Claude Code (18, `courses/sdd-spring/`, the follow-up course on the online shop: Spring Boot + Angular with Claude Code); more can be added as sibling folders. Two learning tracks (`tracks/`) order them for teaching. It is **not** a Spring Boot Java application — the content is about Spring Boot, but the repository itself is a Node.js project. The original Slidev setup in the repo root still works for the Spring Boot course.
+This repository holds **teaching slides for one or more courses**, rendered by a self-built Vue/Vite site (`site/`). There are nine courses: Spring Boot (57 chapters, `courses/springboot/`), MySQL (11, `courses/mysql/`), Angular (61, `courses/angular/`), Git (20, `courses/git/`), Java (28, `courses/java/`), Java 進階 (23, `courses/java-adv/`) Docker (8, `courses/docker/`, deploys the online shop), SDD 規格驅動開發入門 (9, `courses/sdd/`, the free YouTube intro course: Next.js + SQLite with opencode + Groq; ch09 is a bonus that redoes the same spec in Spring Boot with Claude Code, the entry to the B line) and SDD × Claude Code (18, `courses/sdd-spring/`, the follow-up course on the online shop: Spring Boot + Angular with Claude Code); more can be added as sibling folders. Two learning tracks (`tracks/`) order them for teaching. It is **not** a Spring Boot Java application — the content is about Spring Boot, but the repository itself is a Node.js project. The original Slidev setup in the repo root still works for the Spring Boot course.
 
 ## Commands
 
@@ -84,6 +84,10 @@ projects/                ← reference solutions the chapters quote (not part of
                             builds the student workspace <out>/cafe-shop = this + cafe-shop-api as api/ + cafe-shop-web as web/. cafe-shop-api's
                             ContractTest reads ../specs/contracts/openapi.yaml (in the repo: `./gradlew test -PcontractFile=../cafe-shop-sdd/specs/contracts/openapi.yaml`;
                             54 tests). web: 10 Vitest tests
+  sdd-cafe-spring/       ← intro ch09 result: the SAME specs/001-reservation/spec.md (v1.1) + a Spring Boot plan.md / tasks.md (T1–T3, API only) +
+                            CLAUDE.md; Spring Boot 4.1.2 / Java 21 / H2 / Bean Validation; built by `claude -p`, one task per fresh conversation
+                            (T1 first stopped to ask for the 12 menu items the spec never lists). `./gradlew test` = 66 tests; curl checked.
+                            README lists the questions the AI raised that the spec does not answer. Zipped as public/downloads/sdd/sdd-cafe-spring.zip
   sdd-cafe/              ← SDD course result: Next.js 16 + better-sqlite3 + Vitest; specs/001-reservation/{spec,plan,tasks}.md (spec v1.1
                             = v1.0 + 週一公休 from ch07; AC-01–AC-14), AGENTS.md (keeps create-next-app's nextjs-agent-rules block on top),
                             .opencode/commands/{review-spec,next-task,acceptance}.md. `npm test` (29 tests), build, curl and Playwright verified.

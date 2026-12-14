@@ -17,6 +17,7 @@ units:
   - { title: 規格, desc: 寫規格、審規格, from: 3, to: 4, color: blue }
   - { title: 從規格到程式, desc: 拆任務、寫測試、完整走一遍, from: 5, to: 7, color: green }
   - { title: 收尾, desc: 常見失誤與下一步, from: 8, to: 8, color: orange }
+  - { title: 加映, desc: 同一份規格換成 Spring Boot + Claude Code（B 線入口）, from: 9, to: 9, color: purple }
 
 chapters:
   ch01: { title: "為什麼 AI 會越寫越亂", subtitle: "對話式寫程式的問題 / SDD 是什麼" }
@@ -27,3 +28,4 @@ chapters:
   ch06: { title: "AI 寫測試與重構", subtitle: "驗收條件變測試 / 安全地重構" }
   ch07: { title: "完整走一遍", subtitle: "驗收 / 需求變更：週一公休" }
   ch08: { title: "收尾與下一步", subtitle: "常見失誤 / 規格維護 / 換更強的模型" }
+  ch09: { title: "加映：換成 Spring Boot", subtitle: "同一份規格 / Claude Code / 有規格 vs 沒規格" }
