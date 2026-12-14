@@ -1,0 +1,46 @@
+# 課程設定。SDD 進階 B 線（付費課，約 10 小時錄影），依「SDD 規格驅動開發課程規劃」文件的 B1～B9 製作。
+# 專題：轉角咖啡線上商店（Spring Boot + Angular + 綠界測試環境），程式沿用 projects/cafe-shop-api 與 projects/cafe-shop-web，
+# 規格、CLAUDE.md、.claude/（hooks、skills、agents、rules）在 projects/cafe-shop-sdd；scripts/assemble-cafe-shop-sdd.sh 組成學員的工作區。
+# 範本與提示詞：courses/sdd-spring/kit/，由 scripts/pack-downloads.sh 複製到 public/downloads/sdd-spring/。
+# 投影片裡引用的 AI 輸出都是用 Claude Code 2.1 實際跑出來的（見 projects/cafe-shop-sdd/README.md）。
+# 貫穿故事：轉角咖啡開網路商店。林店長（產品負責人）、阿哲（後端）、小芸（前端），加上手很快、記性很差、會猜的小艾（= AI）。
+
+title: SDD × Claude Code：企業級線上商城的 AI 協作開發
+short: SDD 進階
+description: 用 Claude Code 與團隊共用的規格，做出 Spring Boot + Angular 的轉角咖啡線上商店：需求訪談、審規格、API 契約、交易與防超賣、綠界金流、安全審查，最後把團隊規範寫進 CLAUDE.md、skills 與 hooks。
+logo: SB
+color: purple
+order: 9
+searchHint: "契約、交易、CLAUDE.md、hooks"
+pdfName: sdd-spring
+
+units:
+  - { title: 團隊的 SDD 流程, desc: 工作區與 Claude Code、規格的版本與變更, from: 1, to: 2, color: purple }
+  - { title: 規格進階, desc: 需求訪談、審規格、API 契約先行, from: 3, to: 5, color: blue }
+  - { title: 後端基礎, desc: 分層與專案原則、Flyway 與 Entity, from: 6, to: 7, color: green }
+  - { title: 商品與購物車, desc: 照規格寫 Service、讓 AI 寫測試, from: 8, to: 9, color: teal }
+  - { title: 訂單與金流, desc: 交易、防超賣、綠界檢查碼, from: 10, to: 12, color: orange }
+  - { title: 安全性, desc: Security + JWT、審查 AI 寫的安全程式, from: 13, to: 13, color: pink }
+  - { title: 前端實戰, desc: 從契約做前端、前後端對不上, from: 14, to: 15, color: blue }
+  - { title: 團隊規範, desc: CLAUDE.md、skills、hooks、權限, from: 16, to: 17, color: purple }
+  - { title: 毛病與成本, desc: 失憶、規格漂移、token 成本、作業, from: 18, to: 18, color: yellow }
+
+chapters:
+  ch01: { title: "從一個人到一個團隊", subtitle: "團隊為什麼更需要規格 / 商城工作區導覽" }
+  ch02: { title: "Claude Code 上手", subtitle: "安裝 / 計畫模式 / 權限 / 回到上一步" }
+  ch03: { title: "需求訪談", subtitle: "讓 AI 先問問題 / 使用者故事 / 不做什麼" }
+  ch04: { title: "審規格與版本管理", subtitle: "/spec-review 實錄 / 狀態、版本、變更流程" }
+  ch05: { title: "API 契約先行", subtitle: "openapi.yaml / 契約測試 / 誰說了算" }
+  ch06: { title: "分層架構與專案原則", subtitle: "constitution / Controller 不寫邏輯" }
+  ch07: { title: "Flyway 與 Entity", subtitle: "migration 不能改 / hook 擋住 AI" }
+  ch08: { title: "照規格寫 Service", subtitle: "plan / tasks / 紅燈再綠燈" }
+  ch09: { title: "讓 AI 寫測試", subtitle: "Mockito / 測試抓到真 bug / 假測試" }
+  ch10: { title: "訂單與交易", subtitle: "@Transactional / 拿掉它會怎樣" }
+  ch11: { title: "庫存與超賣", subtitle: "條件式 UPDATE / ADR / 兩人搶最後一件" }
+  ch12: { title: "綠界金流", subtitle: "檢查碼測試先行 / 付款通知的規格" }
+  ch13: { title: "安全性", subtitle: "Spring Security + JWT / 審查 AI 寫的安全程式" }
+  ch14: { title: "從契約做前端", subtitle: "models.ts / API service / 頁面" }
+  ch15: { title: "前後端對不上", subtitle: "/acceptance 實錄 / 規格 v1.2" }
+  ch16: { title: "CLAUDE.md 與規則", subtitle: "放哪裡 / 寫什麼 / 不要寫什麼" }
+  ch17: { title: "skills、hooks 與權限", subtitle: "自訂指令 / 自動檢查 / 子代理" }
+  ch18: { title: "毛病、成本與作業", subtitle: "失憶 / 規格漂移 / token / 優惠券作業" }

@@ -31,7 +31,7 @@ cafe-shop/
 
 ## 驗證（2026-12-14）
 
-- `api/`：`./gradlew test` 53 個測試全過（單元測試 + Web 層切片測試，不需要資料庫，含讀 `specs/contracts/openapi.yaml` 的契約測試）；`./gradlew integrationTest` 2 個測試連 MySQL 9.7 全過（兩人搶最後一件、交易復原）。
+- `api/`：`./gradlew test` 54 個測試全過（單元測試 + Web 層切片測試，不需要資料庫，含讀 `specs/contracts/openapi.yaml` 的契約測試）；`./gradlew integrationTest` 2 個測試連 MySQL 9.7 全過（兩人搶最後一件、交易復原）。
 - `web/`：`npx ng test --watch=false` 10 個測試全過（訪客購物車的檢查、localStorage、版面）；`npx ng build` 成功。
 - 004 AC-11（逾時取消）用 bootRun 連 MySQL 實際跑過，紀錄在 `specs/004-orders/tasks.md`。
 - hooks：用 Claude Code 2.1 實際觸發過，PreToolUse 收到的 JSON 有 `tool_input.file_path`。

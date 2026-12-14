@@ -186,4 +186,15 @@ class CartServiceTest {
         assertEquals(0, cart.items().size());
         verify(cartItemRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("AC-16 已在購物車裡的商品下架後不能改數量：400，數量不變")
+    void updateOffShelfIsRejected() {
+        ProductVariant v = Fixtures.variant(12, "季節限定 冬日特調", "半磅", 520, 10, ProductStatus.OFF_SHELF);
+        CartItem item = inCart(v, 1);
+        BizException ex = assertThrows(BizException.class, () -> cartService.update(EMAIL, 12, 2));
+        assertEquals(RspCode.PARAM_ERROR, ex.getRspCode());
+        assertEquals("這個商品已下架", ex.getMessage());
+        assertEquals(1, item.getQuantity());
+    }
 }

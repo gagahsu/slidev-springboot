@@ -1,6 +1,6 @@
 # 003 購物車：技術計畫
 
-> 對應規格：`003-cart/spec.md` v1.2（v1.2 只動前端：R9、R10）。遵守 `specs/constitution.md`。
+> 對應規格：`003-cart/spec.md` v1.3（v1.2 只動前端：R9、R10；v1.3 只動後端：R4）。遵守 `specs/constitution.md`。
 
 ## 1. 做法摘要
 - 會員的購物車存在 `cart_items`（`UNIQUE(user_id, variant_id)` 保證 R1）。
