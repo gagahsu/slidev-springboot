@@ -50,6 +50,7 @@ function CartBody({ store }: { store: CartStore }) {
             ))}
           </ul>
           <Totals cart={cart} />
+          {store.mode === 'member' && <CheckoutLink cart={cart} />}
           {store.mode === 'guest' && (
             <p className="text-sm text-zinc-600 dark:text-zinc-400">{CART_MESSAGES.guestEstimate}</p>
           )}
@@ -150,6 +151,36 @@ function CartLine({ item, store }: { item: CartItem; store: CartStore }) {
         </p>
       )}
     </li>
+  );
+}
+
+/** 不能結帳時的提示（004 plan §3.5「停用並提示先處理」；規格沒有指定文字，畫面自己的） */
+const CHECKOUT_BLOCKED_MESSAGE = '購物車裡有不能購買的商品，請先修改數量或刪除，才能結帳。';
+
+/**
+ * 會員的「前往結帳」（004 plan §3.5）：有不能買的行（下架、規格已刪除、庫存不足）時停用並提示先處理。
+ * 就算繞過畫面直接打 API，createOrder 也會擋，所以這裡只是讓客人先知道。
+ */
+function CheckoutLink({ cart }: { cart: Cart }) {
+  const blocked = cart.items.some((item) => cartItemIssue(item) !== null);
+  const className = 'rounded bg-zinc-900 px-4 py-2 text-center font-medium text-white dark:bg-zinc-100 dark:text-zinc-900';
+  return (
+    <div className="ml-auto flex w-full max-w-xs flex-col gap-2">
+      {blocked ? (
+        <>
+          <button type="button" disabled className={`${className} opacity-50`}>
+            前往結帳
+          </button>
+          <p data-testid="checkout-blocked" className="text-sm text-amber-700 dark:text-amber-400">
+            {CHECKOUT_BLOCKED_MESSAGE}
+          </p>
+        </>
+      ) : (
+        <Link href="/checkout" className={className}>
+          前往結帳
+        </Link>
+      )}
+    </div>
   );
 }
 

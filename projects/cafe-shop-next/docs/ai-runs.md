@@ -69,3 +69,23 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - rc003f-2 T14: STOPPED: premise wrong — the three test files already test "cookie without Origin → 403" (cart-add.test.ts:170, cart-merge:264, cart-update:236/238; helper only sets origin if given; lib/auth.ts:55 null !== origin → 403). Wanted to mutate auth.ts:55 but blocked. I ran the mutation myself (allow null origin): exactly 3 AC-12 tests failed "3 failed | 60 passed (63)", restored. Chose "already covered".
 - rc003g-1 T15: sessionStorage flag stops retry in tab after 403; e2e red (console.error Expected > 0 Received 0); removed the flag check → merge called 4 times (expected 1) → restored. e2e 37.
 - 003 FINAL (me): npm test 162, test:db 207, e2e 37, build OK (/cart ◐, cart APIs ƒ).
+- RA12 plan 004 (prompt asked: oversell, snapshots, timeout cancel on Vercel — "查不到就說查不到"; allowed WebFetch/WebSearch): conditional update stock>=qty, 0 rows → 409 whole order rollback; second buyer waits for first tx then re-checks; deduct in variantId ascending order to avoid deadlock; same advisory lock as 003 cart → double click → second gets 購物車是空的; CHECK stock>=0 last line. Snapshots: existing tables enough, no migration; item stores product name, variant name, unit price, qty, subtotal; deliberately no image/SKU/category. VERCEL: Hobby cron once/day within the hour, every-minute fails deploy; terms: Hobby only personal/non-commercial — "條款裡查不到「商業用途」的定義"; Pro $20/月 per developer; cron only production, GET with CRON_SECRET, may miss/duplicate/concurrent, no retry → each expired order its own tx "still PENDING then cancel", restock once. "還沒查的：…外部排程服務、GitHub Actions…綠界信用卡付款頁本身的時間限制". 11 customer questions (C-Q1 one click to ECPay vs two steps; C-Q2 pay at minute 29 → cancelled before notify → manual refund; C-Q5 messages for name/address/note; C-Q10 prefill member name/phone…) + 7 technical (T-Q1 Pro?; T-Q2 cron endpoint into openapi; T-Q4 re-check 30 min when generating payment form → 005).
+- I VERIFIED via web-fetch (2026-12-15): vercel.com/legal/terms §4 "You shall only use the Services under a Hobby plan for your personal or non-commercial use."; no definition of commercial use found in verbatim part; pricing: Pro $20/mo, Developer seat $20/month.
+- RA13 answers → commits e7dff5a spec 004 v1.2 + 005 v1.2 (R7 30 min no pay → cancel 409, AC-11) + openapi 1.5.0 (GET /api/cron/expire-orders bearer secret 200 {cancelled} 401 沒有權限), 71521cc plan(定稿)/tasks T1–T10. Did not invent 409 message texts for 005: "我沒有自己發明，在 005 加了一節「待釐清」". Phone empty → 手機格式不正確 (no 請填寫手機 in spec); checkout success → order detail page until 005 exists; consent column "林店長；R8 的排程方式：接案工程師"; LINE screenshot not yet.
+
+## 004-orders 實作（rd004a 1–10、rd004b、rd004c，2026-12-15）
+- loop 10 次跑完 T1–T10，一次都沒停下來問（對比 003 T1 停 4 次）：plan 的 18 個問題都事先回答、寫進已決定。
+- T1：先建丟 not implemented 的空殼 → 12 個紅燈都是 not implemented；vi.mock('node:crypto') 固定亂數。
+- T2：自己發現收件資料沒擋 NUL（001 有擋），但「plan §3.6 沒提到，我就沒有自己加。如果要比照 001…需要先在 plan 補上，再列成任務」；contract:check 在 commit 前一定有 diff（git diff --exit-code）。
+- T3：搬 lockCart 到 lib/services/locks.ts；改前 207/207；暫時把 lockCart 改成什麼都不做 → 205 過 2 失敗（003 AC-03、AC-10）。
+- T4：29 個測試全紅（500 系統發生錯誤）→ 綠；test:db 236。AC-03 先直接讀資料庫（GET 要到 T6）；「這次沒查 Next.js 文件」並說明原因。
+- T5：第一次跑就綠；拿掉 stock gte → 兩個 AC-05 失敗，原因是 CHECK 擋成 500、契約沒寫 500 → expectContract 報錯。連線池 pg 預設 10 條＝最大並行數。
+- T6：test:db 255；要先跑 npx next typegen，tsc 才認得 RouteContext<'/api/orders/[orderNo]'>。
+- T7：10 個測試；401/403 一開始就通過（requireUser 既有）；「我沒有另外做故意改壞程式…因為這個任務沒有要求」。
+- T8：13 個測試；2 個一開始就通過（空殼本來就回 500）→ 暫時拿掉檢查 → 一個收到 401、另一個收到 200 而且真的取消了訂單 → 改回。build 顯示 ƒ。
+- T9：e2e 9 個；第一次 7 過 2 失敗：Next 16 client 換頁時上一頁藏在 DOM、換頁播報元素也是 role=alert → 只收窄 locator、預期值沒改；全部 Playwright 46。order-time.test.ts「這個函式是我先寫實作才補測試，所以它沒有經過紅燈」。/checkout /orders ◐。
+- T10 安全審查：F1 NUL → 500（T2 早就說過）；IDOR/CSRF/密鑰/金額/log/結帳頁 OK。N1 計時旁通道（先比長度）建議不處理；N2 反覆下單不付款佔庫存 → 要問林店長；規格沒寫所以沒列任務。
+- 決定（rd004b）：T11 做、規格 v1.3；N2 林店長「目前一天十幾張單，先不限制。上線後如果發現有人一直下單不付款，再加規則。」→ 規格 §7 待釐清記已知風險＋觸發條件；N1 不處理。AI 判斷 v1.3 是小版本（客人行為不變），契約維持 1.5.0，plan 留給 T11 一起改。
+- T11（rd004c-1）：只檢查姓名、地址、備註；手機本來就被正規表示式擋成「手機格式不正確」→ 加一個測試固定手機行為，並說若要改只要搬進 text()。紅燈：整合 3 個 HTTP 500 預期 400。npm test 198、test:db 281。rd004c-2 沒任務可做 → loop 自動停。
+- 我自己跑：npm test 194（T11 前）/ test:db 278 → T11 後 198/281；seed OK；e2e 46 passed；build OK（/api/cron/expire-orders ƒ）。
+- 我的突變「先查再扣」（findUnique → 判斷 → 等 20ms → update stock = cur - qty）：orders-concurrency 3 failed | 2 passed (5)；「expected [ 200, 200 ] to deeply equal [ 200, 409 ]」、10 人搶 3 → 10 張；A/B 交叉 expected 9 to be 8。改回後 git 乾淨。

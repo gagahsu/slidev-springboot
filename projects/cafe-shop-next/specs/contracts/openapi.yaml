@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 轉角咖啡線上商店 API
-  version: 1.4.0
+  version: 1.5.0
   description: |
     畫面與 API 共同的契約。改這份檔案要寫原因（specs/README.md）。
     除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
@@ -10,6 +10,7 @@ info:
     1.2.0（2026-12-14，001-auth v1.3）：401 改成有 body（Unauthorized）；要登入的 API 都列出 401、非 GET 列出 403；註冊欄位補說明、手機接受空字串；登入補 400。
     1.3.0（2026-12-14，001-auth T11、ADR-002 修訂）：登入、註冊 API 加 403（Forbidden）：有帶 Origin 而且不是本站就拒絕（login CSRF）；Content-Type 不是 application/json 回 400「資料格式不正確」。
     1.4.0（2026-12-15，003-cart v1.4）：CartItem 加 available（R11）；Cart 的金額只算 available 的行；merge 的 items 必填、最多 50 行、加 400；DELETE /api/cart/items/{variantId} 加 404（規格編號不是正整數）。
+    1.5.0（2026-12-15，004-orders v1.2、005-ecpay v1.2）：新增 GET /api/cron/expire-orders（Vercel Cron 每分鐘呼叫，用 CRON_SECRET 驗證，tag cron）；CheckoutRequest 補收件資料的檢查說明；statusLabel 列出五個中文；建立付款表單的 409 補「下單超過 30 分鐘」。
     這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）用 Server Actions，不在這份契約，見 specs/006-admin/plan.md。
 servers:
   - url: http://localhost:3000
@@ -19,6 +20,7 @@ tags:
   - name: cart
   - name: orders
   - name: payments
+  - name: cron
 security:
   - bearer: []
 
@@ -273,7 +275,11 @@ paths:
                             description: 原封不動放進表單的欄位，含 CheckMacValue
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { $ref: '#/components/responses/Error' }
+        '409':
+          description: 訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、AC-10、AC-11）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppResponse' }
   /api/payments/ecpay/notify:
     post:
       tags: [payments]
@@ -299,9 +305,59 @@ paths:
       responses:
         '302': { description: '轉到前端 /orders/{orderNo}/result' }
 
+  /api/cron/expire-orders:
+    get:
+      tags: [cron]
+      summary: 取消下單超過 30 分鐘還沒付款的訂單、加回庫存（004-orders R8）；Vercel Cron 每分鐘呼叫，不給前端用
+      description: |
+        Header `Authorization: Bearer <CRON_SECRET>`（Vercel Cron 會自動帶上）。不看登入 cookie。
+        一次最多處理 200 張，舊的先；剩下的下一分鐘繼續。重複呼叫是安全的（同一張訂單只會取消一次）。
+      security:
+        - cronSecret: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: object
+                        required: [cancelled]
+                        additionalProperties: false
+                        properties:
+                          cancelled: { type: integer, minimum: 0, description: 這次取消了幾張 }
+              example: { code: 200, message: OK, data: { cancelled: 2 } }
+        '401':
+          description: 沒帶密鑰或密鑰不符；不執行
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      code: { const: 401 }
+                      message: { const: 沒有權限 }
+                      data: { type: 'null' }
+              example: { code: 401, message: 沒有權限, data: null }
+        '500':
+          description: 伺服器沒有設定 CRON_SECRET（或太短）；不執行
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      code: { const: 500 }
+                      data: { type: 'null' }
+              example: { code: 500, message: 系統發生錯誤，請稍後再試, data: null }
+
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+    cronSecret: { type: http, scheme: bearer, description: 環境變數 CRON_SECRET 的值（不是 JWT），只給排程用 }
 
   responses:
     Error:
@@ -497,11 +553,12 @@ components:
       type: object
       required: [receiverName, receiverPhone, receiverAddress]
       additionalProperties: false
+      description: 伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1）
       properties:
-        receiverName: { type: string, maxLength: 20 }
-        receiverPhone: { type: string, pattern: '^09\d{8}$' }
-        receiverAddress: { type: string, maxLength: 200 }
-        note: { type: [string, 'null'], maxLength: 200 }
+        receiverName: { type: string, maxLength: 20, description: 去掉前後空白後 1～20 字 }
+        receiverPhone: { type: string, pattern: '^09\d{8}$', description: 去掉前後空白後檢查 }
+        receiverAddress: { type: string, maxLength: 200, description: 去掉前後空白後 1～200 字 }
+        note: { type: [string, 'null'], maxLength: 200, description: 選填；去掉空白後是空字串就存 null }
     OrderStatus:
       type: string
       enum: [PENDING_PAYMENT, PAID, SHIPPED, COMPLETED, CANCELLED]
@@ -511,7 +568,7 @@ components:
       properties:
         orderNo: { type: string, example: CS261214004217 }
         status: { $ref: '#/components/schemas/OrderStatus' }
-        statusLabel: { type: string, example: 待付款 }
+        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消], description: 004-orders §4 }
         totalAmount: { type: integer }
         itemCount: { type: integer, description: 件數 = 所有明細的數量加總（004-orders R11） }
         receiverName: { type: string }
@@ -533,7 +590,7 @@ components:
       properties:
         orderNo: { type: string }
         status: { $ref: '#/components/schemas/OrderStatus' }
-        statusLabel: { type: string }
+        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消], description: 004-orders §4 }
         itemsAmount: { type: integer }
         shippingFee: { type: integer }
         totalAmount: { type: integer }

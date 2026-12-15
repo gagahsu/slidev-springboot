@@ -570,7 +570,15 @@ export interface paths {
                 };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
-                409: components["responses"]["Error"];
+                /** @description 訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、AC-10、AC-11） */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AppResponse"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -649,6 +657,102 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cron/expire-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 取消下單超過 30 分鐘還沒付款的訂單、加回庫存（004-orders R8）；Vercel Cron 每分鐘呼叫，不給前端用
+         * @description Header `Authorization: Bearer <CRON_SECRET>`（Vercel Cron 會自動帶上）。不看登入 cookie。
+         *     一次最多處理 200 張，舊的先；剩下的下一分鐘繼續。重複呼叫是安全的（同一張訂單只會取消一次）。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "code": 200,
+                         *       "message": "OK",
+                         *       "data": {
+                         *         "cancelled": 2
+                         *       }
+                         *     }
+                         */
+                        "application/json": components["schemas"]["AppResponse"] & {
+                            data?: {
+                                /** @description 這次取消了幾張 */
+                                cancelled: number;
+                            };
+                        };
+                    };
+                };
+                /** @description 沒帶密鑰或密鑰不符；不執行 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "code": 401,
+                         *       "message": "沒有權限",
+                         *       "data": null
+                         *     }
+                         */
+                        "application/json": components["schemas"]["AppResponse"] & {
+                            /** @constant */
+                            code?: 401;
+                            /** @constant */
+                            message?: "沒有權限";
+                            data?: null;
+                        };
+                    };
+                };
+                /** @description 伺服器沒有設定 CRON_SECRET（或太短）；不執行 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "code": 500,
+                         *       "message": "系統發生錯誤，請稍後再試",
+                         *       "data": null
+                         *     }
+                         */
+                        "application/json": components["schemas"]["AppResponse"] & {
+                            /** @constant */
+                            code?: 500;
+                            data?: null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -785,10 +889,15 @@ export interface components {
             /** @description 再買多少元免運；已免運是 0 */
             freeShippingGap: number;
         };
+        /** @description 伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1） */
         CheckoutRequest: {
+            /** @description 去掉前後空白後 1～20 字 */
             receiverName: string;
+            /** @description 去掉前後空白後檢查 */
             receiverPhone: string;
+            /** @description 去掉前後空白後 1～200 字 */
             receiverAddress: string;
+            /** @description 選填；去掉空白後是空字串就存 null */
             note?: string | null;
         };
         /** @enum {string} */
@@ -797,8 +906,11 @@ export interface components {
             /** @example CS261214004217 */
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
-            /** @example 待付款 */
-            statusLabel: string;
+            /**
+             * @description 004-orders §4
+             * @enum {string}
+             */
+            statusLabel: "待付款" | "已付款" | "已出貨" | "已完成" | "已取消";
             totalAmount: number;
             /** @description 件數 = 所有明細的數量加總（004-orders R11） */
             itemCount: number;
@@ -819,7 +931,11 @@ export interface components {
         OrderDetail: {
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
-            statusLabel: string;
+            /**
+             * @description 004-orders §4
+             * @enum {string}
+             */
+            statusLabel: "待付款" | "已付款" | "已出貨" | "已完成" | "已取消";
             itemsAmount: number;
             shippingFee: number;
             totalAmount: number;

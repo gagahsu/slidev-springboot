@@ -54,3 +54,17 @@ de0eff9 docs(003-cart): T12～T15 的決定（人工檢查後 commit）
 6ce5694 feat(003-cart): next-task run 1（人工檢查後 commit）
 ecdd84d docs(003-cart): T14 已經涵蓋（人工檢查後 commit）
 1687a54 feat(003-cart): next-task run 1（人工檢查後 commit）
+e7dff5a spec(004-orders,005-ecpay): v1.2 寫入林店長 2026-12-15 的決定
+71521cc docs(004-orders): plan.md、tasks.md（對應規格 v1.2）
+b3cbc89 feat(004-orders): next-task run 1（人工檢查後 commit）
+d5c3ce4 feat(004-orders): next-task run 2（人工檢查後 commit）
+87e9f17 feat(004-orders): next-task run 3（人工檢查後 commit）
+89073c7 feat(004-orders): next-task run 4（人工檢查後 commit）
+c769493 feat(004-orders): next-task run 5（人工檢查後 commit）
+14c5902 feat(004-orders): next-task run 6（人工檢查後 commit）
+a53d24c feat(004-orders): next-task run 7（人工檢查後 commit）
+d1c6fdb feat(004-orders): next-task run 8（人工檢查後 commit）
+3e69628 feat(004-orders): next-task run 9（人工檢查後 commit）
+7193d50 feat(004-orders): next-task run 10（人工檢查後 commit）
+4dbf675 spec(004-orders): v1.3 NUL 字元、N2 記入待釐清
+4e87c31 feat(004-orders): next-task run 1（人工檢查後 commit）

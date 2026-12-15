@@ -45,6 +45,8 @@ async function AccountNav() {
     <div className="flex items-center gap-4 text-sm">
       {/* 登入／註冊後把訪客購物車合併進資料庫（003 plan §3.3）；不畫任何東西 */}
       <GuestCartMerger />
+      {/* 004 T9：會員才有訂單，連結放在登入後的區塊 */}
+      <Link href="/orders">我的訂單</Link>
       <span>{user.name}</span>
       <form action={logoutAction}>
         <button type="submit" className="underline">

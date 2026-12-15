@@ -14,6 +14,7 @@ import {
 } from '@/lib/cart/rules';
 import type { Prisma } from '@/lib/generated/prisma/client';
 import { BizError } from '@/lib/http';
+import { lockCart } from '@/lib/services/locks';
 import type { Cart, CartItem } from '@/lib/types';
 import { PG_INT_MAX, type CartItemInput } from '@/lib/validation/cart';
 
@@ -68,17 +69,6 @@ export async function getCart(userId: number): Promise<Cart> {
   });
   const items = rows.map(toCartItem);
   return { items, ...calcTotals(items) };
-}
-
-/**
- * 購物車寫入用的 advisory lock 命名空間（plan §3.4）：pg_advisory_xact_lock(CART_LOCK_NS, userId)。
- * 固定的整數，避免跟以後別的 advisory lock 撞號。
- */
-const CART_LOCK_NS = 3003;
-
-/** 在交易裡排隊：同一位會員的購物車寫入一次一個；鎖跟著交易結束自動放掉 */
-async function lockCart(tx: Prisma.TransactionClient, userId: number): Promise<void> {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${CART_LOCK_NS}::int, ${userId}::int)`;
 }
 
 /** 不符合規則 → BizError（service 層統一轉，訊息來自 rules.ts） */

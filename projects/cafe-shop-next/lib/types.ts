@@ -1,5 +1,5 @@
 // 回給前端的型別：一律從 openapi.yaml 產生的型別取（npm run contract:types），不直接回 Prisma 的 model。
-import type { components } from './contract/openapi';
+import type { components, paths } from './contract/openapi';
 
 type Schemas = components['schemas'];
 
@@ -23,3 +23,14 @@ export type SessionUser = { id: number; name: string; role: Login['role'] };
 export type Cart = Schemas['Cart'];
 export type CartItem = Schemas['CartItem'];
 export type CartItemRequest = Schemas['CartItemRequest'];
+
+// 004-orders（契約 1.5.0）
+export type CheckoutRequest = Schemas['CheckoutRequest'];
+export type OrderStatus = Schemas['OrderStatus'];
+export type OrderSummary = Schemas['OrderSummary'];
+export type OrderItem = Schemas['OrderItem'];
+export type OrderDetail = Schemas['OrderDetail'];
+/** GET /api/cron/expire-orders 的 data（契約寫在路徑上，沒有獨立的 schema） */
+export type ExpireOrdersResult = NonNullable<
+  paths['/api/cron/expire-orders']['get']['responses'][200]['content']['application/json']['data']
+>;

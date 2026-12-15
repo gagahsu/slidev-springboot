@@ -51,6 +51,14 @@ export async function findSessionUser(id: number): Promise<SessionUser | null> {
   return prisma.user.findUnique({ where: { id }, select: { id: true, name: true, role: true } });
 }
 
+/**
+ * 結帳頁帶入的會員資料（004 R12、AC-17；004 plan §3.8）：只回姓名、手機（沒填是 null），不回其他欄位。
+ * 帳號不存在回 null（頁面當作沒登入）。
+ */
+export async function getCheckoutProfile(id: number): Promise<{ name: string; phone: string | null } | null> {
+  return prisma.user.findUnique({ where: { id }, select: { name: true, phone: true } });
+}
+
 export const LOGIN_FAILED_MESSAGE = '帳號或密碼錯誤';
 
 // 帳號不存在時拿來比對的假雜湊（成本跟正式的一樣是 10），讓兩種失敗花的時間差不多（R5、plan §3.3）。
