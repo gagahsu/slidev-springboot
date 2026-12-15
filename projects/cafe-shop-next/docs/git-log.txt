@@ -26,3 +26,15 @@ a613b78 feat(001-auth): next-task run 5（人工檢查後 commit）
 1ee6b1c feat(001-auth): next-task run 7（人工檢查後 commit）
 2cb7c21 feat(001-auth): next-task run 8（人工檢查後 commit）
 d19b743 feat(001-auth): next-task run 9（人工檢查後 commit）
+b4ce803 feat(001-auth): next-task run 1（人工檢查後 commit）
+7ca9cb0 feat(001-auth): T8 驗證完成、改正 instant 註解（人工檢查後 commit）
+ee393e3 docs(001-auth): T9 安全審查與驗收紀錄（人工檢查後 commit）
+745398e spec(001-auth): v1.5、ADR-002 修訂（T9 安全審查後的決定）
+8fc29c6 feat(001-auth): next-task run 1（人工檢查後 commit）
+ce7889d feat(001-auth): next-task run 2（人工檢查後 commit）
+1d1a82a feat(001-auth): next-task run 3（人工檢查後 commit）
+931f127 feat(001-auth): T13 NUL 字元與 log（規格 v1.6；人工檢查後 commit）
+7832f2d feat(001-auth): T14 seed 密碼檢查（人工檢查後 commit）
+696dc7f spec(003-cart): v1.4 寫入林店長 2026-12-15 的決定
+060d14f docs(003-cart): plan.md、tasks.md（對應規格 v1.4）
+962fe9e docs(003-cart): tasks.md 寫入 plan 之後的決定

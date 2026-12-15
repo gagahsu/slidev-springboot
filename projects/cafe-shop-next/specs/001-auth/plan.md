@@ -1,8 +1,8 @@
 # 001 會員與權限：技術計畫
 
-> 對應規格 v1.4。規格寫「做什麼」，這份寫「怎麼做」。不可以違反 `specs/constitution.md`。
+> 對應規格 v1.6。規格寫「做什麼」，這份寫「怎麼做」。不可以違反 `specs/constitution.md`。
 > 登入憑證的做法照 `decisions/ADR-002`（同一個 JWT：瀏覽器用 httpOnly cookie，`/api/**` 也接受 Bearer）。
-> API 欄位以 `specs/contracts/openapi.yaml` 1.2.0 為準（`/api/auth/register`、`/api/auth/login`、`Unauthorized`、`Forbidden`）。
+> API 欄位以 `specs/contracts/openapi.yaml` 1.3.0 為準（`/api/auth/register`、`/api/auth/login`、`Unauthorized`、`Forbidden`）。
 
 ## 1. 做法摘要
 註冊、登入有兩個入口，共用同一個 service：契約裡的 `POST /api/auth/register`、`/api/auth/login`（給 API 用，回 token 也設 cookie），以及 `/register`、`/login` 頁面的 Server Action（只設 cookie）。
@@ -45,6 +45,7 @@
 - 錯誤一次只回第一個（R8），檢查順序：姓名 → Email → 密碼 → 手機（AC-23）。zod 的 `issues[0]` 就是第一個（object 的欄位照定義順序檢查），`handle()` 已經會轉成 400。
   - 同一個欄位的檢查順序：先「沒填」（trim 後是空的 → `請填寫…`），再長度／格式。密碼沒填 = 空字串（不 trim，`"   "` 算 3 個字元 → `密碼至少要 8 個字元`）。
 - `資料格式不正確`（AC-25）：route 先 `req.json()`，失敗 → `BizError(400, AUTH_MESSAGES.badRequest)`；body 不是物件、欄位型別不對（`z.string()` 的型別錯誤）也用這個訊息。欄位**沒給**（`undefined`）當作沒填，回 `請填寫…`。
+- NUL 字元（R8a v1.6，T13）：PostgreSQL 的 `text`／`varchar` 不能存 `\u0000`，查詢參數含 NUL 也會被拒絕（原本回 500）。註冊的姓名、Email 與登入的 Email 含 `\u0000` → `資料格式不正確`，放在該欄位「沒填」的檢查之前，所以照姓名 → Email 的順序當作該欄位的第一個錯誤。密碼只做 bcrypt 不存、手機有 regex，不另外擋；其他控制字元不擋。
 - 登入的 `loginInput` 只檢查「有填」（trim 後的 Email 或密碼是空字串 → `請填寫 Email 和密碼`）：Email 格式不對**不回 400**，照樣去查、查不到回 401 `帳號或密碼錯誤`（AC-24）。
 
 ### 3.2 註冊與同時註冊（R2、R3、R5a、AC-01～AC-03、AC-10、AC-14）
@@ -79,6 +80,8 @@
 ### 3.6 頁面與登出（R9、R11、AC-22、AC-26～AC-28）
 - `/login`、`/register`：Server Component 外框 + client 表單；`next` 用 hidden input 帶進 Server Action，成功後 `redirect(safeNext(next))`。
 - `safeNext(next)`：字串、`/` 開頭、第二個字不是 `/` 也不是 `\`（瀏覽器會把 `/\evil.example` 當成 `//evil.example`），否則回 `'/'`（AC-27，避免 open redirect）。純函式，單元測試。
+  - 含控制字元（`\x00-\x1F`、`\x7F`）一律回 `'/'`：瀏覽器解析網址時會刪掉 tab／換行，`/\t/evil.example` 會變成 `//evil.example`（T10，安全審查 F1）。
+  - 最後用 `new URL(next, 'http://x').origin === 'http://x'` 再確認一次解析結果是本站（解析失敗也回 `'/'`），不只靠字串規則。
 - 已經登入的人打開 `/login`、`/register`：`getSession()` 有值就 `redirect('/')`（AC-28）。
 - 註冊頁也接受 `next`（從登入頁的「註冊」連結帶過去），規則一樣。
 - 頁首：`SiteHeader` 讀 `getSession()`，因為讀了 `cookies()`，在 `cacheComponents: true` 底下要包 `<Suspense>`（寫之前先查 `node_modules/next/dist/docs/`）。
@@ -89,6 +92,7 @@
 - 現況：route 在 build／prerender 時呼叫 `connection()` 等 request-time API，Next 會丟一個內部錯誤來中斷 prerender；`handle()` 的 catch 把它 `console.error` 後回 500。`notFound()`、`redirect()`、`forbidden()` 也會被吃掉。
 - 修法：catch 第一行 `unstable_rethrow(e)`（照 `node_modules/next/dist/docs/app/api-reference/functions/unstable_rethrow.md`），再判斷 `BizError`／`ZodError`／其他。
 - 001 之後 `requireAdmin*` 會用 `redirect()`／`forbidden()`，所以 T0 要在其他任務前做完。
+- 非預期錯誤的 log（T13，security-checklist S12）：Prisma 的錯誤物件可能帶著查詢內容（例如 Email），`console.error` 只印 `name` 和 `code`，不印整個物件；其他錯誤照舊印出。
 
 ## 4. 測試計畫
 | AC | 測試檔 | 種類 |

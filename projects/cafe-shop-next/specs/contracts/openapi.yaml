@@ -1,13 +1,15 @@
 openapi: 3.1.0
 info:
   title: 轉角咖啡線上商店 API
-  version: 1.2.0
+  version: 1.4.0
   description: |
     畫面與 API 共同的契約。改這份檔案要寫原因（specs/README.md）。
     除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
     錯誤時 data 是 null，message 是可以直接顯示給客人的中文訊息。
     要登入的 API：沒登入一律 401「請先登入」；用 cookie 登入的非 GET 請求如果不是從本站發出，回 403「沒有權限」（001-auth R8、ADR-002）。
     1.2.0（2026-12-14，001-auth v1.3）：401 改成有 body（Unauthorized）；要登入的 API 都列出 401、非 GET 列出 403；註冊欄位補說明、手機接受空字串；登入補 400。
+    1.3.0（2026-12-14，001-auth T11、ADR-002 修訂）：登入、註冊 API 加 403（Forbidden）：有帶 Origin 而且不是本站就拒絕（login CSRF）；Content-Type 不是 application/json 回 400「資料格式不正確」。
+    1.4.0（2026-12-15，003-cart v1.4）：CartItem 加 available（R11）；Cart 的金額只算 available 的行；merge 的 items 必填、最多 50 行、加 400；DELETE /api/cart/items/{variantId} 加 404（規格編號不是正整數）。
     這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）用 Server Actions，不在這份契約，見 specs/006-admin/plan.md。
 servers:
   - url: http://localhost:3000
@@ -34,6 +36,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Login' }
         '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Error' }
   /api/auth/login:
     post:
@@ -49,6 +52,7 @@ paths:
         '200': { $ref: '#/components/responses/Login' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { description: 帳號或密碼錯誤（001-auth R5；不是「請先登入」）, content: { application/json: { schema: { $ref: '#/components/schemas/AppResponse' }, example: { code: 401, message: 帳號或密碼錯誤, data: null } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /api/categories:
     get:
@@ -158,28 +162,35 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
     delete:
       tags: [cart]
-      summary: 刪除（不在購物車裡也回 200）
+      summary: 刪除（不在購物車裡也回 200；規格編號不是正整數回 404「找不到這個規格」）
       responses:
         '200': { $ref: '#/components/responses/Cart' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/Error' }
   /api/cart/merge:
     post:
       tags: [cart]
       summary: 登入後合併瀏覽器的購物車；超過上限或庫存自動調整，不能賣的略過（003-cart R7）
+      description: |
+        個別格式不對的行略過、數量大於 10 的當 10（不報錯）；
+        body 不是 JSON、items 不是陣列、超過 50 行 → 400「資料格式不正確」，購物車不變（003-cart R7、AC-20）。
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [items]
               properties:
                 items:
                   type: array
+                  maxItems: 50
                   items: { $ref: '#/components/schemas/CartItemRequest' }
             example: { items: [{ variantId: 11, quantity: 3 }, { variantId: 13, quantity: 1 }] }
       responses:
         '200': { $ref: '#/components/responses/Cart' }
+        '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -449,7 +460,7 @@ components:
         quantity: { type: integer, minimum: 1, maximum: 10 }
     CartItem:
       type: object
-      required: [variantId, productId, productName, variantName, price, stock, quantity, subtotal]
+      required: [variantId, productId, productName, variantName, price, stock, quantity, subtotal, available]
       properties:
         variantId: { type: integer }
         productId: { type: integer }
@@ -459,7 +470,10 @@ components:
         price: { type: integer, description: 目前售價（不是加入時的價格） }
         stock: { type: integer }
         quantity: { type: integer }
-        subtotal: { type: integer }
+        subtotal: { type: integer, description: price × quantity；available 是 false 時不算進 Cart 的金額 }
+        available:
+          type: boolean
+          description: 可購買 = 商品上架、規格沒被刪除、庫存大於 0、數量不超過庫存（003-cart R11）；false 的行照樣列出，但不算金額
     Cart:
       type: object
       required: [items, itemsAmount, shippingFee, totalAmount, freeShippingGap]
@@ -467,13 +481,13 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/CartItem' }
-        itemsAmount: { type: integer }
+        itemsAmount: { type: integer, description: 只加總 available 是 true 的行（003-cart R11） }
         shippingFee: { type: integer, enum: [0, 80] }
         totalAmount: { type: integer }
         freeShippingGap: { type: integer, description: 再買多少元免運；已免運是 0 }
       example:
         items:
-          - { variantId: 11, productId: 6, productName: 衣索比亞 耶加雪菲, variantName: 半磅 / 淺焙, imageUrl: /uploads/product-6.jpg, price: 333, stock: 20, quantity: 3, subtotal: 999 }
+          - { variantId: 11, productId: 6, productName: 衣索比亞 耶加雪菲, variantName: 半磅 / 淺焙, imageUrl: /uploads/product-6.jpg, price: 333, stock: 20, quantity: 3, subtotal: 999, available: true }
         itemsAmount: 999
         shippingFee: 80
         totalAmount: 1079

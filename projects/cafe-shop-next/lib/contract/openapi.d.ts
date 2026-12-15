@@ -29,6 +29,7 @@ export interface paths {
             responses: {
                 200: components["responses"]["Login"];
                 400: components["responses"]["Error"];
+                403: components["responses"]["Forbidden"];
                 409: components["responses"]["Error"];
             };
         };
@@ -79,6 +80,7 @@ export interface paths {
                         "application/json": components["schemas"]["AppResponse"];
                     };
                 };
+                403: components["responses"]["Forbidden"];
             };
         };
         delete?: never;

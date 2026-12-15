@@ -22,10 +22,20 @@
 
 ## 後果
 - **CSRF**：cookie 會被瀏覽器自動帶上，所以
-  - Server Action：Next.js 內建比對 `Origin` 與 `Host`，不能關掉。
+  - Server Action：Next.js 內建比對 `Origin` 與 `Host`（有 `x-forwarded-host` 時用它），不能關掉。但**請求沒帶 `Origin` 時 Next 不比對、直接放行**（`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverActions.md` 的 `allowedOrigins`）。這種情況靠 `SameSite=Lax` 擋：別的網站發出的跨站 POST 不會帶 `session` cookie，`getSession()` 讀不到登入狀態，後台 Server Action 回 403 `沒有權限`（`requireAdminAction`）。
   - `/api/**` 用 cookie 認證的非 GET 請求：檢查 `Origin` 必須是自己的網站，否則 403；用 Bearer 的請求不需要（別的網站拿不到 token）。
+  - **登入、註冊 API（`POST /api/auth/login`、`/api/auth/register`）**：它們不用 cookie 認證，但會**設定** cookie，別的網站可以用表單讓客人在不知情下登入攻擊者的帳號（login CSRF）。所以：
+    - 只收 `Content-Type: application/json`，其他一律 400 `資料格式不正確`（別的網站的表單送不出 JSON 的 Content-Type，用 `fetch` 送又會先被 CORS 預檢擋下）。
+    - 有帶 `Origin` 而且不是自己的網站 → 403 `沒有權限`。
+    - 沒帶 `Origin` 放行：給瀏覽器以外的程式（curl、App）用。
   - `SameSite=Lax` 再擋一層跨站 POST。
 - **登出**：要有清掉 cookie 的方式。~~001 目前沒有「登出」的規則與 AC，要另外補規格~~ → 已補：001-auth v1.3 R9、R10、AC-22（登出清 cookie、回首頁；Bearer 的 token 不撤銷，到期為止，林店長接受）。
 - **測試**：API 的整合測試用 Bearer（照契約）；Playwright 的畫面流程走真的登入，靠 cookie。
 - `docs/security-checklist.md` 審登入、route.ts、Server Action 時，多看一項「cookie 認證的非 GET 有沒有檢查 Origin」。
 - 001-auth R4 改成不綁技術的寫法，指到這份 ADR（001 v1.2）。
+
+## 修訂紀錄
+| 日期 | 內容 | 同意 |
+| ---- | ---- | ---- |
+| 2026-12-14 | 001-auth T9 安全審查（F2）：登入、註冊 API 只收 `Content-Type: application/json`（否則 400 `資料格式不正確`）；有帶 `Origin` 而且不是本站 → 403 `沒有權限`；沒帶 `Origin` 放行。實作見 001 tasks T11 | 接案工程師 |
+| 2026-12-15 | 001-auth T9 安全審查（F3）：「後果／CSRF／Server Action」補上 Next 在沒帶 `Origin` 時不比對，這種情況靠 `SameSite=Lax` 擋。只改文件，程式不變。見 001 tasks T12 | 接案工程師 |

@@ -15,6 +15,13 @@ describe('safeNext', () => {
     expect(safeNext('https://evil.example')).toBe('/');
   });
 
+  // T10（安全審查 F1）：瀏覽器解析網址時會刪掉 tab／換行，`/\t/evil.example` 會變成 `//evil.example`
+  it('AC-27 /\\t/evil.example、/\\n/evil.example、/\\r/evil.example → /', () => {
+    expect(safeNext('/\t/evil.example')).toBe('/');
+    expect(safeNext('/\n/evil.example')).toBe('/');
+    expect(safeNext('/\r/evil.example')).toBe('/');
+  });
+
   it('AC-27 空字串、undefined、null、不是字串 → /', () => {
     expect(safeNext('')).toBe('/');
     expect(safeNext(undefined)).toBe('/');

@@ -114,7 +114,8 @@ test('AC-26 從 /admin 被轉去登入，登入後回到 /admin', async ({ page 
   await expect(page.getByRole('heading', { name: '後台' })).toBeVisible();
 });
 
-for (const next of ['//evil.example', 'https://evil.example']) {
+// '/\t/evil.example' 經 encodeURIComponent 後是 next=/%09/evil.example（T10，安全審查 F1）
+for (const next of ['//evil.example', 'https://evil.example', '/\t/evil.example']) {
   test(`AC-27 next=${next} 登入後回首頁`, async ({ page, baseURL }) => {
     await page.goto(`/login?next=${encodeURIComponent(next)}`);
 

@@ -5,6 +5,7 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, ProductStatus, Role } from '../lib/generated/prisma/client';
+import { isProductionEnv, seedAdminPassword, seedDemoUser } from './seed-password';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error('請在 .env 設定 DATABASE_URL');
@@ -172,12 +173,13 @@ async function upsertUser(email: string, password: string, name: string, role: R
 
 async function seedUsers() {
   console.log('會員：');
-  await upsertUser(requireEnv('SEED_ADMIN_EMAIL'), requireEnv('SEED_ADMIN_PASSWORD'), '林店長', Role.ADMIN);
+  await upsertUser(requireEnv('SEED_ADMIN_EMAIL'), seedAdminPassword(process.env), '林店長', Role.ADMIN);
 
-  const userEmail = process.env.SEED_USER_EMAIL?.trim();
-  const userPassword = process.env.SEED_USER_PASSWORD?.trim();
-  if (userEmail && userPassword) {
-    await upsertUser(userEmail, userPassword, '示範會員', Role.USER);
+  const demo = seedDemoUser(process.env);
+  if (demo) {
+    await upsertUser(demo.email, demo.password, '示範會員', Role.USER);
+  } else if (isProductionEnv(process.env)) {
+    console.log('  （正式環境不建立示範會員）');
   } else {
     console.log('  （沒有設定 SEED_USER_EMAIL / SEED_USER_PASSWORD，略過示範會員）');
   }

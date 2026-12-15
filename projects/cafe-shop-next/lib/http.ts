@@ -30,15 +30,35 @@ export function fail(status: number, message: string): Response {
   return respond(status, message, null);
 }
 
+/**
+ * 未預期錯誤寫進 log 的內容（plan 001 §3.7，security-checklist S12）：
+ * Prisma 的錯誤（PrismaClientKnownRequestError、PrismaClientValidationError…）的訊息和 meta 可能帶著查詢內容（Email 等），
+ * 只印 name 和 code；其他錯誤照舊印整個物件。用 name 判斷，http.ts 不必 import Prisma client。
+ */
+function loggable(e: unknown): unknown {
+  if (e instanceof Error && e.name.startsWith('PrismaClient')) {
+    return { name: e.name, code: (e as { code?: unknown }).code };
+  }
+  return e;
+}
+
+/**
+ * 錯誤 → { code, message, data: null }。route.ts（經 handle()）與 Server Action 共用同一套轉換。
+ * notFound()、redirect()、forbidden()、prerender 中斷等 Next 內部錯誤要交還給 Next，直接再丟出去（plan 001 §3.7）。
+ */
+export function toErrorBody(e: unknown): AppResponse<null> {
+  unstable_rethrow(e);
+  if (e instanceof BizError) return { code: e.status, message: e.message, data: null };
+  if (e instanceof ZodError) return { code: 400, message: e.issues[0]?.message ?? '資料格式不正確', data: null };
+  console.error(loggable(e));
+  return { code: 500, message: INTERNAL_ERROR_MESSAGE, data: null };
+}
+
 export async function handle(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();
   } catch (e) {
-    // notFound()、redirect()、forbidden()、prerender 中斷等 Next 內部錯誤要交還給 Next（plan 001 §3.7）。
-    unstable_rethrow(e);
-    if (e instanceof BizError) return fail(e.status, e.message);
-    if (e instanceof ZodError) return fail(400, e.issues[0]?.message ?? '資料格式不正確');
-    console.error(e);
-    return fail(500, INTERNAL_ERROR_MESSAGE);
+    const body = toErrorBody(e);
+    return fail(body.code, body.message);
   }
 }

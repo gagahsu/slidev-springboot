@@ -275,6 +275,63 @@ describe('AC-25 資料格式不正確', () => {
     await expectError(await post([valid()]), 400, '資料格式不正確');
     expect(await userCount()).toBe(0);
   });
+
+  // R8a v1.6（tasks T13，安全審查 F4）：原本 PostgreSQL 拒存 → 500
+  it.each([
+    ['姓名含 NUL', { name: '王\u0000小明' }],
+    ['Email 含 NUL', { email: 'user\u0000@cafe.test' }],
+  ])('AC-25 %s → 400 資料格式不正確，沒有新帳號、沒有 Set-Cookie、沒有印錯誤', async (_label, over) => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const res = await post(valid(over));
+      await expectError(res, 400, '資料格式不正確');
+      expect(res.headers.get('set-cookie')).toBeNull();
+      expect(await userCount()).toBe(0);
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('ADR-002 擋 login CSRF：Content-Type、Origin（tasks T11）', () => {
+  function postWith(headers: Record<string, string>, body: unknown = valid()) {
+    return POST(
+      new NextRequest(`http://localhost${PATH}`, { method: 'POST', headers, body: JSON.stringify(body) }),
+    );
+  }
+
+  it('AC-25 Content-Type: text/plain 送合法 JSON → 400 資料格式不正確，沒有新帳號、沒有 Set-Cookie', async () => {
+    const res = await postWith({ 'content-type': 'text/plain' });
+    await expectError(res, 400, '資料格式不正確');
+    expect(res.headers.get('set-cookie')).toBeNull();
+    expect(await userCount()).toBe(0);
+  });
+
+  it('AC-25 Content-Type: application/json; charset=utf-8 → 200', async () => {
+    await expectContract(await postWith({ 'content-type': 'application/json; charset=utf-8' }), 'post', PATH, 200);
+    expect(await userCount()).toBe(1);
+  });
+
+  it('ADR-002 Origin: https://evil.example → 403 沒有權限，沒有新帳號、沒有 Set-Cookie', async () => {
+    const res = await postWith({ 'content-type': 'application/json', origin: 'https://evil.example' });
+    const json = await expectContract<AppResponse<null>>(res, 'post', PATH, 403);
+    expect(json).toEqual({ code: 403, message: '沒有權限', data: null });
+    expect(res.headers.get('set-cookie')).toBeNull();
+    expect(await userCount()).toBe(0);
+  });
+
+  it('ADR-002 Origin 是本站 → 200，有 Set-Cookie', async () => {
+    const res = await postWith({ 'content-type': 'application/json', origin: 'http://localhost' });
+    await expectContract(res, 'post', PATH, 200);
+    expect(res.headers.get('set-cookie')).toMatch(/^session=/);
+  });
+
+  it('ADR-002 沒帶 Origin → 200（給瀏覽器以外的程式）', async () => {
+    const res = await postWith({ 'content-type': 'application/json' });
+    await expectContract(res, 'post', PATH, 200);
+    expect(await userCount()).toBe(1);
+  });
 });
 
 describe('createUser 測試工具', () => {

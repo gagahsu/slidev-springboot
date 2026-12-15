@@ -118,6 +118,28 @@ describe('註冊欄位（registerInput）', () => {
     }
   });
 
+  // R8a v1.6（tasks T13，安全審查 F4）：PostgreSQL 不能存 NUL，原本會變成 500
+  it('AC-25 姓名、Email 含 NUL 字元 → 資料格式不正確', () => {
+    expect(firstError(registerInput, { ...valid, name: '王\u0000小明' })).toBe('資料格式不正確');
+    expect(firstError(registerInput, { ...valid, name: '  \u0000  ' })).toBe('資料格式不正確');
+    expect(firstError(registerInput, { ...valid, email: 'user\u0000@cafe.test' })).toBe('資料格式不正確');
+    expect(firstError(registerInput, { ...valid, email: '\u0000' })).toBe('資料格式不正確');
+  });
+
+  it('AC-25 NUL 字元照「姓名 → Email → 密碼 → 手機」的順序回第一個錯誤', () => {
+    // 姓名含 NUL、其他也錯 → 姓名的錯誤先回
+    expect(firstError(registerInput, { name: '\u0000', email: 'abc', password: '123', phone: '0812345678' })).toBe(
+      '資料格式不正確',
+    );
+    // 姓名沒填、Email 含 NUL → 還是先回姓名
+    expect(firstError(registerInput, { ...valid, name: '', email: 'user\u0000@cafe.test' })).toBe('請填寫姓名');
+  });
+
+  it('AC-25 只擋姓名、Email：密碼含 NUL 不擋、手機含 NUL 回手機格式錯誤', () => {
+    expect(parseOk(registerInput, { ...valid, password: 'pass\u0000word' }).password).toBe('pass\u0000word');
+    expect(firstError(registerInput, { ...valid, phone: '091234567\u0000' })).toBe('手機號碼要是 09 開頭的 10 碼數字');
+  });
+
   it('role 等多餘欄位被丟掉', () => {
     const data = parseOk(registerInput, { ...valid, role: 'ADMIN', id: 1 });
     expect(data).toEqual({ name: '王小明', email: 'user@cafe.test', password: 'password123', phone: '0912345678' });
@@ -153,6 +175,13 @@ describe('登入欄位（loginInput）', () => {
     expect(firstError(loginInput, { email: 123, password: 'password123' })).toBe('資料格式不正確');
     expect(firstError(loginInput, { email: 'user@cafe.test', password: 12345678 })).toBe('資料格式不正確');
     expect(firstError(loginInput, null)).toBe('資料格式不正確');
+  });
+
+  // R8a v1.6（tasks T13）：登入的 Email 含 NUL 也是 400 資料格式不正確（不是 401）；密碼不擋
+  it('AC-25 登入 Email 含 NUL 字元 → 資料格式不正確；密碼含 NUL 不擋', () => {
+    expect(firstError(loginInput, { email: 'user\u0000@cafe.test', password: 'password123' })).toBe('資料格式不正確');
+    expect(firstError(loginInput, { email: '\u0000', password: 'password123' })).toBe('資料格式不正確');
+    expect(firstError(loginInput, { email: 'user@cafe.test', password: 'pass\u0000word' })).toBeUndefined();
   });
 
   it('多餘欄位被丟掉', () => {

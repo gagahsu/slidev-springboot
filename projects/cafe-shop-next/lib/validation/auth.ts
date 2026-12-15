@@ -2,7 +2,7 @@
 // - 一次只回第一個錯誤：handle() 取 issues[0]；object 的欄位照定義順序檢查 → 姓名 → Email → 密碼 → 手機。
 // - 同一個欄位先檢查「沒填」（abort，不再往下檢查），再檢查長度／格式。
 // - 長度用「字」算（code point），跟 PostgreSQL VarChar 一樣；emoji 算 1 個字。
-// - 欄位沒給（undefined）當作沒填；型別不對、body 不是物件 → 資料格式不正確。
+// - 欄位沒給（undefined）當作沒填；型別不對、body 不是物件、姓名／Email 含 NUL 字元 → 資料格式不正確。
 // - z.object 會丟掉多餘欄位（role 等），不報錯（AC-02，security-checklist S3）。
 import { z } from 'zod';
 
@@ -38,14 +38,22 @@ const text = (requiredMessage: string) =>
 
 const body = { error: AUTH_MESSAGES.badRequest };
 
+/**
+ * 含 NUL 字元 → 資料格式不正確（R8a v1.6，tasks T13）：PostgreSQL 不能存、也不能拿來查 \u0000（原本回 500）。
+ * 只用在會存進／拿去查資料庫的姓名、Email；放在「沒填」之前，abort 後不再檢查這個欄位的其他規則。
+ */
+const noNul = [(s: string) => !s.includes('\u0000'), { error: AUTH_MESSAGES.badRequest, abort: true }] as const;
+
 export const registerInput = z.object(
   {
     name: text(AUTH_MESSAGES.nameRequired)
       .trim()
+      .refine(...noNul)
       .min(1, { error: AUTH_MESSAGES.nameRequired, abort: true })
       .refine((s) => charCount(s) <= NAME_MAX, { error: AUTH_MESSAGES.nameTooLong }),
     email: text(AUTH_MESSAGES.emailRequired)
       .overwrite(normalizeEmail)
+      .refine(...noNul)
       .min(1, { error: AUTH_MESSAGES.emailRequired, abort: true })
       .pipe(z.email({ error: AUTH_MESSAGES.emailInvalid })),
     // 密碼不去空白（R1）
@@ -70,6 +78,7 @@ export const loginInput = z.object(
   {
     email: text(AUTH_MESSAGES.loginRequired)
       .overwrite(normalizeEmail)
+      .refine(...noNul)
       .min(1, { error: AUTH_MESSAGES.loginRequired }),
     // 密碼不去空白（R4a）：只有空字串算沒填
     password: text(AUTH_MESSAGES.loginRequired).min(1, { error: AUTH_MESSAGES.loginRequired }),

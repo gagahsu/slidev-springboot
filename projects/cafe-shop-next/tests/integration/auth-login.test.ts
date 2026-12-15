@@ -122,6 +122,49 @@ describe('AC-18 密碼剛好 8／50 個字元', () => {
   });
 });
 
+describe('ADR-002 擋 login CSRF：Content-Type、Origin（tasks T11）', () => {
+  function postWith(headers: Record<string, string>) {
+    return POST(
+      new NextRequest(`http://localhost${PATH}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ email: 'user@cafe.test', password: DEFAULT_PASSWORD }),
+      }),
+    );
+  }
+
+  beforeEach(async () => {
+    await createUser({ email: 'user@cafe.test' });
+  });
+
+  it('ADR-002 Content-Type: text/plain 送合法 JSON → 400 資料格式不正確，沒有 Set-Cookie', async () => {
+    const res = await postWith({ 'content-type': 'text/plain' });
+    await expectError(res, 400, '資料格式不正確');
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('ADR-002 Content-Type: application/json; charset=utf-8 → 200', async () => {
+    await expectContract(await postWith({ 'content-type': 'application/json; charset=utf-8' }), 'post', PATH, 200);
+  });
+
+  it('ADR-002 Origin: https://evil.example → 403 沒有權限，沒有 Set-Cookie', async () => {
+    const res = await postWith({ 'content-type': 'application/json', origin: 'https://evil.example' });
+    const json = await expectContract<AppResponse<null>>(res, 'post', PATH, 403);
+    expect(json).toEqual({ code: 403, message: '沒有權限', data: null });
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('ADR-002 Origin 是本站 → 200，有 Set-Cookie', async () => {
+    const res = await postWith({ 'content-type': 'application/json', origin: 'http://localhost' });
+    await expectContract(res, 'post', PATH, 200);
+    expect(res.headers.get('set-cookie')).toMatch(/^session=/);
+  });
+
+  it('ADR-002 沒帶 Origin → 200（給瀏覽器以外的程式）', async () => {
+    await expectContract(await postWith({ 'content-type': 'application/json' }), 'post', PATH, 200);
+  });
+});
+
 describe('AC-24 登入的欄位檢查', () => {
   it.each([
     ['Email 空字串', { email: '', password: DEFAULT_PASSWORD }],
@@ -137,5 +180,21 @@ describe('AC-24 登入的欄位檢查', () => {
     await createUser({ email: 'user@cafe.test' });
 
     await expectError(await post({ email: 'abc', password: DEFAULT_PASSWORD }), 401, WRONG);
+  });
+});
+
+describe('AC-25 登入的資料格式不正確', () => {
+  // R8a v1.6（tasks T13，安全審查 F4）：查詢參數含 NUL 會被 PostgreSQL 拒絕 → 原本 500；改成 400，不是 401
+  it('AC-25 Email 含 NUL 字元 → 400 資料格式不正確，沒有 Set-Cookie、沒有印錯誤', async () => {
+    await createUser({ email: 'user@cafe.test' });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const res = await post({ email: 'user\u0000@cafe.test', password: DEFAULT_PASSWORD });
+      await expectError(res, 400, '資料格式不正確');
+      expect(res.headers.get('set-cookie')).toBeNull();
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

@@ -1,6 +1,7 @@
 // 誰在登入（001 R6～R8、ADR-002、plan §3.4）。route.ts、頁面、Server Action 只呼叫這裡，不自己解析 token。
 // - requireUser(req)：route.ts 用。Bearer 優先；有帶 Bearer 但驗證失敗就是 401，不退回 cookie。
 //   用 cookie 認證的非 GET／HEAD 要檢查 Origin（CSRF），Bearer 不檢查。
+// - requireSameOriginJson(req)：登入、註冊 API 用，擋 login CSRF（Origin、Content-Type）。
 // - getSession()：頁面、Server Action 用，讀 cookies()；沒登入回 null，不丟錯。
 // - requireAdminPage()／requireAdminAction()：後台頁面／後台 Server Action 用（plan §3.5）。
 // 角色一律以資料庫為準（token 裡的 role 不採信）。
@@ -12,6 +13,7 @@ import { verifyToken } from '@/lib/auth/token';
 import { BizError } from '@/lib/http';
 import { findSessionUser } from '@/lib/services/auth';
 import type { AppResponse, SessionUser } from '@/lib/types';
+import { AUTH_MESSAGES } from '@/lib/validation/auth';
 
 /** 需要登入卻沒登入（R8）：一律這句 */
 export const UNAUTHORIZED_MESSAGE = '請先登入';
@@ -53,6 +55,24 @@ export async function requireUser(req: NextRequest): Promise<SessionUser> {
     throw new BizError(403, FORBIDDEN_MESSAGE);
   }
   return user;
+}
+
+/**
+ * 登入、註冊 API 讀 body 之前呼叫（login CSRF；ADR-002 修訂 2026-12-14、tasks T11）。
+ * 這兩支 API 不用 cookie 認證，但會「設定」cookie，所以：
+ * 1. 有帶 Origin 而且不是本站 → 403 沒有權限；沒帶 Origin 放行（給 curl、App 等瀏覽器以外的程式）。
+ * 2. Content-Type 不是 application/json（可帶 ; charset=…）→ 400 資料格式不正確（R8a）。
+ *    別的網站的表單送不出這個 Content-Type；用 fetch 送會先被 CORS 預檢擋下。
+ */
+export function requireSameOriginJson(req: NextRequest): void {
+  const origin = req.headers.get('origin');
+  if (origin !== null && origin !== req.nextUrl.origin) {
+    throw new BizError(403, FORBIDDEN_MESSAGE);
+  }
+  const mediaType = (req.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    throw new BizError(400, AUTH_MESSAGES.badRequest);
+  }
 }
 
 export async function getSession(): Promise<SessionUser | null> {
