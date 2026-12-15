@@ -5,6 +5,8 @@
 //   下單用按下「前往付款」那一刻的價格（R2），不另外比對。
 // - 收件資料：姓名、手機帶入會員資料（getCheckoutProfile，只回姓名、手機），地址空白（R12、AC-17）。
 // - 沒登入：轉到登入頁，登入後回到這裡（001 R11 的 next）。
+// - 結帳開關（005 R15、004 R14；005 plan §3.6）：接綠界測試環境的正式網站只顯示「線上購物即將開放」。
+//   checkoutOpenAtRequest() 先 await connection() 才讀環境變數，在 <Suspense> 裡、不會在 build 時固定。
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -13,6 +15,8 @@ import { CheckoutForm } from '@/components/orders/CheckoutForm';
 import { money } from '@/components/orders/format';
 import { getSession } from '@/lib/auth';
 import { cartItemIssue } from '@/lib/cart/rules';
+import { checkoutOpenAtRequest } from '@/lib/ecpay/checkout-gate';
+import { PAYMENT_MESSAGES } from '@/lib/ecpay/messages';
 import { getCheckoutProfile } from '@/lib/services/auth';
 import { getCart } from '@/lib/services/cart';
 import type { Cart } from '@/lib/types';
@@ -31,6 +35,14 @@ export default function CheckoutPage() {
 }
 
 async function CheckoutContent() {
+  // 005 R15、004 R14：結帳關閉時只顯示這句（不讀購物車、不要求登入；下單的 API 另外會回 503）
+  if (!(await checkoutOpenAtRequest())) {
+    return (
+      <p data-testid="checkout-closed" className="font-medium text-amber-700 dark:text-amber-400">
+        {PAYMENT_MESSAGES.checkoutClosed}
+      </p>
+    );
+  }
   const user = await getSession();
   if (!user) redirect('/login?next=/checkout');
   const [cart, profile] = await Promise.all([getCart(user.id), getCheckoutProfile(user.id)]);

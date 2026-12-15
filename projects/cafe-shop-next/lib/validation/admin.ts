@@ -1,0 +1,232 @@
+// 後台的欄位規則（規格 006 R2a、R2c、R2d、R7、錯誤訊息表；plan §3.9）。
+// - 每個欄位一個 schema；表單的整體 schema（商品、分類、出貨、取消…）在各任務用這些欄位組起來，
+//   z.object 的欄位順序照畫面上的欄位順序（規格「一次只回第一個錯誤」）。
+// - 文字欄位：檢查順序 型別 → NUL → 沒填 → 上限（plan §3.9）。去掉前後空白後才算字數、才儲存；
+//   字數用 code point（[...s].length）算，跟 PostgreSQL VARCHAR 一樣，emoji 算 1 字。
+// - 欄位沒給（undefined）當作沒填；型別不對、含 NUL 字元 → 資料格式不正確（比照 001 R8a）。
+// - 數字欄位收表單的字串（也收 number）：去掉前後空白後只能是數字，不收小數、負號、指數、千分位。
+import { z } from 'zod';
+import { ADMIN_MESSAGES as M } from '@/lib/admin/messages';
+import { addDaysToDateKey, taipeiDateKey } from '@/lib/orders/time';
+
+export const PRODUCT_NAME_MAX = 50;
+export const PRODUCT_DESCRIPTION_MAX = 2000;
+export const VARIANT_NAME_MAX = 30;
+export const PRICE_MIN = 1;
+export const PRICE_MAX = 100_000;
+export const STOCK_MIN = 0;
+export const STOCK_MAX = 9_999;
+export const CATEGORY_NAME_MAX = 20;
+export const CANCEL_REASON_MAX = 100;
+/** 報表區間最多幾天（含頭尾，R7） */
+export const REPORT_RANGE_MAX_DAYS = 366;
+/** 報表沒選區間時：今天往前 30 天（含今天，R7） */
+export const REPORT_DEFAULT_DAYS = 30;
+
+const SKU_PATTERN = /^[A-Za-z0-9-]{1,30}$/;
+const TRACKING_NO_PATTERN = /^[A-Za-z0-9-]{1,30}$/;
+const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const DIGITS = /^\d+$/;
+/** PostgreSQL integer 的上限：id 超過這個數字一定不存在，也不能拿去查 */
+const INT4_MAX = 2_147_483_647;
+
+/** 以 code point 計算長度（一個中文字、一個 emoji 都算 1） */
+const charCount = (s: string) => [...s].length;
+
+/** 字串欄位：沒給 → requiredMessage；型別不對 → 資料格式不正確 */
+const text = (requiredMessage: string) =>
+  z.string({ error: (iss) => (iss.input === undefined ? requiredMessage : M.badRequest) });
+
+/** 含 NUL 字元 → 資料格式不正確（R2d；PostgreSQL 存不進 \u0000）。abort：不再檢查這個欄位的其他規則 */
+const noNul = [(s: string) => !s.includes('\u0000'), { error: M.badRequest, abort: true }] as const;
+
+/** 必填、去掉前後空白後 1～max 字 */
+const requiredText = (requiredMessage: string, max: number, tooLongMessage: string) =>
+  text(requiredMessage)
+    .trim()
+    .refine(...noNul)
+    .min(1, { error: requiredMessage, abort: true })
+    .refine((s) => charCount(s) <= max, { error: tooLongMessage });
+
+/**
+ * 整數欄位（價格、庫存）：表單的字串或 number；不是 min～max 的整數（含沒給、空白）→ message；
+ * 型別不對（File 等）→ 資料格式不正確。
+ */
+const intInRange = (min: number, max: number, message: string) =>
+  z.unknown().transform((v, ctx): number => {
+    if (v !== undefined && typeof v !== 'string' && typeof v !== 'number') {
+      ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+      return z.NEVER;
+    }
+    const s = typeof v === 'number' ? String(v) : (v ?? '').trim();
+    const n = DIGITS.test(s) ? Number(s) : NaN;
+    if (!Number.isSafeInteger(n) || n < min || n > max) {
+      ctx.issues.push({ code: 'custom', message, input: v });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+// ───────────── 商品與規格（R2、R2a、R2d） ─────────────
+
+export const productName = requiredText(M.productNameRequired, PRODUCT_NAME_MAX, M.productNameTooLong);
+
+/** 選填：沒給、null、只有空白 → null */
+export const productDescription = z
+  .string({ error: M.badRequest })
+  .trim()
+  .refine(...noNul)
+  .refine((s) => charCount(s) <= PRODUCT_DESCRIPTION_MAX, { error: M.descriptionTooLong })
+  .nullish()
+  .transform((s) => (s ? s : null));
+
+/**
+ * 商品的分類（R2c：一定要選）：沒給、空白、不是正整數 → 請選擇分類；型別不對 → 資料格式不正確。
+ * 分類存不存在由 service 查（404 找不到這個分類）。
+ */
+export const categoryId = z.unknown().transform((v, ctx): number => {
+  if (v !== undefined && typeof v !== 'string' && typeof v !== 'number') {
+    ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+    return z.NEVER;
+  }
+  const s = typeof v === 'number' ? String(v) : (v ?? '').trim();
+  const n = DIGITS.test(s) ? Number(s) : NaN;
+  if (!Number.isSafeInteger(n) || n < 1) {
+    ctx.issues.push({ code: 'custom', message: M.categoryRequired, input: v });
+    return z.NEVER;
+  }
+  if (n > INT4_MAX) {
+    ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+    return z.NEVER;
+  }
+  return n;
+});
+
+export const variantName = requiredText(M.variantNameRequired, VARIANT_NAME_MAX, M.variantNameTooLong);
+
+export const price = intInRange(PRICE_MIN, PRICE_MAX, M.priceInvalid);
+
+/** 管理員輸入的庫存（新規格的初始值、改庫存的新數字）。取消訂單加回庫存可能超過 9,999，那不經過這裡 */
+export const stock = intInRange(STOCK_MIN, STOCK_MAX, M.stockInvalid);
+
+/** 貨號整理（R2a）：去掉前後空白、英文轉大寫。比對與儲存都用整理後的值 */
+export function normalizeSku(s: string): string {
+  return s.trim().toUpperCase();
+}
+
+/**
+ * 貨號（R2a）：去掉前後空白後必須是 1～30 個英文、數字或「-」，再轉大寫。
+ * 先檢查原本的字元再轉大寫：避免 `ß` 之類轉大寫後變成英文字母的字元混進來。
+ */
+export const sku = text(M.skuInvalid)
+  .refine(...noNul)
+  .trim()
+  .regex(SKU_PATTERN, { error: M.skuInvalid })
+  .transform(normalizeSku);
+
+// ───────────── 分類（R2c） ─────────────
+
+/** 存去掉前後空白後的值：「 器材 」跟「器材」撞到 unique（AC-15）；大小寫不同算不同（AC-33） */
+export const categoryName = requiredText(M.categoryNameRequired, CATEGORY_NAME_MAX, M.categoryNameTooLong);
+
+/** 正整數字串 → number；超過 PostgreSQL integer 也算不合法（不能拿去查） */
+function parseId(v: unknown): number | null {
+  if (typeof v !== 'string' && typeof v !== 'number') return null;
+  const s = typeof v === 'number' ? String(v) : v.trim();
+  const n = DIGITS.test(s) ? Number(s) : NaN;
+  return Number.isSafeInteger(n) && n >= 1 && n <= INT4_MAX ? n : null;
+}
+
+/**
+ * 畫面上的隱藏欄位帶的 id（分類、商品、規格…）：不是正整數 → 資料格式不正確。
+ * 正常畫面送不出錯的值，只有竄改的請求會碰到。
+ */
+export const entityId = z.unknown().transform((v, ctx): number => {
+  const n = parseId(v);
+  if (n === null) {
+    ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+    return z.NEVER;
+  }
+  return n;
+});
+
+/** 分類的排序：逗號分隔的分類 id（新的順序），例如 `3,1,2`；不能重複、不能空 */
+export const categoryIdList = z.unknown().transform((v, ctx): number[] => {
+  const parts = typeof v === 'string' ? v.split(',') : [];
+  const ids = parts.map(parseId);
+  if (ids.length === 0 || ids.some((n) => n === null) || new Set(ids).size !== ids.length) {
+    ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+    return z.NEVER;
+  }
+  return ids as number[];
+});
+
+export const createCategoryInput = z.object({ name: categoryName });
+export const renameCategoryInput = z.object({ id: entityId, name: categoryName });
+export const deleteCategoryInput = z.object({ id: entityId });
+export const reorderCategoriesInput = z.object({ ids: categoryIdList });
+
+export type CreateCategoryInput = z.output<typeof createCategoryInput>;
+export type RenameCategoryInput = z.output<typeof renameCategoryInput>;
+export type DeleteCategoryInput = z.output<typeof deleteCategoryInput>;
+export type ReorderCategoriesInput = z.output<typeof reorderCategoriesInput>;
+
+// ───────────── 訂單（R4、R5） ─────────────
+
+/** 物流單號（R4）：去掉前後空白；空白 → 請填寫物流單號（AC-17）；大小寫照原樣存 */
+export const trackingNo = text(M.trackingNoRequired)
+  .trim()
+  .refine(...noNul)
+  .min(1, { error: M.trackingNoRequired, abort: true })
+  .regex(TRACKING_NO_PATTERN, { error: M.trackingNoInvalid });
+
+/** 取消原因（R5）：去掉前後空白後 1～100 字；不含 R5 的後綴（後綴由 service 加） */
+export const cancelReason = requiredText(M.cancelReasonRequired, CANCEL_REASON_MAX, M.cancelReasonTooLong);
+
+// ───────────── 報表日期區間（R7、AC-37） ─────────────
+
+/** `yyyy-MM-dd` 而且是存在的日期（2026-02-30 不行） */
+function isValidDateKey(s: string): boolean {
+  if (!DATE_KEY_PATTERN.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+/** 天數差（to − from），兩個都是有效的 `yyyy-MM-dd` */
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+const dateField = z
+  .string({ error: M.badRequest })
+  .trim()
+  .refine(...noNul)
+  .optional();
+
+export type ReportRange = { from: string; to: string };
+
+/**
+ * 報表的日期區間（R7）：`{ from, to }` 都是台北的日期 `yyyy-MM-dd`，含頭含尾。
+ * - 兩個都沒給（或空字串）→ 今天往前 30 天（含今天）；「今天」是 now 的台北日期。
+ * - 只給一個、格式不對、日期不存在、起日晚於迄日 → 日期區間不正確。
+ * - 含頭尾超過 366 天 → 日期區間最多 366 天。
+ * now 由呼叫端傳入（測試才能固定時間）。
+ */
+export const reportRange = (now: Date) =>
+  z.object({ from: dateField, to: dateField }, { error: M.badRequest }).transform((v, ctx): ReportRange => {
+    const from = v.from ?? '';
+    const to = v.to ?? '';
+    if (from === '' && to === '') {
+      const today = taipeiDateKey(now);
+      return { from: addDaysToDateKey(today, -(REPORT_DEFAULT_DAYS - 1)), to: today };
+    }
+    if (!isValidDateKey(from) || !isValidDateKey(to) || from > to) {
+      ctx.issues.push({ code: 'custom', message: M.dateRangeInvalid, input: v });
+      return z.NEVER;
+    }
+    if (daysBetween(from, to) + 1 > REPORT_RANGE_MAX_DAYS) {
+      ctx.issues.push({ code: 'custom', message: M.dateRangeTooLong, input: v });
+      return z.NEVER;
+    }
+    return { from, to };
+  });

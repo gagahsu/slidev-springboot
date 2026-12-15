@@ -3,8 +3,10 @@
 // cacheComponents：params 和 cookies() 都是請求時才知道的資料，在 <Suspense> 裡讀
 // （docs: app/api-reference/file-conventions/dynamic-routes.md、app/guides/authentication-with-cache-components.md）。
 // - 別人的、不存在的、格式不對的 → getOrder 丟 BizError(404) → notFound()（R9，不透露存在）。
-// - 待付款：顯示 `請在 HH:MM 前付款`（createdAt + 30 分鐘，台北時間；跟伺服器同一個 paymentDeadline）和「取消訂單」。
-//   其他狀態都不顯示（R13）。「前往付款」按鈕在 005 做。
+// - 待付款：顯示 `請在 HH:MM 前付款`（createdAt + 30 分鐘，台北時間；跟伺服器同一個 paymentDeadline）、
+//   「前往付款」（005 T12，PayButton，下方有 LINE 提示 005 R12、AC-22）和「取消訂單」。其他狀態都不顯示（R13）。
+//   結帳關閉時（005 R15、plan §3.6）不顯示「前往付款」，用 checkoutOpenAtRequest()（lib/ecpay/checkout-gate.ts）判斷。
+// - PaymentNotice：startPayment 失敗轉回這一頁時帶的訊息（409、503…），不管狀態都畫。
 // - 沒登入：轉到登入頁，登入後回到這張訂單（001 R11 的 next）。
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -12,8 +14,10 @@ import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { CancelOrderButton } from '@/components/orders/CancelOrderButton';
 import { displayTime, money } from '@/components/orders/format';
+import { PayButton, PaymentNotice } from '@/components/orders/PayButton';
 import { orderHref } from '@/components/orders/start-payment';
 import { getSession } from '@/lib/auth';
+import { checkoutOpenAtRequest } from '@/lib/ecpay/checkout-gate';
 import { BizError } from '@/lib/http';
 import { paymentDeadline } from '@/lib/orders/status';
 import { fromTaipeiLocalIso } from '@/lib/orders/time';
@@ -42,6 +46,7 @@ async function OrderContent({ params }: Pick<PageProps<'/orders/[orderNo]'>, 'pa
   if (!user) redirect(`/login?next=${encodeURIComponent(orderHref(orderNo))}`);
   const order = await loadOrder(user.id, orderNo);
   const pending = order.status === 'PENDING_PAYMENT';
+  const canPay = pending && (await checkoutOpenAtRequest());
 
   return (
     <article className="flex flex-col gap-6">
@@ -63,6 +68,9 @@ async function OrderContent({ params }: Pick<PageProps<'/orders/[orderNo]'>, 'pa
           <p className="text-sm text-zinc-500">取消原因：{order.cancelReason}</p>
         )}
       </header>
+
+      <PaymentNotice orderNo={order.orderNo} />
+      {canPay && <PayButton orderNo={order.orderNo} />}
 
       <Items order={order} />
       <Receiver order={order} />

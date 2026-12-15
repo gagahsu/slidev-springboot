@@ -75,3 +75,21 @@ e635814 feat(005-ecpay): next-task run 1（人工檢查後 commit）
 9ae548c feat(005-ecpay): next-task run 3（人工檢查後 commit）
 3183b03 feat(005-ecpay): next-task run 4（人工檢查後 commit）
 243e37b feat(005-ecpay): next-task run 5（人工檢查後 commit）
+e8ef2c9 feat(005-ecpay): next-task run 1（人工檢查後 commit）
+0a7aceb feat(005-ecpay): next-task run 2（人工檢查後 commit）
+1363373 feat(005-ecpay): next-task run 3（人工檢查後 commit）
+4ff7ea4 feat(005-ecpay): next-task run 4（人工檢查後 commit）
+47eb9c4 feat(005-ecpay): next-task run 5（人工檢查後 commit）
+f6c5ea4 feat(005-ecpay): next-task run 6（人工檢查後 commit）
+597f5ef feat(005-ecpay): next-task run 7（人工檢查後 commit）
+77aa836 spec(006-admin,002-products): 006 v2.0、002 v1.2 處理規格審查與林店長的回答
+5604ab2 plan(006-admin): plan 定稿、tasks.md
+9dcbb44 docs: deploy.md 第一次部署清單（AI 撰寫，查閱日期 2026-12-15）
+98b070e Merge branch 'main' of ../review-clone
+463feda feat(005-ecpay): next-task run 1（人工檢查後 commit）
+62174d0 feat(005-ecpay): next-task run 2（人工檢查後 commit）
+96a2ac5 feat(005-ecpay): next-task run 3（人工檢查後 commit）
+baeccb0 feat(005-ecpay): next-task run 4（人工檢查後 commit）
+de60f92 feat(006-admin): next-task run 1（人工檢查後 commit）
+63cda5d feat(006-admin): next-task run 2（人工檢查後 commit）
+55e3187 feat(006-admin): next-task run 3（人工檢查後 commit）

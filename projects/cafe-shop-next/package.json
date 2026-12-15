@@ -12,7 +12,8 @@
     "test:db:prepare": "tsx scripts/test-db-prepare.ts",
     "contract:types": "openapi-typescript specs/contracts/openapi.yaml -o lib/contract/openapi.d.ts",
     "contract:check": "npm run contract:types && git diff --exit-code -- lib/contract/openapi.d.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "ecpay:notify": "tsx scripts/ecpay-notify.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

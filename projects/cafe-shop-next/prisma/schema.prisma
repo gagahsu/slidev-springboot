@@ -63,8 +63,8 @@ model User {
 
 model Category {
   id        Int      @id @default(autoincrement())
-  /// 006 R2a：名稱不能重複
-  name      String   @unique
+  /// 006 R2c：去掉前後空白後存；名稱不能重複；1～20 字（R2d）
+  name      String   @unique @db.VarChar(20)
   sortOrder Int      @default(0) @map("sort_order")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -78,7 +78,8 @@ model Category {
 model Product {
   id          Int           @id @default(autoincrement())
   categoryId  Int           @map("category_id")
-  name        String
+  /// 1～50 字（006 R2d）
+  name        String        @db.VarChar(50)
   description String?       @db.Text
   /// 以 /uploads/ 開頭（002 R6）
   imageUrl    String?       @map("image_url")
@@ -103,10 +104,11 @@ model Product {
 model ProductVariant {
   id        Int       @id @default(autoincrement())
   productId Int       @map("product_id")
-  /// 例如「半磅 / 中焙」
-  name      String
-  /// 全站唯一，含已刪除的規格（006 R2）
-  sku       String    @unique
+  /// 例如「半磅 / 中焙」；1～30 字（006 R2d）
+  name      String    @db.VarChar(30)
+  /// 全站唯一，含已刪除的規格；存去空白、轉大寫後的值；建立後不能改（006 R2a）
+  sku       String    @unique @db.VarChar(30)
+  /// 1～100,000 元（006 R2d）；migration 另有 CHECK (price > 0)
   price     Int
   /// 只能用條件式更新扣（constitution §3）；migration 另有 CHECK (stock >= 0)
   stock     Int
@@ -159,14 +161,17 @@ model Order {
   receiverPhone   String      @map("receiver_phone") @db.VarChar(10)
   receiverAddress String      @map("receiver_address") @db.VarChar(200)
   note            String?     @db.VarChar(200)
-  /// 物流單號（006 R4）
-  trackingNo      String?     @map("tracking_no")
+  /// 物流單號（006 R4）：1～30 個英文、數字或「-」（R2d）
+  trackingNo      String?     @map("tracking_no") @db.VarChar(30)
+  /// 已出貨後最後一次修改物流單號的時間（006 R4、AC-31）；沒改過是 null
+  trackingNoUpdatedAt DateTime? @map("tracking_no_updated_at") @db.Timestamptz(3)
   paidAt          DateTime?   @map("paid_at") @db.Timestamptz(3)
   shippedAt       DateTime?   @map("shipped_at") @db.Timestamptz(3)
   completedAt     DateTime?   @map("completed_at") @db.Timestamptz(3)
   cancelledAt     DateTime?   @map("cancelled_at") @db.Timestamptz(3)
   /// 「客人取消」「付款逾時，系統自動取消」或管理員寫的原因（006 R5）
-  cancelReason    String?     @map("cancel_reason")
+  /// 管理員寫的原因最多 100 字，加上已付款的後綴，留空間到 150（006 plan §3.9）
+  cancelReason    String?     @map("cancel_reason") @db.VarChar(150)
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 

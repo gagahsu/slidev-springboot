@@ -11,6 +11,8 @@ export const PAYMENT_MESSAGES = {
   expired: '已超過付款期限，訂單已取消，請重新下單',
   /** 404，R10、AC-16（004-orders R9） */
   notFound: ORDER_MESSAGES.notFound,
+  /** 404，006 R9（錯誤訊息表）：照查詢結果更新時找不到付款紀錄 */
+  paymentNotFound: '找不到這筆付款',
   /** 503，R15、AC-20（004-orders R14） */
   checkoutClosed: '線上購物即將開放',
 
@@ -25,4 +27,18 @@ export const PAYMENT_MESSAGES = {
 
   /** R12、AC-22：「前往付款」下方的提示 */
   inAppBrowserHint: '如果在 LINE 或 Facebook 裡開啟，請改用 Safari 或 Chrome 付款',
+} as const;
+
+/** 向綠界查詢、照查詢結果更新（006-admin R9；005 plan §3.5；006 plan §3.4.5 的結果種類 → 訊息） */
+export const QUERY_MESSAGES = {
+  /** 006 R9、AC-26：查詢結果的檢查碼不對 */
+  mac_error: '查詢結果驗證失敗',
+  /** 006 R9、AC-29：綠界拒絕查詢（付款後太早查，HTTP 403） */
+  rejected: '綠界目前不能查詢，請 30 分鐘後再試',
+  /** 006 R9、AC-29：網路錯誤、逾時、綠界沒回應 */
+  network_error: '查詢失敗，請稍後再試',
+  /** 006 R9、AC-29：回應格式看不懂、付款狀態不是三種之一 */
+  unrecognized: '查詢結果無法辨識，請到綠界後台查看',
+  /** 006 R9、AC-10：已付款但金額跟付款紀錄不同 */
+  amount_mismatch: '查詢結果的金額跟付款紀錄不同，不能更新',
 } as const;

@@ -15,7 +15,8 @@ export class BizError extends Error {
   }
 }
 
-const OK_MESSAGE = 'OK';
+/** 成功的 message（route.ts 的 ok() 與後台 Server Action 的 runAdminAction 共用） */
+export const OK_MESSAGE = 'OK';
 const INTERNAL_ERROR_MESSAGE = '系統發生錯誤，請稍後再試';
 
 function respond<T>(status: number, message: string, data: T): Response {
@@ -36,7 +37,7 @@ export function fail(status: number, message: string): Response {
  * Prisma 的錯誤（PrismaClientKnownRequestError、PrismaClientValidationError…）的訊息和 meta 可能帶著查詢內容（Email 等），
  * 只印 name 和 code；其他錯誤照舊印整個物件。用 name 判斷，http.ts 不必 import Prisma client。
  */
-function loggable(e: unknown): unknown {
+export function loggable(e: unknown): unknown {
   if (e instanceof Error && e.name.startsWith('PrismaClient')) {
     return { name: e.name, code: (e as { code?: unknown }).code };
   }

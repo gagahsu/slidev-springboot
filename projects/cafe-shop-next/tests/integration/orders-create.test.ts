@@ -1,8 +1,8 @@
-// POST /api/orders：下單（004 R1～R6、R10；AC-01～AC-04、AC-06、AC-12～AC-15；plan §3.1、§3.2、§3.6）
+// POST /api/orders：下單（004 R1～R6、R10、R14；AC-01～AC-04、AC-06、AC-12～AC-15、AC-20；plan §3.1、§3.2、§3.6；005 plan §3.6）
 // 直接呼叫 route 的 POST，不開伺服器；每個回應都用 expectContract 檢查符合 openapi.yaml。
 // 預期訊息與金額直接寫規格的值，不引用常數。
 // AC-03 的「讀明細」：GET /api/orders/{orderNo} 在 T6 才做，這裡直接讀資料庫裡的訂單明細。
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/orders/route';
 import { signToken } from '@/lib/auth/token';
@@ -211,6 +211,45 @@ describe('AC-04 某一項庫存不足', () => {
     expect(await stockOf(b.variants[0].id)).toBe(1);
     expect(await orderCount()).toBe(0);
     expect(await cartRows(user.id)).toEqual(cartBefore);
+  });
+});
+
+describe('接綠界測試環境的正式網站不開放結帳（004 R14、005 R15）', () => {
+  // setup.ts 的 ECPAY_CASHIER_URL 是綠界測試環境（payment-stage），這裡只切 VERCEL_ENV；測完還原
+  const saved = process.env.VERCEL_ENV;
+  afterEach(() => {
+    if (saved === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = saved;
+  });
+
+  it('004 AC-20 VERCEL_ENV=production + 綠界測試網址 → 503 線上購物即將開放；沒有訂單、庫存不變、購物車不變', async () => {
+    const { variants } = await createCartProduct({ variants: [{ price: 450, stock: 10 }] });
+    await createCartItem({ userId: user.id, variantId: variants[0].id, quantity: 2 });
+    const cartBefore = await cartRows(user.id);
+    process.env.VERCEL_ENV = 'production';
+
+    await expectError(RECEIVER, 503, '線上購物即將開放');
+    expect(await orderCount()).toBe(0);
+    expect(await stockOf(variants[0].id)).toBe(10);
+    expect(await cartRows(user.id)).toEqual(cartBefore);
+  });
+
+  it('004 AC-20 關閉時在讀 body 之前就擋：body 不是 JSON 也回 503（不是 400）', async () => {
+    const { variants } = await createCartProduct({ variants: [{ price: 450, stock: 10 }] });
+    await createCartItem({ userId: user.id, variantId: variants[0].id, quantity: 1 });
+    process.env.VERCEL_ENV = 'production';
+
+    await expectError(null, 503, '線上購物即將開放', { authorization: await bearer(user), rawBody: '{not json' });
+    expect(await orderCount()).toBe(0);
+  });
+
+  it('004 R14 VERCEL_ENV=preview → 照常下單 200', async () => {
+    const { variants } = await createCartProduct({ variants: [{ price: 450, stock: 10 }] });
+    await createCartItem({ userId: user.id, variantId: variants[0].id, quantity: 1 });
+    process.env.VERCEL_ENV = 'preview';
+
+    await order();
+    expect(await orderCount()).toBe(1);
   });
 });
 

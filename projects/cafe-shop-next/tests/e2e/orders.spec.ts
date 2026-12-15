@@ -4,7 +4,8 @@
 // - 商品：在 seed 的「招牌綜合 濾掛」底下多加兩個規格（不多一個上架商品，列表的張數、起始價都不變；做法同 cart-member.spec.ts）：
 //   P = 450 元、庫存 100（AC-02：450 × 2 → 980）；S = 300 元、庫存 1（放 2 件 → 庫存不足，不能結帳）。
 // - 用 pg 直接寫資料庫：Playwright 把測試轉成 CommonJS，載不進 Prisma 產生的 ESM client（002 T8 的做法）。
-// - AC-19（按一次到綠界）等 005 完成才加；005 之前「前往付款」成功後轉到訂單明細頁（plan §3.8）。
+// - AC-19（按一次到綠界，005 T12）：「前往付款」成功後用表單 POST 到綠界測試環境，用 page.route 攔下來看欄位，
+//   不真的連綠界。會建立付款紀錄，所以刪訂單前先刪付款（payments 對 orders 是 Restrict）。
 // 預期文字直接寫規格的字串，不引用常數。
 import 'dotenv/config';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
@@ -73,6 +74,7 @@ test.afterAll(async () => {
   if (!ids) return;
   await withDb(async (db) => {
     const users = [ids.userId, ids.noPhoneUserId];
+    await db.query('DELETE FROM payments WHERE order_id IN (SELECT id FROM orders WHERE user_id = ANY($1))', [users]);
     await db.query('DELETE FROM orders WHERE user_id = ANY($1)', [users]); // order_items 跟著刪（Cascade）
     await db.query('DELETE FROM users WHERE id = ANY($1)', [users]); // cart_items 跟著刪
     await db.query('DELETE FROM product_variants WHERE id = ANY($1)', [[ids.p, ids.s]]);
@@ -119,6 +121,24 @@ async function placeOrder(context: BrowserContext, baseURL: string, quantity = 1
   return (await res.json()).data.orderNo as string;
 }
 
+/** 攔下送往綠界測試環境的表單 POST（不真的連綠界），回傳送出的欄位 */
+async function captureEcpayPost(page: Page): Promise<() => Promise<Record<string, string>>> {
+  let resolve!: (v: Record<string, string>) => void;
+  const posted = new Promise<Record<string, string>>((r) => (resolve = r));
+  await page.route('https://payment-stage.ecpay.com.tw/**', async (route) => {
+    const req = route.request();
+    expect(req.method()).toBe('POST');
+    resolve(Object.fromEntries(new URLSearchParams(req.postData() ?? '')));
+    await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<p>綠界（測試攔截）</p>' });
+  });
+  return () => posted;
+}
+
+/** 這位會員最新的一張訂單 */
+const latestOrderNo = async () =>
+  (await query<{ order_no: string }>('SELECT order_no FROM orders WHERE user_id = $1 ORDER BY id DESC LIMIT 1', [ids.userId]))[0]
+    .order_no;
+
 const form = (page: Page) => ({
   name: page.getByLabel('收件人姓名'),
   phone: page.getByLabel('手機'),
@@ -158,10 +178,14 @@ test('AC-02 從購物車結帳成功 → 訂單明細，小計 900、運費 80�
   await expect(page).toHaveURL(/\/checkout$/);
   const f = form(page);
   await f.address.fill(ADDRESS);
+  const posted = await captureEcpayPost(page);
   await f.submit.click();
 
-  // 005 之前：startPayment 轉到訂單明細頁
-  await expect(page).toHaveURL(/\/orders\/CS\d{12}$/);
+  // 005 之後「前往付款」直接到綠界（AC-19 另外測）；這裡等送出之後，到訂單明細頁看金額
+  // 要等攔截的綠界頁真的載入完：posted() 在攔截一開始就 resolve，這時轉頁還沒完成，馬上 goto 會被它打斷
+  await posted();
+  await expect(page.getByText('綠界（測試攔截）')).toBeVisible();
+  await page.goto(`/orders/${await latestOrderNo()}`);
   await expect(page.getByTestId('order-status')).toHaveText('待付款');
   await expect(page.getByTestId('items-amount')).toHaveText('NT$ 900');
   await expect(page.getByTestId('shipping-fee')).toHaveText('NT$ 80');
@@ -172,6 +196,30 @@ test('AC-02 從購物車結帳成功 → 訂單明細，小計 900、運費 80�
 
   expect(await orderCount()).toBe(before + 1);
   expect(await cartCount()).toBe(0); // R6
+});
+
+test('AC-19 在結帳頁按「前往付款」→ 訂單成立，直接送往綠界付款頁', async ({ page, context }) => {
+  await setCart(ids.userId, [{ variantId: ids.p, quantity: 2 }]);
+  const before = await orderCount();
+  await login(context);
+  await page.goto('/checkout');
+
+  const posted = await captureEcpayPost(page);
+  const f = form(page);
+  await f.address.fill(ADDRESS);
+  await f.submit.click();
+
+  const fields = await posted();
+  expect(await orderCount()).toBe(before + 1);
+  expect(fields.TotalAmount).toBe('980');
+  expect(fields.CheckMacValue).toMatch(/^[0-9A-F]{64}$/);
+  const [payment] = await query<{ order_no: string; amount: number; status: string }>(
+    `SELECT o.order_no, p.amount, p.status FROM payments p JOIN orders o ON o.id = p.order_id
+     WHERE p.merchant_trade_no = $1`,
+    [fields.MerchantTradeNo],
+  );
+  expect(payment).toEqual({ order_no: await latestOrderNo(), amount: 980, status: 'PENDING' });
+  await expect(page.getByText('綠界（測試攔截）')).toBeVisible();
 });
 
 test('AC-16 我的訂單列表和明細顯示 待付款', async ({ page, context, baseURL }) => {
@@ -255,6 +303,7 @@ test('AC-12 手機填 0212345678 → 畫面顯示 手機格式不正確，沒有
 });
 
 test('smoke: 我的訂單列表', async ({ page, context, baseURL }) => {
+  await query('DELETE FROM payments WHERE order_id IN (SELECT id FROM orders WHERE user_id = $1)', [ids.userId]);
   await query('DELETE FROM orders WHERE user_id = $1', [ids.userId]);
   await login(context);
   const older = await placeOrder(context, baseURL!, 2);

@@ -58,6 +58,35 @@ export function signedNotify(overrides: Partial<Record<string, string | undefine
   return sign(params);
 }
 
+/**
+ * 一筆簽好的「查詢訂單」回應（/2890/ 的回傳欄位）；預設是已付款（TradeStatus=1）。
+ * 回應格式還沒確認（plan §3.5），T17 依 T16 收集的原文改。overrides 的值是 undefined → 拿掉那個欄位。
+ */
+export function signedQueryResponse(overrides: Partial<Record<string, string | undefined>> = {}): EcpayParams {
+  const base: Record<string, string | undefined> = {
+    MerchantID: TEST_ECPAY.merchantId,
+    MerchantTradeNo: 'CS2612151430001234',
+    StoreID: '',
+    TradeNo: '2412151430123456',
+    TradeAmt: '500',
+    PaymentDate: '2026/12/15 14:31:05',
+    PaymentType: 'Credit_CreditCard',
+    HandlingCharge: '0',
+    PaymentTypeChargeFee: '12',
+    TradeDate: '2026/12/15 14:30:00',
+    TradeStatus: '1',
+    ItemName: '耶加雪菲 半磅 x 1',
+    CustomField1: '',
+    CustomField2: '',
+    CustomField3: '',
+    CustomField4: '',
+    ...overrides,
+  };
+  const params: EcpayParams = {};
+  for (const [k, v] of Object.entries(base)) if (v !== undefined) params[k] = v;
+  return sign(params);
+}
+
 /** 轉成 application/x-www-form-urlencoded；duplicate 的欄位接在最後面（同一個欄位名稱出現兩次）。 */
 export function toFormBody(params: EcpayParams, opts: { duplicate?: EcpayParams } = {}): string {
   const sp = new URLSearchParams(params);

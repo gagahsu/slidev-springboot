@@ -29,3 +29,26 @@ export function fromTaipeiLocalIso(s: string): Date {
 export function toTaipeiLocalIsoOrNull(d: Date | null): string | null {
   return d === null ? null : toTaipeiLocalIso(d);
 }
+
+// ── 006 報表、營運摘要的「哪一天」（規格 006 開頭、R7、R8；plan §3.6） ──
+// 日期用 `yyyy-MM-dd` 字串（台北的日曆日）表示；台灣沒有日光節約，一天固定是 UTC 前一天 16:00 到當天 16:00。
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Date → 台北的日期 `yyyy-MM-dd` */
+export function taipeiDateKey(d: Date): string {
+  return toTaipeiLocalIso(d).slice(0, 10);
+}
+
+/** 台北的一天 `yyyy-MM-dd` → UTC 的半開區間 [start, end)（end 是隔天 00:00 台北，不含） */
+export function taipeiDayRange(key: string): { start: Date; end: Date } {
+  const start = new Date(`${key}T00:00:00+08:00`);
+  if (Number.isNaN(start.getTime())) throw new RangeError(`不是有效的日期：${key}`);
+  return { start, end: new Date(start.getTime() + DAY_MS) };
+}
+
+/** `yyyy-MM-dd` 加減 n 天（日曆日，跟時區無關） */
+export function addDaysToDateKey(key: string, days: number): string {
+  const d = new Date(`${key}T00:00:00Z`);
+  return new Date(d.getTime() + days * DAY_MS).toISOString().slice(0, 10);
+}

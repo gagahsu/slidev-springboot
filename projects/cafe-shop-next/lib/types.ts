@@ -32,6 +32,11 @@ export type OrderItem = Schemas['OrderItem'];
 export type OrderDetail = Schemas['OrderDetail'];
 /** 最新一筆付款的狀態；沒有付款紀錄是 null（005 R11） */
 export type LastPaymentStatus = OrderDetail['lastPaymentStatus'];
+// 005-ecpay（契約 1.6.0）
+/** POST /api/orders/{orderNo}/payments/ecpay 的 data：前端用隱藏表單把 fields 原封不動 POST 到 action */
+export type CreatePaymentResult = NonNullable<
+  paths['/api/orders/{orderNo}/payments/ecpay']['post']['responses'][200]['content']['application/json']['data']
+>;
 /** GET /api/cron/expire-orders 的 data（契約寫在路徑上，沒有獨立的 schema） */
 export type ExpireOrdersResult = NonNullable<
   paths['/api/cron/expire-orders']['get']['responses'][200]['content']['application/json']['data']

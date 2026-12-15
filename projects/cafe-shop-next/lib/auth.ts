@@ -19,7 +19,7 @@ import { AUTH_MESSAGES } from '@/lib/validation/auth';
 /** 需要登入卻沒登入（R8）：一律這句 */
 export const UNAUTHORIZED_MESSAGE = COMMON_MESSAGES.unauthorized;
 /** 登入了但權限不夠（R8） */
-export const FORBIDDEN_MESSAGE = '沒有權限';
+export const FORBIDDEN_MESSAGE = COMMON_MESSAGES.forbidden;
 
 const SAFE_METHODS = new Set(['GET', 'HEAD']);
 

@@ -118,3 +118,46 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - 其他：package.json 沒 prisma generate、Client 不在 Git → 照預設部署 build 會失敗 → Build Command 改成 prisma generate && next build、建議 postinstall。本機跑 seed 時 NODE_ENV/VERCEL_ENV 不是 production → 12 字元規則不生效、示範會員也會被建 → 指令要帶 VERCEL_ENV=production。pooled 網址給網站，直連網址只給 migration/seed、只在下指令那次帶入。pg 預設沒有連線逾時、沒設交易逾時 → 連線滿時一直等到 300 秒；沒用 attachDatabasePool。migration 不放 build：Prisma 的 Vercel 範例放 build、另一份文件建議 CI/CD，兩份不一致。TEST_DATABASE_URL、SEED_* 不能設在 Vercel。Cron legacy → Schedules，「什麼時候、怎麼遷移查不到」。查不到七項（例如 preview 的 NODE_ENV）。
 - 我驗證：乾淨 clone → npm ci → npm run build → exit 1「Module not found: Can't resolve './generated/prisma/client'」（3 errors）。npx prisma generate 沒有 DATABASE_URL → 「PrismaConfigEnvError: Cannot resolve environment variable: DATABASE_URL」（deploy.md 第 69 行有寫）。帶假 DATABASE_URL → generate + build 成功。
 - web-fetch 驗證 vercel.com/docs/cron-jobs：「Cron Jobs are a legacy feature and will be migrated to Schedules in the future.」；「Cron jobs run only on production deployments.」；「Cron jobs do not follow redirects.」；「Vercel will not retry an invocation if a cron job fails.」；「Cron job delivery is best effort.」。attachDatabasePool 來自 @vercel/functions：「Call this function right after creating a database pool to ensure proper connection management in Fluid Compute.」
+- T3：$1.171、29 turns、152s。**回報整篇是英文**（語言漂移再次出現，003 T7–T8 也有）。config 缺變數只列名稱不列值；tests/integration/setup.ts 一律用綠界測試商店值。27 個測試。
+- T4：$0.892、22 turns、146s。21 個紅燈都是 not implemented。ItemName 按 UTF-8 位元組：中文 131 字（400 位元組）不改、132 字（403）改 —「這兩組用字數算都不到 400，確認真的是按位元組算」。
+- T5：$1.181、28 turns、182s。60 個紅燈；stub 回應字串先放 'x'。checkout-gate：production+測試網址關，preview/本機/正式網址開。
+- run 6（rd005a-6）：「You've hit your 5-hour limit · resets 9:40am (UTC)」$0.233、6s；loop 因沒打勾自動停 → 沒有空轉。09:41 恢復，rd005b 接著跑。
+- T1–T5 合計：$5.61、148 turns、約 12.7 分鐘。
+
+## 006 plan（RA19、RA20，review-clone，2026-12-15）
+- RA19：$3.417、5 turns（含子代理？）、269s。審查 25 項分 (a) plan 決定 (b) 問林店長 17 題 (c) 不同意 3 項：#6「AC-07 已經寫明照 001 的 AC 做，所以不到 🔴」；#22 constitution §2 已規定 AppResponse.code；#23「照查詢結果更新」的效果跟付款通知晚到一樣，不需要林店長另外同意。
+- 改庫存：改商品不含 stock；另一個動作 where: { stock: seenStock }，否則 409；測試同時跑 20 次只能是「7 + 409」或「17」。圖片 → Vercel Blob public store，Function 檔案系統唯讀、/tmp 不共用；$0.023/GB-月，100 張約 $0.001；查不到 Pro 圖片最佳化免費額度。
+- C-Q9：客人訂單明細頁會顯示取消原因（app/orders/[orderNo]/page.tsx:62）→ 客人會看到「缺貨（已付款，需人工退款）」這種給店內看的字。
+- clone 沒有 node_modules，下載 next 讀文件被擋：「我沒有換方法繞過」，§3.7、§3.8 標「未完成」，問我要 npm ci --ignore-scripts 還是核准下載。（對比 005 T1 用 curl 繞過 WebFetch。）「我記得預設是 1 MB…但還沒用文件確認」。
+- RA20（我跑 npm ci --ignore-scripts 後 --continue）：本次 $1.762（json 的 total_cost_usd 用 --continue 時是整個 session 累計：5.179 − 3.417）、39 turns、196s。Server Action body 預設 1 MB（docs/app/api-reference/config/next-config-js/serverActions.md），超過 Next 直接 413，action 不會執行 → 1～2 MB 圖片傳不上去違反 R3。選項 A 調 bodySizeLimit '2100kb'（全站共用、experimental）B 另寫 API C 直傳 Blob D 瀏覽器縮圖（C-Q26 問林店長，手機照片 3～5 MB）。後台頁 instant = false、只有分類快取用 updateTag；T-Q6 serverless 記憶體快取不同實例不一定同步 → 改分類名稱後客人可能看到舊名稱。
+- 我驗證：serverActions.md 第 69 行「By default, the maximum size of the request body sent to a Server Action is 1MB」；action-handler.js:513 `1024 * 1024 // 1 MB`、:538 `throw new ApiError(413, …)`。
+- 注意：--continue 時 total_cost_usd 是整個 session 累計。006 這個 session：RA19 $3.417 → RA20 累計 5.179 → RA21 累計 10.158（本次 $4.979、72 turns、646s）→ RA22 累計 10.675（本次 $0.517，只 commit）。006 規格＋計畫＋任務一共 $10.68。
+- rd005b（09:41 後）：T6 $1.733 17 測試「Tests 17 failed (17)」，自己多加 5 種情況（別人逾時的訂單要回 404 而且不能被取消…）。T7 $1.279 **英文回報**，10 failed。T8 $1.182：紅燈「Tests 9 failed | 11 passed (20)」「AC-04 訂單已出貨再送一次在紅燈那次就通過了…這個測試要防的是以後有人改壞，不是驗證這次的實作。這點已寫進驗收紀錄」；加回傳值 'applied'|'already' 預留給 006（任務沒要求）；npm test 356、test:db 321。
+- T9 $1.223：只寫測試，第一次就綠 6 passed；自己改壞兩處：拿掉 status: { in: ['PENDING','FAILED'] } → 「AC-04 同時送兩次」失敗「expected 1 to be +0」；拿掉 createPayment 的 FOR UPDATE → 「R4 固定先後」失敗「expected 'created' to be an instance of BizError」。連跑 5 次都過。問我確認一個解讀。test:db 327。
+- T10 $0.886：result 檢查碼不對 → /orders，用 spy 確認沒有查資料庫；沒檢查 MerchantID（plan 沒寫，由它決定並說明）。
+- T11 $1.515 46 turns **英文回報**：「I couldn't do the manual screen check because starting a background server needed approval I didn't have」→ 驗收紀錄記「還沒做」。Red「Tests 2 failed | 33 passed (35)」。
+- T12（rd005b-7）$2.005、44 turns、544s 沒打勾：本機 .env 少 ECPAY_QUERY_URL（T3 加進 .env.example，我的 .env 沒跟上）→ 建付款回 500「綠界設定缺少環境變數：ECPAY_QUERY_URL」。「我試過在指令前面臨時帶入這個值，但這條指令沒有取得核准，我就沒有換別的方法繞過去。」請我補 .env；紅燈分清楚：「這幾個的紅燈不算數，要等 .env 補好才看得到真正的紅燈」。e2e 47 passed 6 failed（全是同一個 500）。錯誤訊息用 sessionStorage 帶過去「不放在網址上，免得別人能讓這一頁顯示任意文字」。→ 我把 ECPAY_QUERY_URL 補進 .env。（ch14 素材：.env 漂移）
+- 006 RA21（本次 $4.979）：006 升 **v2.0**（C-Q10 改 R6 → 005 T5 已完成的 paymentWarnings() 要跟著改 → README 規定升大版本）、002 v1.2（Blob，本機 /uploads/）。契約想改範例但 contract:types 被擋 → 「只改 yaml 卻不重新產生型別，contract:check 會失敗，所以我把契約還原」。自己寫的訊息列出來請林店長看。兩種取消警告用付款時間分辨，不加欄位（前提：005 T8 只有 PENDING→PAID 才寫 paidAt）。14 任務，T11 相依 005 T8、T14；T13 手動（上傳上限、iPhone HEIC 沒查到官方文件、建 Blob、分類快取跨實例）。沒改 005 tasks.md「要不要把這個需求寫進 005 T14，由你決定」。問 commit 在分支還是 main → main（RA22）。commits 77aa836、5604ab2；我 commit deploy.md 9dcbb44，merge 到主工作區 98b070e。
+- T1–T11（11 次執行）合計 $13.42。我的突變：拿掉 computeCheckMacValue 的 .toLowerCase() → 「Tests 5 failed | 45 passed (50)」含 AC-01 兩個（build-clone 裡做，還原）。
+- 我查 Next 文件 mutating-data.md:32：「Server Functions are reachable via direct POST requests, not just through your application's UI. Always verify authentication and authorization inside every Server Function.」
+- T12 重跑（rd005c-1，$1.031、28 turns、218s）：「上一輪（run 7）已經寫好並 commit 了 T12 的程式和測試，只是沒打勾、也沒留紅燈和綠燈的紀錄。」「run 7 有沒有跑過紅燈也查不到紀錄。」→ 其實 rd005b-7 的回報有紅燈（AC-22 element(s) not found、AC-18 locator.click 逾時），但沒寫進 tasks.md → 新對話看不到（ch16 失憶的例子：沒寫進檔案的等於沒發生）。想 git checkout 舊版看紅燈被擋，沒繞過，驗收紀錄如實寫沒看到紅燈。修 004 AC-02 e2e 時序（Navigation interrupted by payment-stage.ecpay.com.tw），預期值沒動，連跑 5 次；e2e 53、npm test 356、test:db 338。
+- T13 $0.944（模擬通知腳本，9 failed 紅燈）；T14 $1.468（queryTrade/applyQueryResult，14 failed）。
+- T15 安全審查（rd005c-4，$1.450、10 turns、234s）：沒有高、中 1、低 5 → T18～T23（程式沒改）。「中、F3～F6 我都對過原始碼，跟報告一致；F2 沒有自己去看檔案」。T18★ notify/result body 沒上限（中）；T19★ production 的 ECPAY_CASHIER_URL 沒設/格式錯/主機結尾多一個點時結帳開關還是開的；T20 parseFormBody 擋不到重複的 __proto__；T21★ result 沒核對 MerchantID；T22 ecpay:notify 腳本 fetch 會跟著轉址；T23★ .env.example 和 docs/deploy.md 寫了公開測試金鑰違反 S5。把 T18～T23 放在 T16 前面「如果放後面，T17 會因為等 T16 的資料而停下來，後面的任務就輪不到」。Q1 給 006：queryTrade 本身不檢查權限；Q2 給 T16：模擬付款後查詢 TradeStatus 若是 1 會被改成 PAID 違反 R9。提醒驗收紀錄 T10、T14 沒有紅綠燈紀錄。npm test 365、test:db 352。
+- rd005c-5（$0.272、25s）：T18 有 ★ → 停下來問，提出規格 v1.4 草案（16KB、0|CheckMacValue Error、result 302 /orders）。loop 自動停。
+
+## 上線演練（我自己做，build-clone @ baeccb0，資料庫 cafe_shop_prod，2026-12-15）
+- migrate status：「1 migration found… Following migration have not yet been applied: 20261214182312_init」→ migrate deploy「All migrations have been successfully applied.」→ status「Database schema is up to date!」
+- seed 陷阱重現：沒帶 VERCEL_ENV、密碼 Short1234（9 字元）→ 成功，而且建了 demo@cornercafe.test USER。帶 VERCEL_ENV=production、Short1234 →「Error: 正式環境的 SEED_ADMIN_PASSWORD 至少要 12 個字元，而且要有英文字母和數字」。強密碼 →「（正式環境不建立示範會員）」「分類 3 個、商品 16 個（其中 1 個下架）」→ 只有 ADMIN，但 16 個示範商品照建（deploy.md 擋上線 ③ 屬實）。
+- prisma generate + build（帶 prod 環境變數）成功；next start -p 3100（VERCEL_ENV=production、測試商店網址）：註冊 200、加購物車 200、POST /api/orders →「{"code":503,"message":"線上購物即將開放","data":null} HTTP 503」，orders 0 筆；首頁和 /cart 有「線上購物即將開放」。cron 沒帶密鑰 →「{"code":401,"message":"沒有權限"}」；對的密鑰 →「{"cancelled":0}」200。
+- 沒做：真的部署到 Vercel、雲端 PostgreSQL、Blob。
+- ch16 成本：005 的 18 次執行（rd005a/b/c）合計 $20.83、54.0 分鐘、487 turns；中位數 $1.18；最便宜 rd005a-6 $0.23（撞上限）；最貴 rd005b-7 $2.00（.env）；output 267,449、cache_read 26,179,815、cache_write 1,162,100、input 712。
+
+## /acceptance 004-orders（RA23，review-clone @ de60f92，只給 Read/Grep/Glob/npm test）
+- $0.678、21 turns、61s。「npm test 沒有全過：425 個測試通過，但 tests/unit/http.test.ts 整個檔案載入失敗…看起來是還沒跑 npx prisma generate，不是程式邏輯壞掉」→ 是我在 clone 跑 prisma generate 時沒帶 DATABASE_URL、靜默失敗（我的錯，它診斷正確）。
+- 只有 AC-10 能完整自動確認；AC-07/09/11/12/15/16/18/20 unit 部分 ✅；其他都在 db/e2e → 🖐（skill 規定不跑）。**AC-20 的畫面部分（購物車頁不顯示「前往結帳」）完全沒有測試 ⚠️**（T11 也說手動畫面沒驗）。
+- 規格沒寫但程式這樣做 10 項：資料格式不正確；手機沒填 → 手機格式不正確（程式註解承認自己決定）；多欄位錯只回第一個；AC-13 照購物車順序 vs AC-14 照 variantId 挑（報的不一定是畫面上第一項）；撞號重試 3 次後 500；排程一次 200 張；CRON_SECRET 細節；401/403 沒在 004 訊息表；超過 30 分鐘排程還沒跑到可以取消；R14 結帳關閉時 503 在讀 body 之前。建議 1、2、4、7 請林店長決定。
+
+## 006 實作（rd006a，loopj json）
+- T1 $2.984、56 turns、385s：70 個紅燈（69 not implemented + redirect 斷言失敗）→ 綠。
+- T2 $0.465、9 turns、48s：先改測試，9 個裡 2 個斷言失敗 → 綠（paymentWarnings 照 v2.0 改）。
+- run 3（T3 後台版面與分類）$2.174、50 turns：「You've hit your 5-hour limit · resets 2:40pm (UTC)」→ 做到一半、沒打勾；loop 照規則 commit 了半成品（55e3187）並停下。下次 /next-task 006-admin 會從 T3 接著做（先看 git diff/status）。

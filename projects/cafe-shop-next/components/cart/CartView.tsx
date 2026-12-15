@@ -8,27 +8,33 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { CART_MESSAGES, cartItemIssue } from '@/lib/cart/rules';
+import { PAYMENT_MESSAGES } from '@/lib/ecpay/messages';
 import { COMMON_MESSAGES } from '@/lib/messages';
 import type { Cart, CartItem } from '@/lib/types';
 import { useGuestCart, useMemberCart, type CartStore } from './useCartStore';
 
-type Props = { mode: 'guest' } | { mode: 'member'; initialCart: Cart };
+/** checkoutOpen：結帳開關（005 R15、004 R14），由 Server Component 在請求時讀環境變數後傳進來 */
+type Props = ({ mode: 'guest' } | { mode: 'member'; initialCart: Cart }) & { checkoutOpen: boolean };
 
 export function CartView(props: Props) {
-  return props.mode === 'member' ? <MemberCart initialCart={props.initialCart} /> : <GuestCart />;
+  return props.mode === 'member' ? (
+    <MemberCart initialCart={props.initialCart} checkoutOpen={props.checkoutOpen} />
+  ) : (
+    <GuestCart checkoutOpen={props.checkoutOpen} />
+  );
 }
 
-function GuestCart() {
-  return <CartBody store={useGuestCart()} />;
+function GuestCart({ checkoutOpen }: { checkoutOpen: boolean }) {
+  return <CartBody store={useGuestCart()} checkoutOpen={checkoutOpen} />;
 }
 
-function MemberCart({ initialCart }: { initialCart: Cart }) {
-  return <CartBody store={useMemberCart(initialCart)} />;
+function MemberCart({ initialCart, checkoutOpen }: { initialCart: Cart; checkoutOpen: boolean }) {
+  return <CartBody store={useMemberCart(initialCart)} checkoutOpen={checkoutOpen} />;
 }
 
 const money = (n: number) => `NT$ ${n.toLocaleString('zh-TW')}`;
 
-function CartBody({ store }: { store: CartStore }) {
+function CartBody({ store, checkoutOpen }: { store: CartStore; checkoutOpen: boolean }) {
   const { cart } = store;
 
   return (
@@ -50,7 +56,13 @@ function CartBody({ store }: { store: CartStore }) {
             ))}
           </ul>
           <Totals cart={cart} />
-          {store.mode === 'member' && <CheckoutLink cart={cart} />}
+          {/* 005 R15、004 R14：結帳關閉時不顯示「前往結帳」，改顯示同一句（訪客、會員都顯示） */}
+          {!checkoutOpen && (
+            <p data-testid="checkout-closed" className="ml-auto text-right font-medium text-amber-700 dark:text-amber-400">
+              {PAYMENT_MESSAGES.checkoutClosed}
+            </p>
+          )}
+          {checkoutOpen && store.mode === 'member' && <CheckoutLink cart={cart} />}
           {store.mode === 'guest' && (
             <p className="text-sm text-zinc-600 dark:text-zinc-400">{CART_MESSAGES.guestEstimate}</p>
           )}

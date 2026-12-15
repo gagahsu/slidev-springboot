@@ -5,4 +5,6 @@ export const COMMON_MESSAGES = {
   badRequest: '資料格式不正確',
   /** 001 R8：需要登入卻沒登入；003 購物車頁收到 401 時畫面也顯示這句（plan §6 Q10） */
   unauthorized: '請先登入',
+  /** 001 R8：登入了但權限不夠；006 後台 action 沒登入或不是 ADMIN 也回這句（lib/auth.ts 的 FORBIDDEN_MESSAGE） */
+  forbidden: '沒有權限',
 } as const;

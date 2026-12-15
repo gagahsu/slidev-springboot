@@ -3,10 +3,12 @@
 // - 姓名、手機的預設值由結帳頁帶入會員資料（沒填手機就空白），地址、備註空白；改了不回寫會員資料（R12）。
 // - 按「前往付款」→ POST /api/orders（只送收件資料，不送商品、金額；R1）。
 //   失敗：直接顯示 API 的 message（格式檢查只在伺服器做一次，訊息跟規格一致），按鈕恢復可以再送。
-//   成功：startPayment(orderNo)；按鈕保持停用，避免在轉頁前又按一次（再按會得到「購物車是空的」）。
+//   成功：startPayment(orderNo) 直接送到綠界（AC-19）；按鈕保持停用，避免在轉頁前又按一次（再按會得到「購物車是空的」）。
+// - 按鈕下方的 LINE 提示（005 R12、AC-22）。
 // - 不用瀏覽器內建的 required／maxLength：maxLength 以 UTF-16 計算，emoji 會算成 2 字，跟規格不一致。
 import { useId, useState, type FormEvent } from 'react';
 import type { AppResponse, CheckoutRequest, OrderDetail } from '@/lib/types';
+import { InAppBrowserHint } from './PayButton';
 import { startPayment } from './start-payment';
 
 /** 網路斷掉、回應不是 JSON 時顯示的訊息（規格沒有寫，畫面自己的；跟購物車頁同一句） */
@@ -66,13 +68,16 @@ export function CheckoutForm({ defaultName, defaultPhone }: Props) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
-      >
-        前往付款
-      </button>
+      <div className="flex flex-col gap-1">
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        >
+          前往付款
+        </button>
+        <InAppBrowserHint />
+      </div>
     </form>
   );
 }
