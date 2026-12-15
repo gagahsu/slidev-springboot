@@ -323,7 +323,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** 刪除（不在購物車裡也回 200） */
+        /** 刪除（不在購物車裡也回 200；規格編號不是正整數回 404「找不到這個規格」） */
         delete: {
             parameters: {
                 query?: never;
@@ -338,6 +338,7 @@ export interface paths {
                 200: components["responses"]["Cart"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
+                404: components["responses"]["Error"];
             };
         };
         options?: never;
@@ -354,7 +355,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 登入後合併瀏覽器的購物車；超過上限或庫存自動調整，不能賣的略過（003-cart R7） */
+        /**
+         * 登入後合併瀏覽器的購物車；超過上限或庫存自動調整，不能賣的略過（003-cart R7）
+         * @description 個別格式不對的行略過、數量大於 10 的當 10（不報錯）；
+         *     body 不是 JSON、items 不是陣列、超過 50 行 → 400「資料格式不正確」，購物車不變（003-cart R7、AC-20）。
+         */
         post: {
             parameters: {
                 query?: never;
@@ -379,12 +384,13 @@ export interface paths {
                      *     }
                      */
                     "application/json": {
-                        items?: components["schemas"]["CartItemRequest"][];
+                        items: components["schemas"]["CartItemRequest"][];
                     };
                 };
             };
             responses: {
                 200: components["responses"]["Cart"];
+                400: components["responses"]["Error"];
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
             };
@@ -742,7 +748,10 @@ export interface components {
             price: number;
             stock: number;
             quantity: number;
+            /** @description price × quantity；available 是 false 時不算進 Cart 的金額 */
             subtotal: number;
+            /** @description 可購買 = 商品上架、規格沒被刪除、庫存大於 0、數量不超過庫存（003-cart R11）；false 的行照樣列出，但不算金額 */
+            available: boolean;
         };
         /**
          * @example {
@@ -756,7 +765,8 @@ export interface components {
          *           "price": 333,
          *           "stock": 20,
          *           "quantity": 3,
-         *           "subtotal": 999
+         *           "subtotal": 999,
+         *           "available": true
          *         }
          *       ],
          *       "itemsAmount": 999,
@@ -767,6 +777,7 @@ export interface components {
          */
         Cart: {
             items: components["schemas"]["CartItem"][];
+            /** @description 只加總 available 是 true 的行（003-cart R11） */
             itemsAmount: number;
             /** @enum {integer} */
             shippingFee: 0 | 80;

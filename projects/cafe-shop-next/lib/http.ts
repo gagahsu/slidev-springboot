@@ -3,6 +3,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { ZodError } from 'zod';
 import type { AppResponse } from './types';
+import { COMMON_MESSAGES } from './messages';
 
 export class BizError extends Error {
   constructor(
@@ -49,7 +50,7 @@ function loggable(e: unknown): unknown {
 export function toErrorBody(e: unknown): AppResponse<null> {
   unstable_rethrow(e);
   if (e instanceof BizError) return { code: e.status, message: e.message, data: null };
-  if (e instanceof ZodError) return { code: 400, message: e.issues[0]?.message ?? '資料格式不正確', data: null };
+  if (e instanceof ZodError) return { code: 400, message: e.issues[0]?.message ?? COMMON_MESSAGES.badRequest, data: null };
   console.error(loggable(e));
   return { code: 500, message: INTERNAL_ERROR_MESSAGE, data: null };
 }

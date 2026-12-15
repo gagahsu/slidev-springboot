@@ -18,3 +18,8 @@ export type RegisterRequest = Schemas['RegisterRequest'];
 export type LoginRequest = Schemas['LoginRequest'];
 /** 目前登入的人（角色以資料庫為準）；不含 passwordHash、email 等其他欄位 */
 export type SessionUser = { id: number; name: string; role: Login['role'] };
+
+// 003-cart（契約 1.4.0）
+export type Cart = Schemas['Cart'];
+export type CartItem = Schemas['CartItem'];
+export type CartItemRequest = Schemas['CartItemRequest'];

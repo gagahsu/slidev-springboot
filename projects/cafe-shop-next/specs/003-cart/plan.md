@@ -13,9 +13,10 @@
 ## 2. 檔案
 | 層 | 檔案 | 做什麼 |
 | -- | ---- | ------ |
-| 資料庫 | `prisma/migrations/<時間>_cart_quantity_check/migration.sql`（新的，不改 init） | `ALTER TABLE cart_items ADD CONSTRAINT cart_items_quantity_check CHECK (quantity BETWEEN 1 AND 10)`；`schema.prisma` 只補註解（Prisma 不描述 CHECK），用 `prisma migrate dev --create-only` 產生後手寫 SQL |
+| 資料庫 | 不新增 migration | `cart_items_quantity_check CHECK (quantity BETWEEN 1 AND 10)` 在 init migration 裡就已經有了（`20261214182312_init/migration.sql` 手寫的 CHECK 那段）；這裡只用測試確認它有效（2026-12-15 決定，見 tasks.md） |
 | 契約 | `lib/contract/openapi.d.ts` | 契約 1.4.0（`CartItem.available`、merge 400）之後重新產生：`npm run contract:types` |
-| 共用規則 | `lib/cart/rules.ts` | **純函式、不 import Prisma／`next/*`**，伺服器和瀏覽器都能用：`MAX_QTY = 10`、`MAX_MERGE_LINES = 50`、`FREE_SHIPPING_THRESHOLD = 1000`、`SHIPPING_FEE = 80`、`CART_MESSAGES`、`checkQuantity()`、`checkAdd()`、`checkSetQuantity()`、`lineIssue()`、`calcTotals()`、`mergedQuantity()`（§3.1） |
+| 共用訊息 | `lib/messages.ts`（新的） | 不 import 任何東西：`COMMON_MESSAGES.badRequest = '資料格式不正確'`；`CART_MESSAGES`、`AUTH_MESSAGES.badRequest`、`lib/http.ts` 都引用它（§3.6） |
+| 共用規則 | `lib/cart/rules.ts` | **純函式、只 import 型別和 `lib/messages.ts`**（不 import Prisma／`next/*`／zod），伺服器和瀏覽器都能用：`MAX_QTY = 10`、`MAX_MERGE_LINES = 50`、`FREE_SHIPPING_THRESHOLD = 1000`、`SHIPPING_FEE = 80`、`CART_MESSAGES`、`checkQuantity()`、`checkAdd()`、`checkSetQuantity()`、`lineIssue()`、`calcTotals()`、`mergedQuantity()`（§3.1） |
 | 型別 | `lib/types.ts` | 補 `Cart`、`CartItem`、`CartItemRequest`（從 openapi 產生的型別取） |
 | 請求檢查 | `lib/validation/cart.ts` | zod：`cartItemRequest`、`quantityBody`、`variantIdParam`、`mergeBody`（§3.6）；訊息用 `CART_MESSAGES` |
 | service | `lib/services/cart.ts` | `getCart(userId)`、`addItem(userId, input)`、`setQuantity(userId, variantId, qty)`、`removeItem(userId, variantId)`、`mergeCart(userId, items)`；全部回傳 `Cart` |
@@ -60,7 +61,7 @@ mergedQuantity({ existing, incoming, stock })        // R7：min(existing + inco
 - `lineIssue`（R11）：已下架或規格已刪除 → `這個商品已下架`；庫存 0 → `這個規格已售完`；數量 > 庫存 → `庫存不足，剩 N 件`；其他 → `null`。`available = lineIssue(...) === null`。
 - `calcTotals`：只加總 `available` 的行；可購買的小計是 0（空的或全部不能買）→ 全部 0（R5、AC-08）；`freeShippingGap = 小計 > 0 且 < 1000 ? 1000 - 小計 : 0`。
 - `mergedQuantity`：`min(existing + incoming, 10, stock)`；資料庫原本 7、庫存剩 4、瀏覽器 1 → 4（規格 R7 v1.4、AC-18）。
-- 這個檔案不能 import 任何伺服器專用的東西；加一個單元測試確認它只 import 型別。
+- 這個檔案不能 import 任何伺服器專用的東西；只能 import 型別和 `lib/messages.ts`（不 import 任何東西的共用訊息，§3.6）；加一個單元測試讀檔案內容確認。
 
 ### 3.2 同一個畫面，兩種存放處
 ```ts
@@ -145,7 +146,7 @@ type CartStore = {
 | body 不是 JSON | 400 `資料格式不正確` |
 | merge：`items` 不是陣列或沒給、超過 50 行 | 400 `資料格式不正確`；個別壞掉的行由 service 略過（§3.3） |
 
-- `資料格式不正確` 跟 001 R8a 是同一句，從 `AUTH_MESSAGES.badRequest` 搬到共用常數，或 `CART_MESSAGES` 直接引用它，不要寫第二份字串。
+- `資料格式不正確` 跟 001 R8a 是同一句，搬到 `lib/messages.ts` 的 `COMMON_MESSAGES.badRequest`（這個檔案不 import 任何東西，所以 `rules.ts` 引用它仍然是純的）；`CART_MESSAGES.badRequest`、`AUTH_MESSAGES.badRequest`、`lib/http.ts` 的 zod fallback 都引用它，不要寫第二份字串（2026-12-15 決定）。
 - 所有購物車 API 都只用 `requireUser(req)` 拿到的 `user.id`，路徑或 body 裡都沒有 userId，沒有 IDOR 的空間（constitution §4）；做完照 `docs/security-checklist.md` 跑一次 `security-reviewer`。
 
 ## 4. 測試計畫
@@ -166,10 +167,10 @@ type CartStore = {
 | AC-19 | `cart-rules.test.ts` + `cart-get.test.ts` + `tests/e2e/cart-member.spec.ts` | 單元：`calcTotals` 只算 available；資料庫：三行都回、B／C 的 `available` 是 false、小計 900／運費 80／總額 980；Playwright：B 標 `這個商品已下架`、C 標 `庫存不足，剩 2 件` |
 | AC-20 | `cart-merge.test.ts` | 資料庫：`items` 不是陣列、沒給、51 行 → 400 `資料格式不正確`，購物車不變 |
 | 並行（R2、R3） | `tests/integration/cart-concurrency.test.ts` | 資料庫：同一位會員同時兩個「加 6」→ 一個成功一個 400，最後是 6；同時兩次合併（各 6、庫存 50）→ 10；名稱用 `AC-03`／`AC-10` 開頭 |
-| CHECK | `cart-concurrency.test.ts` | 資料庫：直接用 Prisma 寫 quantity 11 會失敗（確認 migration 有生效） |
+| CHECK | `cart-concurrency.test.ts` | 資料庫：直接用 Prisma 寫 quantity 11 會失敗（確認 init migration 的 CHECK 有生效） |
 | 合併流程 | `tests/e2e/cart-merge.spec.ts` | Playwright：訪客加兩樣 → 登入 → 購物車頁看到相加後的數量、`localStorage` 被清掉；註冊也一樣；`AC-09` 開頭 |
 | 全部 API | 每個整合測試都呼叫 `expectContract` | 契約（200 和錯誤都驗） |
-| `rules.ts` 不含伺服器程式 | `cart-rules.test.ts` | 單元：讀檔案內容，只能 import 型別 |
+| `rules.ts` 不含伺服器程式 | `cart-rules.test.ts` | 單元：讀檔案內容，只能 import 型別和 `lib/messages.ts` |
 
 ## 5. 風險
 - **合併送了但回應沒收到**（網路斷在伺服器 commit 之後）：瀏覽器不清 `localStorage`，下次會再合併一次，數量會多加一次（最多到 10 或庫存）。要完全避免得加「合併請求編號」與一張紀錄表；**這一版接受這個風險，不做**（§6 Q12）。
@@ -197,3 +198,6 @@ type CartStore = {
 - **Q10**：cookie 過期時加入購物車收到 401 → 顯示 `請先登入` 和登入連結（帶 `next`），不改存到瀏覽器（§3.2）。
 - **Q11**：頁首放「購物車」連結，不顯示件數（§2）。
 - **Q12**：合併回應遺失會重複合併一次（最多到 10 或庫存），接受；寫在 §5。
+
+做 T2 時發現（接案工程師，2026-12-15）：
+- `cart_items_quantity_check` 在 init migration 裡就有了，不新增 migration（§2）；T2 的其他小決定記在 tasks.md 開頭。

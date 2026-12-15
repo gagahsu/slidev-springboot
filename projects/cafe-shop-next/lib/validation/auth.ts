@@ -5,6 +5,7 @@
 // - 欄位沒給（undefined）當作沒填；型別不對、body 不是物件、姓名／Email 含 NUL 字元 → 資料格式不正確。
 // - z.object 會丟掉多餘欄位（role 等），不報錯（AC-02，security-checklist S3）。
 import { z } from 'zod';
+import { COMMON_MESSAGES } from '@/lib/messages';
 
 export const AUTH_MESSAGES = {
   nameRequired: '請填寫姓名',
@@ -16,7 +17,7 @@ export const AUTH_MESSAGES = {
   passwordTooLong: '密碼最多 50 個字元',
   phoneInvalid: '手機號碼要是 09 開頭的 10 碼數字',
   loginRequired: '請填寫 Email 和密碼',
-  badRequest: '資料格式不正確',
+  badRequest: COMMON_MESSAGES.badRequest,
 } as const;
 
 const NAME_MAX = 20;
