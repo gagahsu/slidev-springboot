@@ -11,12 +11,13 @@ import { connection, type NextRequest } from 'next/server';
 import { SESSION_COOKIE } from '@/lib/auth/session';
 import { verifyToken } from '@/lib/auth/token';
 import { BizError } from '@/lib/http';
+import { COMMON_MESSAGES } from '@/lib/messages';
 import { findSessionUser } from '@/lib/services/auth';
 import type { AppResponse, SessionUser } from '@/lib/types';
 import { AUTH_MESSAGES } from '@/lib/validation/auth';
 
 /** 需要登入卻沒登入（R8）：一律這句 */
-export const UNAUTHORIZED_MESSAGE = '請先登入';
+export const UNAUTHORIZED_MESSAGE = COMMON_MESSAGES.unauthorized;
 /** 登入了但權限不夠（R8） */
 export const FORBIDDEN_MESSAGE = '沒有權限';
 

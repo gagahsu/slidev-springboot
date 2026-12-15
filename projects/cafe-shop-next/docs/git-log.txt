@@ -41,3 +41,16 @@ ce7889d feat(001-auth): next-task run 2（人工檢查後 commit）
 ca7f4e0 feat(003-cart): T1 共用規則（人工檢查後 commit）
 6a85f1c feat(003-cart): next-task run 1（人工檢查後 commit）
 678d7c0 feat(003-cart): T2 契約型別與請求檢查（人工檢查後 commit）
+c12a544 feat(003-cart): next-task run 1（人工檢查後 commit）
+82aa241 feat(003-cart): next-task run 2（人工檢查後 commit）
+6f617b0 feat(003-cart): next-task run 3（人工檢查後 commit）
+ba414db feat(003-cart): next-task run 4（人工檢查後 commit）
+5caa59c feat(003-cart): next-task run 5（人工檢查後 commit）
+7527750 feat(003-cart): next-task run 6（人工檢查後 commit）
+ff86d9e feat(003-cart): next-task run 7（人工檢查後 commit）
+ce4ebfe feat(003-cart): next-task run 8（人工檢查後 commit）
+a91f270 feat(003-cart): next-task run 9（人工檢查後 commit）
+de0eff9 docs(003-cart): T12～T15 的決定（人工檢查後 commit）
+6ce5694 feat(003-cart): next-task run 1（人工檢查後 commit）
+ecdd84d docs(003-cart): T14 已經涵蓋（人工檢查後 commit）
+1687a54 feat(003-cart): next-task run 1（人工檢查後 commit）

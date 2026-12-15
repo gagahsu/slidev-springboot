@@ -179,6 +179,7 @@ type CartStore = {
 - **`localStorage` 被改**：訪客畫面可能顯示亂改的價格；只影響他自己的畫面，合併時伺服器只收 `variantId`、`quantity`，金額一律用資料庫的（constitution §3）。
 - **advisory lock**：要確認 Prisma 7 + `@prisma/adapter-pg` 的互動式交易裡 `$queryRaw` 跟後面的查詢用同一條連線（T4 的並行測試會抓到）。
 - **`navigator.locks`**：舊瀏覽器沒有，退回不鎖；多分頁同時合併的後果同第一點，最多到 10 或庫存。
+- **購物車寫入占住連線池**（T11 審查 F1、tasks T12）：`addItem`、`setQuantity`、`mergeCart` 先開 `prisma.$transaction`（占一條連線），才在 `lockCart` 排隊等 `pg_advisory_xact_lock`。同一位會員大量同時送寫入（例如幾十個 `POST /api/cart/merge`），會把 `PrismaPg` 的預設連線池占滿，其他客人的請求拿不到連線。**這一版接受這個風險，不做**（2026-12-15，接案工程師）；部署時依 Vercel 與雲端 PostgreSQL 的連線上限再評估，可能的做法：`pg_try_advisory_xact_lock` 拿不到就回 409／429（契約要升版）、`$transaction` 明確設定 `maxWait`／`timeout`、`/api/cart/**` 限制請求頻率。
 - **契約加了必填的 `available`**：`openapi.d.ts` 要重新產生（T2），之後 `contract:check` 才會過。
 - **Next 16**：`useSyncExternalStore`、`router.refresh()`、明細頁加讀 session 的部分，寫之前先查 `node_modules/next/dist/docs/`；明細頁加 `getSession()` 不能讓 002 的頁面變成 build 時連資料庫（T9 做完跑 `npm run build`）。
 

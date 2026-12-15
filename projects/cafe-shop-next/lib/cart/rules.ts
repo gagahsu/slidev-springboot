@@ -25,7 +25,8 @@ export type RuleError = { status: 400 | 404 | 409; message: string };
 
 export type CartTotals = {
   itemsAmount: number;
-  shippingFee: number;
+  /** 契約 Cart.shippingFee 是 enum [0, 80] */
+  shippingFee: 0 | typeof SHIPPING_FEE;
   totalAmount: number;
   freeShippingGap: number;
 };
@@ -66,6 +67,18 @@ export function lineIssue(line: { onSale: boolean; deleted: boolean; stock: numb
   if (line.stock <= 0) return CART_MESSAGES.soldOut;
   if (line.quantity > line.stock) return CART_MESSAGES.stockShort(line.stock);
   return null;
+}
+
+/**
+ * 畫面用：從契約 CartItem 的欄位推不能買的原因（R11、AC-19；plan §3.2）。
+ * 契約只給 available、stock、quantity，所以 available 是 false、庫存 > 0、數量沒超過庫存 → 一定是下架或規格已刪除。
+ * 已下架而且庫存 0 的行會顯示「售完」：兩個都是真的原因，這一版接受（tasks.md 2026-12-15）。
+ */
+export function cartItemIssue(item: { available: boolean; stock: number; quantity: number }): string | null {
+  if (item.available) return null;
+  if (item.stock <= 0) return CART_MESSAGES.soldOut;
+  if (item.quantity > item.stock) return CART_MESSAGES.stockShort(item.stock);
+  return CART_MESSAGES.offShelf;
 }
 
 /** 金額（R5、R11）：只加總 available 的行；沒有可購買的金額時不收運費 */

@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { CART_MESSAGES, MAX_MERGE_LINES, MAX_QTY } from '@/lib/cart/rules';
 
 /** PostgreSQL integer 的上限：超過的 id 不可能存在，也不能拿去查（Prisma 會丟錯 → 500） */
-const PG_INT_MAX = 2_147_483_647;
+export const PG_INT_MAX = 2_147_483_647;
 
 const bad = { error: CART_MESSAGES.badRequest };
 

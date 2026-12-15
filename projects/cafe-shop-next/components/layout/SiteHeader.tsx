@@ -1,4 +1,4 @@
-// 頁首（001 R4、R9；plan §3.6）：沒登入顯示「登入」「註冊」；登入後顯示姓名與「登出」按鈕。
+// 頁首（001 R4、R9；plan §3.6；003 加「購物車」連結與登入後合併 <GuestCartMerger>）：沒登入顯示「登入」「註冊」；登入後顯示姓名與「登出」按鈕。
 // 誰在登入要讀 cookies()，是請求時才知道的資料：cacheComponents 底下只有 <AccountNav> 包在 <Suspense> 裡，
 // 店名、商品連結留在靜態外殼，002 的頁面照樣可以預先產生
 // （node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md「Step 2」）。
@@ -6,6 +6,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { logoutAction } from '@/app/actions/auth';
+import { GuestCartMerger } from '@/components/cart/GuestCartMerger';
 import { getSession } from '@/lib/auth';
 
 export function SiteHeader() {
@@ -17,6 +18,8 @@ export function SiteHeader() {
             轉角咖啡
           </Link>
           <Link href="/products">商品</Link>
+          {/* 不顯示件數（003 plan §6 Q11）：訪客的件數只有瀏覽器知道，連結本身留在靜態外殼 */}
+          <Link href="/cart">購物車</Link>
         </nav>
         <Suspense fallback={null}>
           <AccountNav />
@@ -40,6 +43,8 @@ async function AccountNav() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
+      {/* 登入／註冊後把訪客購物車合併進資料庫（003 plan §3.3）；不畫任何東西 */}
+      <GuestCartMerger />
       <span>{user.name}</span>
       <form action={logoutAction}>
         <button type="submit" className="underline">

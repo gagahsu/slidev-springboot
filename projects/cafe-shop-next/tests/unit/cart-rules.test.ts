@@ -9,6 +9,7 @@ import {
   MAX_QTY,
   SHIPPING_FEE,
   calcTotals,
+  cartItemIssue,
   checkAdd,
   checkQuantity,
   checkSetQuantity,
@@ -122,6 +123,20 @@ describe('lineIssue（R11）', () => {
     expect(lineIssue({ onSale: true, deleted: true, stock: 5, quantity: 1 })).toBe('這個商品已下架');
     expect(lineIssue({ onSale: true, deleted: false, stock: 0, quantity: 1 })).toBe('這個規格已售完');
     expect(lineIssue({ onSale: true, deleted: false, stock: 2, quantity: 3 })).toBe('庫存不足，剩 2 件');
+  });
+});
+
+describe('cartItemIssue（畫面用 CartItem 的欄位推原因，R11；plan §3.2）', () => {
+  it('AC-19 available → null；庫存 0 → 已售完；數量 > 庫存 → 庫存不足，剩 N 件；其他不能買的 → 已下架', () => {
+    expect(cartItemIssue({ available: true, stock: 10, quantity: 2 })).toBeNull();
+    expect(cartItemIssue({ available: false, stock: 10, quantity: 1 })).toBe('這個商品已下架');
+    expect(cartItemIssue({ available: false, stock: 2, quantity: 3 })).toBe('庫存不足，剩 2 件');
+    // 庫存 0 先於「庫存不足」：跟 lineIssue 的順序一樣
+    expect(cartItemIssue({ available: false, stock: 0, quantity: 3 })).toBe('這個規格已售完');
+  });
+
+  it('已下架而且庫存 0 → 顯示「售完」（契約分不出來，tasks.md 2026-12-15 接受）', () => {
+    expect(cartItemIssue({ available: false, stock: 0, quantity: 1 })).toBe('這個規格已售完');
   });
 });
 

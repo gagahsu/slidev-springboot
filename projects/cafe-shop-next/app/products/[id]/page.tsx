@@ -3,13 +3,17 @@
 // cacheComponents：沒有 generateStaticParams，params 是請求時才知道的資料，要在 <Suspense> 裡讀
 // （Next 16 docs：file-conventions/dynamic-routes.md「With Cache Components」）。
 // 下架／不存在／id 不合理 → getProduct 丟 BizError(404) → notFound()。
-// 加入購物車留給 003。
+// 加入購物車（003 T9）：<AddToCart> 的 mode 由這裡用 getSession() 決定（003 plan §3.2）。
+// 讀 cookies() 也是請求時的資料，跟 params 一樣在 <Suspense> 裡讀，所以 build 時不會連資料庫
+// （docs: app/guides/authentication-with-cache-components.md）。
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { io } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { AddToCart } from '@/components/cart/AddToCart';
+import { getSession } from '@/lib/auth';
 import { BizError } from '@/lib/http';
 import { getProduct } from '@/lib/services/catalog';
 import type { ProductDetail } from '@/lib/types';
@@ -34,7 +38,7 @@ async function ProductContent({ params }: Pick<PageProps<'/products/[id]'>, 'par
   // 跟列表頁一樣：Prisma 會同步呼叫 crypto.randomUUID()，先 await io() 讓查詢只在真正的請求時執行
   // （docs: functions/io.md「Synchronous IO after request data」）
   await io();
-  const product = await loadProduct(id);
+  const [product, user] = await Promise.all([loadProduct(id), getSession()]);
 
   return (
     <article className="grid gap-6 md:grid-cols-2">
@@ -59,6 +63,11 @@ async function ProductContent({ params }: Pick<PageProps<'/products/[id]'>, 'par
         <h1 className="text-2xl font-semibold">{product.name}</h1>
         {product.description && <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300">{product.description}</p>}
         <VariantTable variants={product.variants} />
+        <AddToCart
+          mode={user ? 'member' : 'guest'}
+          product={{ id: product.id, name: product.name, imageUrl: product.imageUrl }}
+          variants={product.variants}
+        />
       </div>
     </article>
   );
