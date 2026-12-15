@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # 產生網站上給學生下載的檔案（public/downloads/），投影片用 <a href="/downloads/…" download> 連過去。
 # 改了 courses/mysql/sql/、courses/sdd/kit/、courses/sdd-spring/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe、projects/sdd-cafe-spring、
-# projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web 之後，重新執行一次：
+# projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web、courses/sdd-next/kit/、projects/cafe-shop-next(-starter) 之後，重新執行一次：
 #   bash scripts/pack-downloads.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=public/downloads
 rm -rf "$out"
-mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring"
+mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring" "$out/sdd-next"
 
 # MySQL 課的建表與範例資料
 cp courses/mysql/sql/corner_cafe/schema.sql courses/mysql/sql/corner_cafe/seed.sql "$out/corner_cafe/"
@@ -56,5 +56,19 @@ find "$tmp/spring-kit" -exec touch -d '2026-01-01 00:00:00' {} +
 bash scripts/assemble-cafe-shop-sdd.sh "$tmp/shop" > /dev/null
 find "$tmp/shop" -exec touch -h -d '2026-01-01 00:00:00' {} +
 (cd "$tmp/shop" && zip -qrX - cafe-shop) > "$out/sdd-spring/cafe-shop-sdd.zip"
+
+# SDD × Claude Code A 線（sdd-next）：範本、清單、提示詞、作業（單檔 + 一包）、starter（ch02）、參考解答
+n=projects/cafe-shop-next
+k="$tmp/next-kit/sdd-next-kit"; mkdir -p "$k"
+cp courses/sdd-next/kit/*.md "$k/"
+for f in spec plan tasks interview adr; do cp "$n/specs/_template/$f.md" "$k/$f-template.md"; done
+cp "$n/docs/review-checklist.md" "$n/docs/security-checklist.md" "$k/"
+cp "$k"/*.md "$out/sdd-next/"
+find "$tmp/next-kit" -exec touch -d '2026-01-01 00:00:00' {} +
+(cd "$tmp/next-kit" && zip -qrX - sdd-next-kit) > "$out/sdd-next/sdd-next-kit.zip"
+stage next-starter/cafe-shop projects/cafe-shop-next-starter/. 
+(cd "$tmp/next-starter" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next-starter.zip"
+stage next-shop/cafe-shop $n/.
+(cd "$tmp/next-shop" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next.zip"
 
 ls -R "$out"

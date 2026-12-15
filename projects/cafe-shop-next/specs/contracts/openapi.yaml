@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 轉角咖啡線上商店 API
-  version: 1.5.0
+  version: 1.6.0
   description: |
     畫面與 API 共同的契約。改這份檔案要寫原因（specs/README.md）。
     除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
@@ -11,6 +11,7 @@ info:
     1.3.0（2026-12-14，001-auth T11、ADR-002 修訂）：登入、註冊 API 加 403（Forbidden）：有帶 Origin 而且不是本站就拒絕（login CSRF）；Content-Type 不是 application/json 回 400「資料格式不正確」。
     1.4.0（2026-12-15，003-cart v1.4）：CartItem 加 available（R11）；Cart 的金額只算 available 的行；merge 的 items 必填、最多 50 行、加 400；DELETE /api/cart/items/{variantId} 加 404（規格編號不是正整數）。
     1.5.0（2026-12-15，004-orders v1.2、005-ecpay v1.2）：新增 GET /api/cron/expire-orders（Vercel Cron 每分鐘呼叫，用 CRON_SECRET 驗證，tag cron）；CheckoutRequest 補收件資料的檢查說明；statusLabel 列出五個中文；建立付款表單的 409 補「下單超過 30 分鐘」。
+    1.6.0（2026-12-15，005-ecpay v1.3、004-orders v1.4、006-admin v1.3）：建立付款表單補 404（不是自己的訂單）和 409 的三句訊息；POST /api/orders 與建立付款表單補 503「線上購物即將開放」（接綠界測試環境的正式網站不開放結帳，004 R14、005 R15）；付款通知補各種 0|… 回應與 500；OrderDetail 加 lastPaymentStatus（客人看得到最新一筆付款的狀態，005 R11）。
     這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）用 Server Actions，不在這份契約，見 specs/006-admin/plan.md。
 servers:
   - url: http://localhost:3000
@@ -211,6 +212,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CheckoutClosed' }
     get:
       tags: [orders]
       summary: 我的訂單（新的在前）
@@ -275,11 +277,26 @@ paths:
                             description: 原封不動放進表單的欄位，含 CheckMacValue
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '409':
-          description: 訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、AC-10、AC-11）
+        '404':
+          description: 不是自己的訂單、不存在、編號格式不對（004-orders R9）；訊息「找不到這張訂單」
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AppResponse' }
+              example: { code: 404, message: 找不到這張訂單, data: null }
+        '409':
+          description: |
+            訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、R10、AC-10、AC-11）。訊息：
+            已付款、已出貨、已完成 →「這張訂單已經付款」；已取消 →「這張訂單已取消，請重新下單」；
+            下單超過 30 分鐘（當場取消）→「已超過付款期限，訂單已取消，請重新下單」。
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      message: { enum: [這張訂單已經付款, 這張訂單已取消，請重新下單, 已超過付款期限，訂單已取消，請重新下單] }
+              example: { code: 409, message: 這張訂單已經付款, data: null }
+        '503': { $ref: '#/components/responses/CheckoutClosed' }
   /api/payments/ecpay/notify:
     post:
       tags: [payments]
@@ -291,19 +308,31 @@ paths:
             schema:
               type: object
               additionalProperties: { type: string }
+      description: |
+        任何人都能呼叫：先驗 CheckMacValue，再做任何事（005-ecpay R3）。回應是純文字，沒有多餘的空白或換行。
+        1|OK：收到（含「已經處理過」）；交易 commit 之後才回。
+        0|CheckMacValue Error：body 不是表單、同一個欄位名稱出現兩次、沒有或不符的 CheckMacValue、MerchantID 不是本店。
+        0|Format Error：檢查碼正確但欄位格式不對。0|Payment Not Found：找不到這個 MerchantTradeNo。0|Amount Error：金額跟付款紀錄不同。
       responses:
         '200':
-          description: 純文字。1|OK 表示收到；0|... 表示拒絕（檢查碼或金額不符）
+          description: 純文字。1|OK 表示收到；0|... 表示拒絕，什麼都不改（綠界會重送）
           content:
             text/plain:
-              schema: { type: string, examples: ['1|OK', '0|CheckMacValue Error'] }
+              schema:
+                type: string
+                enum: ['1|OK', '0|CheckMacValue Error', '0|Format Error', '0|Payment Not Found', '0|Amount Error']
+        '500':
+          description: 系統錯誤（例如資料庫斷線）；什麼都不改，讓綠界重送
+          content:
+            text/plain:
+              schema: { type: string, const: '0|Error' }
   /api/payments/ecpay/result:
     post:
       tags: [payments]
       summary: 付款後瀏覽器回來（OrderResultURL）；只轉址，不改訂單
       security: []
       responses:
-        '302': { description: '轉到前端 /orders/{orderNo}/result' }
+        '302': { description: '檢查碼正確而且找得到付款紀錄 → 轉到前端 /orders/{orderNo}/result；否則轉到 /orders（005-ecpay §3 第 4 步）' }
 
   /api/cron/expire-orders:
     get:
@@ -360,6 +389,18 @@ components:
     cronSecret: { type: http, scheme: bearer, description: 環境變數 CRON_SECRET 的值（不是 JWT），只給排程用 }
 
   responses:
+    CheckoutClosed:
+      description: 正式網站還接著綠界測試環境，不開放結帳（004-orders R14、005-ecpay R15）
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  code: { const: 503 }
+                  message: { const: 線上購物即將開放 }
+                  data: { type: 'null' }
+          example: { code: 503, message: 線上購物即將開放, data: null }
     Error:
       description: 錯誤；message 可以直接顯示
       content:
@@ -586,7 +627,7 @@ components:
         subtotal: { type: integer }
     OrderDetail:
       type: object
-      required: [orderNo, status, statusLabel, itemsAmount, shippingFee, totalAmount, receiverName, receiverPhone, receiverAddress, createdAt, items]
+      required: [orderNo, status, statusLabel, itemsAmount, shippingFee, totalAmount, receiverName, receiverPhone, receiverAddress, createdAt, items, lastPaymentStatus]
       properties:
         orderNo: { type: string }
         status: { $ref: '#/components/schemas/OrderStatus' }
@@ -608,5 +649,9 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/OrderItem' }
+        lastPaymentStatus:
+          type: [string, 'null']
+          enum: [PENDING, PAID, FAILED, null]
+          description: 最新一筆付款（建立時間最晚的）的狀態；沒有付款紀錄是 null。客人的結果頁用它分辨「確認中」和「付款沒有成功」（005-ecpay R11）
         payments: { type: ['array', 'null'], description: 只有後台會填 }
         warning: { type: [string, 'null'], description: 只有後台會填 }

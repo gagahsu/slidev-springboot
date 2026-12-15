@@ -24,12 +24,14 @@ export type Cart = Schemas['Cart'];
 export type CartItem = Schemas['CartItem'];
 export type CartItemRequest = Schemas['CartItemRequest'];
 
-// 004-orders（契約 1.5.0）
+// 004-orders（契約 1.5.0）；OrderDetail.lastPaymentStatus 是 005-ecpay R11（契約 1.6.0）
 export type CheckoutRequest = Schemas['CheckoutRequest'];
 export type OrderStatus = Schemas['OrderStatus'];
 export type OrderSummary = Schemas['OrderSummary'];
 export type OrderItem = Schemas['OrderItem'];
 export type OrderDetail = Schemas['OrderDetail'];
+/** 最新一筆付款的狀態；沒有付款紀錄是 null（005 R11） */
+export type LastPaymentStatus = OrderDetail['lastPaymentStatus'];
 /** GET /api/cron/expire-orders 的 data（契約寫在路徑上，沒有獨立的 schema） */
 export type ExpireOrdersResult = NonNullable<
   paths['/api/cron/expire-orders']['get']['responses'][200]['content']['application/json']['data']

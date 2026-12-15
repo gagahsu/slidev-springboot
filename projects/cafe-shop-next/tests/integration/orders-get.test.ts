@@ -7,7 +7,7 @@ import { GET as listGET } from '@/app/api/orders/route';
 import { GET as detailGET } from '@/app/api/orders/[orderNo]/route';
 import { signToken } from '@/lib/auth/token';
 import { expectContract } from '../helpers/contract';
-import { resetDb } from './helpers/db';
+import { prisma, resetDb } from './helpers/db';
 import { bearer } from './helpers/auth-fixtures';
 import { createCartProduct, createCartUser } from './helpers/cart-fixtures';
 import { createTestOrder } from './helpers/order-fixtures';
@@ -223,6 +223,7 @@ describe('GET /api/orders/{orderNo} 訂單明細', () => {
           subtotal: 700,
         },
       ],
+      lastPaymentStatus: null,
       payments: null,
       warning: null,
     });
@@ -243,6 +244,38 @@ describe('GET /api/orders/{orderNo} 訂單明細', () => {
     expect(d.cancelledAt).toBe('2026-12-15T00:00:00');
     expect(d.payments).toBeNull();
     expect(d.warning).toBeNull();
+  });
+
+  it('R11 沒有付款紀錄 → lastPaymentStatus 是 null', async () => {
+    const o = await createTestOrder({ userId: user.id, items: [{ variantId: variantA, quantity: 1 }] });
+
+    const d = await detailOk(user, o.orderNo);
+    expect(d).toHaveProperty('lastPaymentStatus', null);
+  });
+
+  it('R11 兩筆付款（先 FAILED、後 PENDING）→ lastPaymentStatus 是最新一筆的 PENDING；payments、warning 還是 null', async () => {
+    const o = await createTestOrder({ userId: user.id, items: [{ variantId: variantA, quantity: 1 }] });
+    const base = Date.UTC(2026, 11, 14, 6, 0, 0);
+    await prisma.payment.create({
+      data: { orderId: o.id, merchantTradeNo: 'CS2612141400000001', amount: o.totalAmount, status: 'FAILED', createdAt: new Date(base) },
+    });
+    await prisma.payment.create({
+      data: { orderId: o.id, merchantTradeNo: 'CS2612141401000002', amount: o.totalAmount, status: 'PENDING', createdAt: new Date(base + 60_000) },
+    });
+
+    const d = await detailOk(user, o.orderNo);
+    expect(d.lastPaymentStatus).toBe('PENDING');
+    expect(d.payments).toBeNull();
+    expect(d.warning).toBeNull();
+  });
+
+  it('R11 建立時間一樣 → id 大的（後建的）算最新一筆', async () => {
+    const o = await createTestOrder({ userId: user.id, items: [{ variantId: variantA, quantity: 1 }] });
+    const at = new Date(Date.UTC(2026, 11, 14, 6, 0, 0));
+    await prisma.payment.create({ data: { orderId: o.id, merchantTradeNo: 'CS2612141400000001', amount: o.totalAmount, status: 'PENDING', createdAt: at } });
+    await prisma.payment.create({ data: { orderId: o.id, merchantTradeNo: 'CS2612141400000002', amount: o.totalAmount, status: 'FAILED', createdAt: at } });
+
+    expect((await detailOk(user, o.orderNo)).lastPaymentStatus).toBe('FAILED');
   });
 
   it('AC-09 查別人的訂單 → 404 找不到這張訂單', async () => {

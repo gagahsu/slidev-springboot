@@ -45,11 +45,20 @@ const orderDetailSelect = {
       subtotal: true,
     },
   },
+  // 005 R11：最新一筆付款（建立時間最晚的；一樣時 id 大的），只取狀態
+  payments: {
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 1,
+    select: { status: true },
+  },
 } satisfies Prisma.OrderSelect;
 
 type OrderDetailRow = Prisma.OrderGetPayload<{ select: typeof orderDetailSelect }>;
 
-/** 資料庫的訂單 → 契約的 OrderDetail；payments、warning 只有後台會填，客人一律 null（plan §3.7） */
+/**
+ * 資料庫的訂單 → 契約的 OrderDetail；payments、warning 只有後台會填，客人一律 null（plan §3.7）。
+ * lastPaymentStatus：最新一筆付款的狀態，沒有付款紀錄是 null（005 R11、005 plan §2）。
+ */
 function toOrderDetail(row: OrderDetailRow): OrderDetail {
   return {
     orderNo: row.orderNo,
@@ -70,6 +79,7 @@ function toOrderDetail(row: OrderDetailRow): OrderDetail {
     cancelledAt: toTaipeiLocalIsoOrNull(row.cancelledAt),
     cancelReason: row.cancelReason,
     items: row.items,
+    lastPaymentStatus: row.payments[0]?.status ?? null,
     payments: null,
     warning: null,
   };

@@ -68,3 +68,10 @@ d1c6fdb feat(004-orders): next-task run 8（人工檢查後 commit）
 7193d50 feat(004-orders): next-task run 10（人工檢查後 commit）
 4dbf675 spec(004-orders): v1.3 NUL 字元、N2 記入待釐清
 4e87c31 feat(004-orders): next-task run 1（人工檢查後 commit）
+08f3c94 spec(004-orders,005-ecpay,006-admin): 005 v1.3、004 v1.4、006 v1.3、契約 1.6.0
+2567fcb plan(005-ecpay): plan 定稿、tasks T1～T17
+e635814 feat(005-ecpay): next-task run 1（人工檢查後 commit）
+21cc53e feat(005-ecpay): next-task run 2（人工檢查後 commit）
+9ae548c feat(005-ecpay): next-task run 3（人工檢查後 commit）
+3183b03 feat(005-ecpay): next-task run 4（人工檢查後 commit）
+243e37b feat(005-ecpay): next-task run 5（人工檢查後 commit）

@@ -89,3 +89,32 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - T11（rd004c-1）：只檢查姓名、地址、備註；手機本來就被正規表示式擋成「手機格式不正確」→ 加一個測試固定手機行為，並說若要改只要搬進 text()。紅燈：整合 3 個 HTTP 500 預期 400。npm test 198、test:db 281。rd004c-2 沒任務可做 → loop 自動停。
 - 我自己跑：npm test 194（T11 前）/ test:db 278 → T11 後 198/281；seed OK；e2e 46 passed；build OK（/api/cron/expire-orders ƒ）。
 - 我的突變「先查再扣」（findUnique → 判斷 → 等 20ms → update stock = cur - qty）：orders-concurrency 3 failed | 2 passed (5)；「expected [ 200, 200 ] to deeply equal [ 200, 409 ]」、10 人搶 3 → 10 張；A/B 交叉 expected 9 to be 8。改回後 git 乾淨。
+
+## 005 plan（RA14，2026-12-15）
+- plan 394 行，草稿。「官方範例的檢查碼我沒有在本機重算過。寫 plan 時想跑一次驗算，但執行指令沒被允許。」
+- 轉換表字元：「官方沒有給這些字元算進整串後的結果，我不自己算一個當預期值，那等於拿自己的程式測自己。」
+- notify：驗檢查碼之前完全不碰資料庫；重複欄位名稱直接拒絕；commit 後才回 1|OK；重放的通知檢查碼也是對的，不能靠檢查碼擋 → 條件式更新。
+- 只有 notify 需要綠界連進來；自動測試自己簽通知；本機用模擬腳本、Cloudflare Quick Tunnel 手動驗 7 項；Vercel preview 部署保護會擋通知（只查文件沒實測）。
+- 21 題：7 客人（C-Q6 測試環境不會真的收錢；C-Q4 兩分頁付兩次；C-Q7 10300066；C-Q1 三句 409）+14 技術。查不到：排序大小寫、查詢 API 格式、時區、ItemName 400 字元或位元組、信用卡付款頁時間限制（ADR-001 前提沒有官方依據）。
+- 我 web-fetch 驗證 /2878/：「10300066：「交易付款結果待確認中，請勿出貨」，請至廠商管理後台確認已付款完成再出貨。」；「若未正確回應1|OK，系統會隔5~15分鐘後重發訊息給特店，當天重複發送四次。」；/2858/ 沒有 iOS LINE 的字（AI 引的是 /2862/，未驗）。
+- RA15 回答 → 005 v1.3（R15 production+測試網址 → 503 線上購物即將開放）、006 v1.3（R6 兩筆以上 PAID 警告、R9 查詢）、契約 1.6.0（lastPaymentStatus 必填）、ADR-001 補註、security-checklist S5 例外。AI 自己提：R15 擋 004 但沒改 004 規格；006 三句文字是它擬的；照 README 應升大版本但沿用小版本；「T2 重新產生型別之後，004 的整合測試會因為少這個欄位而失敗，T5 會修好」。YAML 解析檢查指令沒被允許 → 我自己 yaml.parse OK。
+- RA16 我退回：004 規格也要寫（→ 004 v1.4 R14、AC-20，互相指到）；不接受紅燈跨任務（→ 新 T2 契約＋getOrder 同任務；tasks.md 開頭加規則）；T15 手動 → T16 手動、T15 安全審查、T17 用真實資料收尾。commits 08f3c94、2567fcb。T1–T17。
+- rd005a 用 loopj.sh（--output-format json，可量 cost）。
+
+## /spec-review 006-admin（RA17，clone，只給 Read/Grep/Glob，--output-format json）
+- total_cost_usd 0.4224，duration 91s（num_turns 回報 0，因為 skill 是 context: fork）。
+- 25 項：🔴 7、🟡 16、⚪ 2 + AC 草稿 AC-11～AC-29（訊息用 <定案訊息> 佔位，「訊息文字還要林店長定案」）。
+- 最大三個：沒有錯誤訊息表；R2 管理員改庫存方式沒寫（設成 N 會跟下單互相蓋掉 → 可能超賣，違反 constitution §3「不准先查再扣」）；AC-07 轉 /login vs 001 /login?next=/admin。
+- #12：圖片存 /uploads/ 但部署在 Vercel，「Vercel 不會保留執行時寫進去的檔案」→ 002 R6 也要改。
+- #10：管理員取消已付款訂單 → 每張都會永遠顯示「訂單已取消但收到付款」，跟意外收到付款分不出來。
+- #15：分類銷售額加總 ≠ 營業額（運費）；#22 Server Action 沒有 HTTP 狀態碼 → 放在 AppResponse.code；#23 照查詢結果更新客人看得到卻只有接案工程師同意。
+
+## 005 實作（rd005a，loopj json）
+- T1：$1.4349、39 turns、165.7s；output 18488 tokens、cache_read 2.12M、cache_creation 79.9k。紅燈「Tests 50 failed (50)」18 組都是 not implemented；綠燈 50 passed，npm test 248。「官方範例算出的值就是 AC-01 的 6C51C9E6…B840，第一次就對上，預期值沒改」。encodeURIComponent 大寫 → 多一步轉小寫才能逐字對上第 3 步。轉換表頁面有幾格顯示錯了（長破折號、空格、彎引號）→ 用另一欄的編碼判斷。「WebFetch 沒有被允許，我用 curl 把兩個頁面暫存到專案裡的 .ecpay-docs/ 才讀得到，讀完已經刪掉。」
+- T2：$0.926、30 turns、116s。紅燈「Tests 19 failed | 40 passed (59)」「/data must have required property 'lastPaymentStatus'」。「契約 1.6.0 在上一次 commit 就已經進來了，所以 004 原本會回傳訂單明細的那些測試，在 T2 之前其實就是紅的。這也是 tasks.md 要求契約和程式在同一個任務一起改的原因。」→ 規格／契約 commit 先於程式時，中間那個 commit 一定紅（教訓：契約變更要跟程式同一個 commit，或接受 spec commit 期間紅）。自己多加 R11 同時間 id 大的算最新一筆測試（任務沒要求）。npm test 248、test:db 284。
+
+## 部署準備（RA18：docs/deploy.md，review-clone，2026-12-15）
+- $1.708、20 turns、347s、output 29k tokens；323 行。開頭：「現在的程式還不能把正式網址給客人」。擋上線三件事：005 R15/004 R14 還沒做（現在部署會正常建立訂單、扣庫存，付不了錢，30 分鐘後被取消）；006 沒有 plan、Vercel 檔案系統唯讀 → /uploads/ 做不到（要問林店長、可能改 002 R6）；seed 建管理員時一定會一起建 16 個示範商品、重跑會蓋回示範值，規格又規定管理員只能由 seed 建 → 沒辦法只建管理員。
+- 其他：package.json 沒 prisma generate、Client 不在 Git → 照預設部署 build 會失敗 → Build Command 改成 prisma generate && next build、建議 postinstall。本機跑 seed 時 NODE_ENV/VERCEL_ENV 不是 production → 12 字元規則不生效、示範會員也會被建 → 指令要帶 VERCEL_ENV=production。pooled 網址給網站，直連網址只給 migration/seed、只在下指令那次帶入。pg 預設沒有連線逾時、沒設交易逾時 → 連線滿時一直等到 300 秒；沒用 attachDatabasePool。migration 不放 build：Prisma 的 Vercel 範例放 build、另一份文件建議 CI/CD，兩份不一致。TEST_DATABASE_URL、SEED_* 不能設在 Vercel。Cron legacy → Schedules，「什麼時候、怎麼遷移查不到」。查不到七項（例如 preview 的 NODE_ENV）。
+- 我驗證：乾淨 clone → npm ci → npm run build → exit 1「Module not found: Can't resolve './generated/prisma/client'」（3 errors）。npx prisma generate 沒有 DATABASE_URL → 「PrismaConfigEnvError: Cannot resolve environment variable: DATABASE_URL」（deploy.md 第 69 行有寫）。帶假 DATABASE_URL → generate + build 成功。
+- web-fetch 驗證 vercel.com/docs/cron-jobs：「Cron Jobs are a legacy feature and will be migrated to Schedules in the future.」；「Cron jobs run only on production deployments.」；「Cron jobs do not follow redirects.」；「Vercel will not retry an invocation if a cron job fails.」；「Cron job delivery is best effort.」。attachDatabasePool 來自 @vercel/functions：「Call this function right after creating a database pool to ensure proper connection management in Fluid Compute.」

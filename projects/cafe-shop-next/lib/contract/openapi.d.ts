@@ -452,6 +452,7 @@ export interface paths {
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
                 409: components["responses"]["Error"];
+                503: components["responses"]["CheckoutClosed"];
             };
         };
         delete?: never;
@@ -570,15 +571,46 @@ export interface paths {
                 };
                 401: components["responses"]["Unauthorized"];
                 403: components["responses"]["Forbidden"];
-                /** @description 訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、AC-10、AC-11） */
+                /** @description 不是自己的訂單、不存在、編號格式不對（004-orders R9）；訊息「找不到這張訂單」 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "code": 404,
+                         *       "message": "找不到這張訂單",
+                         *       "data": null
+                         *     }
+                         */
+                        "application/json": components["schemas"]["AppResponse"];
+                    };
+                };
+                /**
+                 * @description 訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、R10、AC-10、AC-11）。訊息：
+                 *     已付款、已出貨、已完成 →「這張訂單已經付款」；已取消 →「這張訂單已取消，請重新下單」；
+                 *     下單超過 30 分鐘（當場取消）→「已超過付款期限，訂單已取消，請重新下單」。
+                 */
                 409: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AppResponse"];
+                        /**
+                         * @example {
+                         *       "code": 409,
+                         *       "message": "這張訂單已經付款",
+                         *       "data": null
+                         *     }
+                         */
+                        "application/json": components["schemas"]["AppResponse"] & {
+                            /** @enum {unknown} */
+                            message?: "這張訂單已經付款" | "這張訂單已取消，請重新下單" | "已超過付款期限，訂單已取消，請重新下單";
+                        };
                     };
                 };
+                503: components["responses"]["CheckoutClosed"];
             };
         };
         delete?: never;
@@ -596,7 +628,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 綠界的付款結果通知（ReturnURL）；不包 AppResponse */
+        /**
+         * 綠界的付款結果通知（ReturnURL）；不包 AppResponse
+         * @description 任何人都能呼叫：先驗 CheckMacValue，再做任何事（005-ecpay R3）。回應是純文字，沒有多餘的空白或換行。
+         *     1|OK：收到（含「已經處理過」）；交易 commit 之後才回。
+         *     0|CheckMacValue Error：body 不是表單、同一個欄位名稱出現兩次、沒有或不符的 CheckMacValue、MerchantID 不是本店。
+         *     0|Format Error：檢查碼正確但欄位格式不對。0|Payment Not Found：找不到這個 MerchantTradeNo。0|Amount Error：金額跟付款紀錄不同。
+         */
         post: {
             parameters: {
                 query?: never;
@@ -612,13 +650,22 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description 純文字。1|OK 表示收到；0|... 表示拒絕（檢查碼或金額不符） */
+                /** @description 純文字。1|OK 表示收到；0|... 表示拒絕，什麼都不改（綠界會重送） */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": string;
+                        "text/plain": "1|OK" | "0|CheckMacValue Error" | "0|Format Error" | "0|Payment Not Found" | "0|Amount Error";
+                    };
+                };
+                /** @description 系統錯誤（例如資料庫斷線）；什麼都不改，讓綠界重送 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": "0|Error";
                     };
                 };
             };
@@ -648,7 +695,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description 轉到前端 /orders/{orderNo}/result */
+                /** @description 檢查碼正確而且找得到付款紀錄 → 轉到前端 /orders/{orderNo}/result；否則轉到 /orders（005-ecpay §3 第 4 步） */
                 302: {
                     headers: {
                         [name: string]: unknown;
@@ -951,6 +998,11 @@ export interface components {
             cancelledAt?: string | null;
             cancelReason?: string | null;
             items: components["schemas"]["OrderItem"][];
+            /**
+             * @description 最新一筆付款（建立時間最晚的）的狀態；沒有付款紀錄是 null。客人的結果頁用它分辨「確認中」和「付款沒有成功」（005-ecpay R11）
+             * @enum {string|null}
+             */
+            lastPaymentStatus: "PENDING" | "PAID" | "FAILED" | null;
             /** @description 只有後台會填 */
             payments?: unknown[] | null;
             /** @description 只有後台會填 */
@@ -958,6 +1010,28 @@ export interface components {
         };
     };
     responses: {
+        /** @description 正式網站還接著綠界測試環境，不開放結帳（004-orders R14、005-ecpay R15） */
+        CheckoutClosed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": 503,
+                 *       "message": "線上購物即將開放",
+                 *       "data": null
+                 *     }
+                 */
+                "application/json": components["schemas"]["AppResponse"] & {
+                    /** @constant */
+                    code?: 503;
+                    /** @constant */
+                    message?: "線上購物即將開放";
+                    data?: null;
+                };
+            };
+        };
         /** @description 錯誤；message 可以直接顯示 */
         Error: {
             headers: {

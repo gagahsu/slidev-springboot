@@ -75,6 +75,8 @@ describe('POST /api/orders/{orderNo}/cancel 客人取消', () => {
     expect(data.cancelledAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
     expect(data.payments).toBeNull();
     expect(data.warning).toBeNull();
+    // 005 R11：沒有付款紀錄
+    expect(data).toHaveProperty('lastPaymentStatus', null);
 
     const saved = await findOrder(o.orderNo);
     expect(saved!.status).toBe('CANCELLED');

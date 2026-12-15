@@ -104,6 +104,8 @@ describe('AC-02 金額、狀態、訂單編號', () => {
       payments: null,
       warning: null,
     });
+    // 005 R11：剛下單還沒有付款紀錄（toMatchObject 不會發現少欄位，所以另外斷言）
+    expect(detail).toHaveProperty('lastPaymentStatus', null);
     expect(detail.items).toEqual([
       { productId: product.id, variantId: variants[0].id, productName: '衣索比亞 耶加雪菲', variantName: '半磅 / 淺焙', unitPrice: 450, quantity: 2, subtotal: 900 },
     ]);
