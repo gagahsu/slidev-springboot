@@ -275,6 +275,34 @@ VERCEL_ENV=production DATABASE_URL="$PROD_DIRECT_URL" \
 -->
 
 ---
+
+# 環境變數會漂移
+
+<v-clicks>
+
+- 第 9 集 T3：AI 在 `.env.example` 加了 `ECPAY_QUERY_URL`，**我自己的 `.env` 沒跟上**
+- 九個任務之後，T12 的 e2e：「綠界設定缺少環境變數：`ECPAY_QUERY_URL`」→ 500
+- 上線時一樣：Vercel 上的環境變數是**你手動填的**，範本改了，它不會自己更新
+- 清單的做法：`.env.example` 每一個變數都列在表上，寫清楚 Production、Preview 各怎麼設，**哪些不能設**（`TEST_DATABASE_URL`、`SEED_*`）
+- 程式的做法：缺變數時**列出名稱、不列值**（T3 的 `getEcpayConfig`），一看就知道少了哪個
+
+</v-clicks>
+
+<!--
+部署還有一個常見的坑：環境變數漂移。
+
+（下一步）第九集 T3，AI 在 .env.example 加了一個新變數。範本更新了，我自己的 .env 沒跟著加。
+
+（下一步）九個任務之後，T12 跑畫面測試，建付款的時候才發現少一個變數，回 500。
+
+（下一步）上線也一樣。Vercel 上的環境變數是你在後台一個一個填的，範本改了，它不會自己更新。新功能上線那天才 500。
+
+（下一步）清單的做法是把每一個變數列成表，正式環境、預覽環境各怎麼設，還有哪些絕對不能設。
+
+（下一步）程式的做法是缺變數時，錯誤訊息列出缺了哪些變數的名稱，但不列出值。名稱讓你一眼知道要補什麼，值不印出來，密鑰才不會跑進 log。
+-->
+
+---
 layout: section
 class: flex flex-col justify-center items-center text-center
 ---
@@ -288,10 +316,76 @@ class: flex flex-col justify-center items-center text-center
 
 ---
 
-# REHEARSAL
+# 演練一：正式資料庫
+
+```text {1-3|5|7-8|10-11|all}
+$ DATABASE_URL=$PROD npx prisma migrate status
+Following migration have not yet been applied:
+20261214182312_init
+$ DATABASE_URL=$PROD npx prisma migrate deploy      → All migrations have been successfully applied.
+
+$ （沒帶 VERCEL_ENV）SEED_ADMIN_PASSWORD=Short1234 npx prisma db seed
+  → 成功，而且多了一個示範會員 demo@cornercafe.test
+
+$ VERCEL_ENV=production SEED_ADMIN_PASSWORD=Short1234 npx prisma db seed
+  → Error: 正式環境的 SEED_ADMIN_PASSWORD 至少要 12 個字元，而且要有英文字母和數字
+```
+
+<v-click>
+
+強密碼再跑一次：「（正式環境不建立示範會員）」——但「分類 3 個、商品 **16 個**」照建，清單的第 ③ 項是真的
+
+</v-click>
 
 <!--
-REHEARSAL_NOTE
+演練是我自己在電腦上做的：開一個新的資料庫，當作正式資料庫，用一份乾淨的 clone，完全照清單的指令跑。
+
+（下一步）先看狀態：一個 migration，還沒套用。
+
+（下一步）migrate deploy，套用成功。
+
+（下一步）接著是清單說的陷阱。我故意不帶 VERCEL_ENV，密碼用只有 9 個字的 Short1234。結果成功了，而且多建了一個示範會員。正式環境的規則完全沒生效，因為程式不知道這是正式環境。
+
+（下一步）帶上 VERCEL_ENV=production，同一個密碼，被擋下來，訊息就是規格寫的那句。
+
+（下一步）換成強密碼再跑：不建示範會員，對了。但十六個示範商品照建。清單說的第三個擋上線問題，是真的。正式上線前，這件事要先問林店長：商品資料從哪裡來。
+-->
+
+---
+
+# 演練二：用正式環境的設定啟動
+
+```bash {1-2|4-5|7-10|all}
+set -a; . prod.env; set +a        # VERCEL_ENV=production、綠界測試商店網址、新的密鑰
+npx prisma generate && npm run build && npx next start -p 3100
+
+curl -X POST :3100/api/orders -H "Authorization: Bearer $TOKEN" …
+# {"code":503,"message":"線上購物即將開放","data":null}   HTTP 503
+
+curl :3100/api/cron/expire-orders
+# {"code":401,"message":"沒有權限","data":null}           HTTP 401
+curl :3100/api/cron/expire-orders -H "Authorization: Bearer $CRON_SECRET"
+# {"code":200,"message":"OK","data":{"cancelled":0}}
+```
+
+<v-click>
+
+首頁出現「線上購物即將開放」，資料庫 0 張訂單。**沒有做的**：真的部署到 Vercel、雲端資料庫、Blob——上線那天照清單第 6 節手動檢查
+
+</v-click>
+
+<!--
+演練二，用正式環境的設定啟動網站。
+
+（下一步）環境變數照清單設：VERCEL_ENV 是 production，綠界還是測試商店的網址，密鑰都重新產生。先 prisma generate，再 build，再用 next start 啟動，這就是 Vercel 上會做的事。
+
+（下一步）註冊一個會員、加購物車、下單。回 503，線上購物即將開放。這是第九集林店長那句話變成的規則。客人不會在付不了錢的網站上下單。
+
+（下一步）排程 API：沒帶密鑰 401，帶對的密鑰 200，取消了 0 張。
+
+（下一步）首頁有「線上購物即將開放」，資料庫裡 0 張訂單。
+
+最後要老實說：這門課沒有真的部署到 Vercel、沒有開雲端資料庫和 Blob。你上線那天，照清單第六節的手動檢查做一次。演練能抓到的，是在你電腦上就會壞的東西；抓不到的，是平台本身的設定。
 -->
 
 ---
