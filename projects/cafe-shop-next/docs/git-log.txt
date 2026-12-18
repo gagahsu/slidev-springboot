@@ -103,3 +103,6 @@ bc64536 feat(005-ecpay): T23 S5 已知例外補上公開測試金鑰的文件 [S
 482ae4d feat(006-admin): T3 驗收後台版面與分類管理、修 001 tamper 偶發失敗、縮短超過欄位上限的 e2e 測試資料 [AC-07, AC-15, AC-33, R2c, 002 AC-08]（子代理重跑，人工檢查後 commit）
 eda7e8e feat(006-admin): T4 商品與規格 [AC-01, AC-07, AC-11, AC-12, AC-32, AC-34, R1, R2, R2a]（子代理重跑，人工檢查後 commit）
 e6ce22f feat(006-admin): T5 改庫存（不跟下單互相蓋掉） [AC-07, AC-13, AC-34, R2b]（子代理重跑，人工檢查後 commit）
+3f07a48 feat(006-admin): T8 訂單：出貨、改物流單號、完成、取消 [AC-03..AC-05, AC-07, AC-16..AC-20, AC-31, AC-34, R4, R5]（子代理重跑，人工檢查後 commit）
+5b0d87c feat(006-admin): T9 訂單列表、訂單明細（付款紀錄、警告）、會員列表 [AC-08, AC-22, AC-35, AC-36, R6, R10]（子代理重跑，人工檢查後 commit）
+135f18a feat(006-admin): T10 報表與營運摘要 [AC-06, AC-23..AC-25, AC-37, R7, R8]（子代理重跑，人工檢查後 commit）

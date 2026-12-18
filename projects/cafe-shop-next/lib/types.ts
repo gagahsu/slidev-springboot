@@ -73,3 +73,98 @@ export type AdminProduct = {
   imageUrl: string | null;
   variants: AdminVariant[];
 };
+/** 後台訂單明細（006 T8、T9）。時間是台北本地時間 `yyyy-MM-ddTHH:mm:ss`，跟 004 的 OrderDetail 一樣 */
+export type AdminOrderDetail = {
+  orderNo: string;
+  status: OrderStatus;
+  statusLabel: OrderDetail['statusLabel'];
+  itemsAmount: number;
+  shippingFee: number;
+  totalAmount: number;
+  receiverName: string;
+  receiverPhone: string;
+  receiverAddress: string;
+  note: string | null;
+  trackingNo: string | null;
+  /** 已出貨後最後一次修改物流單號的時間（R4、AC-31）；沒改過是 null */
+  trackingNoUpdatedAt: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  shippedAt: string | null;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  items: OrderItem[];
+  /** 所有付款紀錄，依建立時間（R6；006 T9） */
+  payments: AdminPayment[];
+  /** R6 的警告（(1)／(2) 在前、(3) 在後）；沒有是 [] */
+  warnings: string[];
+};
+/** 後台訂單明細的一筆付款紀錄（R6：含綠界回傳的代碼與訊息、是否為模擬通知）；時間是台北本地時間 */
+export type AdminPayment = {
+  id: number;
+  merchantTradeNo: string;
+  amount: number;
+  status: 'PENDING' | 'PAID' | 'FAILED';
+  rtnCode: number | null;
+  rtnMsg: string | null;
+  simulatePaid: boolean;
+  /** 綠界的付款時間；沒有是 null */
+  paymentDate: string | null;
+  createdAt: string;
+};
+/** 後台訂單列表的一列（006 R10）；createdAt 是台北本地時間 */
+export type AdminOrderListItem = {
+  orderNo: string;
+  createdAt: string;
+  receiverName: string;
+  totalAmount: number;
+  status: OrderStatus;
+  statusLabel: OrderDetail['statusLabel'];
+  /** R6 的任何一句警告成立 → 列表標 `需人工處理` */
+  needsManualHandling: boolean;
+};
+/** 後台列表的一頁（page 從 0 開始，跟 ProductPage 一樣） */
+export type AdminPage<T> = { content: T[]; page: number; size: number; totalElements: number; totalPages: number };
+/** 後台會員列表的一列（006 R10）：不含密碼；createdAt 是台北本地時間 */
+export type AdminUserListItem = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  createdAt: string;
+  /** 這位會員的訂單數（全部狀態） */
+  orderCount: number;
+};
+/** 商品排行的一列（R7、R8）：件數、金額是同一批訂單的明細加總；名稱用商品目前的名稱 */
+export type AdminProductRank = { productId: number; productName: string; quantity: number; amount: number };
+/** 銷售報表（006 R7）；日期是台北的 `yyyy-MM-dd`，區間含頭含尾 */
+export type SalesReport = {
+  from: string;
+  to: string;
+  /** 營業額：付款時間在區間內的 PAID／SHIPPED／COMPLETED 訂單 total_amount 加總（含運費） */
+  revenue: number;
+  /** 同一批訂單的張數 */
+  orderCount: number;
+  /** 每日營業額：同一批訂單依台北的付款日分組（只列有營業額的日子），日期由舊到新 */
+  daily: { date: string; revenue: number }[];
+  /** 分類銷售額：同一批訂單的明細小計，依商品目前的分類加總（不含運費） */
+  categories: { categoryId: number; categoryName: string; amount: number }[];
+  /** 商品排行前 10 名 */
+  topProducts: AdminProductRank[];
+  /** 已付款後取消（R6 (1)）：付款時間在區間內、已取消的訂單；不算進營業額 */
+  cancelledAfterPaid: { count: number; amount: number };
+};
+/** 營運摘要（006 R8） */
+export type AdminDashboard = {
+  /** 台北的今天 `yyyy-MM-dd` */
+  today: string;
+  todayRevenue: number;
+  todayOrderCount: number;
+  /** 目前 PAID 的訂單張數 */
+  pendingShipment: number;
+  /** 今天和前 6 天的營業額 */
+  last7DaysRevenue: number;
+  /** 今天和前 29 天的熱銷前 5 名（排法同 R7 商品排行） */
+  top5: AdminProductRank[];
+};

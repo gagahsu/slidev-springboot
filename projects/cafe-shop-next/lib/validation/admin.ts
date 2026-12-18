@@ -338,3 +338,89 @@ export const reportRange = (now: Date) =>
     }
     return { from, to };
   });
+
+// ───────────── 訂單操作的表單（R4、R5；006 T8；plan §3.4.1～§3.4.3） ─────────────
+// 表單只帶訂單編號（隱藏欄位）和管理員填的欄位；狀態、時間、金額都不從表單收（plan §3.1 S3）。
+// 欄位順序（＝錯誤順序）：訂單編號 → 物流單號／取消原因。
+
+const ORDER_NO_PATTERN = /^CS\d{12}$/;
+
+/**
+ * 隱藏欄位的訂單編號：不是 CS + 12 碼數字、沒給 → 資料格式不正確（正常畫面送不出來，只有竄改的請求會碰到）。
+ * 格式對但不存在的由 service 回 404 找不到這張訂單。
+ */
+export const adminOrderNo = z.unknown().transform((v, ctx): string => {
+  if (typeof v !== 'string' || !ORDER_NO_PATTERN.test(v)) {
+    ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+    return z.NEVER;
+  }
+  return v;
+});
+
+export const shipOrderInput = z.object({ orderNo: adminOrderNo, trackingNo });
+export const updateTrackingNoInput = z.object({ orderNo: adminOrderNo, trackingNo });
+export const completeOrderInput = z.object({ orderNo: adminOrderNo });
+export const cancelOrderInput = z.object({ orderNo: adminOrderNo, reason: cancelReason });
+
+export type ShipOrderInput = z.output<typeof shipOrderInput>;
+export type UpdateTrackingNoInput = z.output<typeof updateTrackingNoInput>;
+export type CompleteOrderInput = z.output<typeof completeOrderInput>;
+export type CancelOrderInput = z.output<typeof cancelOrderInput>;
+
+// ───────────── 後台列表的網址參數（R10；006 T9） ─────────────
+// 跟前台商品列表（lib/validation/catalog.ts）一樣「給錯不報錯」：網址參數只拿來整理，不合理的值回到預設，不丟錯誤。
+// page 從 0 開始（跟 ProductPage 一樣），畫面上顯示從 1 開始；每頁 20 筆（R10）。
+// 值是陣列（?page=1&page=2）時取第一個。
+
+export const ADMIN_PAGE_SIZE = 20;
+
+const ORDER_STATUSES = ['PENDING_PAYMENT', 'PAID', 'SHIPPED', 'COMPLETED', 'CANCELLED'] as const;
+
+export type AdminOrderListQuery = { page: number; status?: (typeof ORDER_STATUSES)[number]; q?: string };
+export type AdminUserListQuery = { page: number; q?: string };
+type RawListParams = URLSearchParams | Record<string, string | string[] | undefined>;
+
+/** 只有空白 → 不搜尋；去掉前後空白；含 NUL 字元也不搜尋（PostgreSQL 放不進 \u0000） */
+const listKeyword = z
+  .string()
+  .trim()
+  .transform((s) => (s === '' || s.includes('\u0000') ? undefined : s))
+  .optional()
+  .catch(undefined);
+
+/** 不是 0 以上的十進位整數 → 0；太大的頁碼照收（查出來是空的那一頁） */
+const listPage = z
+  .string()
+  .trim()
+  .regex(/^\d{1,9}$/)
+  .transform(Number)
+  .catch(0);
+
+const adminOrderListQuery = z.object({
+  page: listPage,
+  status: z.enum(ORDER_STATUSES).optional().catch(undefined),
+  q: listKeyword,
+});
+
+const adminUserListQuery = z.object({ page: listPage, q: listKeyword });
+
+function pickParams(input: RawListParams, keys: readonly string[]): Record<string, string | undefined> {
+  const raw: Record<string, string | undefined> = {};
+  for (const key of keys) {
+    const v = input instanceof URLSearchParams ? (input.get(key) ?? undefined) : input[key];
+    raw[key] = Array.isArray(v) ? v[0] : v;
+  }
+  return raw;
+}
+
+/** 訂單列表的網址參數：page、status（五種狀態之一，否則不篩選）、q（訂單編號或收件人的一段）；永遠不丟錯誤 */
+export function parseAdminOrderListQuery(input: RawListParams): AdminOrderListQuery {
+  const { page, status, q } = adminOrderListQuery.parse(pickParams(input, ['page', 'status', 'q']));
+  return { page, ...(status !== undefined && { status }), ...(q !== undefined && { q }) };
+}
+
+/** 會員列表的網址參數：page、q（姓名或 Email 的一段）；永遠不丟錯誤 */
+export function parseAdminUserListQuery(input: RawListParams): AdminUserListQuery {
+  const { page, q } = adminUserListQuery.parse(pickParams(input, ['page', 'q']));
+  return { page, ...(q !== undefined && { q }) };
+}

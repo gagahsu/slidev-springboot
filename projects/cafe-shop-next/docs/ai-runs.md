@@ -192,3 +192,6 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - 006 T3 482ae4d（驗收上一輪 55e3187 的程式；紅燈是改壞看到的：拿掉 runAdminAction → guard 1 失敗「ZodError … 請填寫分類名稱」（不是 403）、admin-categories 5 失敗；拿掉 P2002 → 4 失敗（500）。001 tamper 改成換中間字元，改前 baseline 正好重現 3 失敗「HTTP 狀態碼是 200，預期 401」；e2e 測試資料縮短：cart-member、cart-merge、payment 的貨號／規格名稱）。
 - 006 T4 eda7e8e（商品與規格；整合 24、單元 8，單元測試是 schema 寫好後才補、沒先看到紅燈；AC-34 經 action 送 51 字名稱 → 400，service 不重複檢查，待驗收確認）。
 - 006 T5 e6ce22f（改庫存：updateMany where stock = seenStock，沒改到 → 404/409；並行測試 12 個。突變拿掉 `stock: input.seenStock` → 5 失敗：「第 5 輪：庫存不能是 10 或 20: expected 20 not to be 20」、「第 1 輪: expected [ 'ok', 'ok' ] to have a length of 1 but got 2」、「第 5 輪：管理員先改成 20，再加回 2: expected 20 to be 22」）。npm test 480、test:db 416。e2e 全部待補。
+- 006 T8 3f07a48（出貨、改單號、完成、取消；整合 23＋並行 7。紅燈 28 失敗 `Error: 還沒實作`。突變：出貨拿掉 status PAID → 5 失敗「第 1 輪: expected [ 'ok', 'ok' ] to have a length of 1 but got 2」；取消拿掉 FOR UPDATE → 1 失敗；改單號拿掉 status SHIPPED → 跑 20 輪的並行測試**抓不到**，另外加了固定鎖住順序的測試才抓到）。
+- 006 T9 5b0d87c（訂單列表、明細付款紀錄與警告、會員列表；20 個測試）。T10 135f18a（報表、營運摘要；13 個測試，突變 `paid_at < end` 改 `<=` → 2 失敗）。npm test 484、test:db 479、build 過。
+- 待決定（子代理列出，寫在 006 驗收紀錄）：會員列表含不含 ADMIN（R10 沒寫）；報表頁區間錯誤要不要回 HTTP 400（現在頁面 200＋訊息）；首頁 h1 維持「後台」（001 e2e 依賴）。
