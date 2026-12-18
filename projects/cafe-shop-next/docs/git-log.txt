@@ -110,3 +110,4 @@ e6ce22f feat(006-admin): T5 改庫存（不跟下單互相蓋掉） [AC-07, AC-1
 043c8f9 spec(006-admin): v2.1 會員列表只列 USER、綠界查詢失敗回 502、報表日期錯誤在頁面顯示
 4908a80 fix(006-admin): 照規格 v2.1 改會員列表、綠界查詢失敗回 502
 d7183e4 test(006-admin): 驗收補跑完整 e2e（54 過）；分類快取 e2e 排除 Next.js 空的 role=alert；002 T9 打勾
+4c925a9 docs(006-admin): /acceptance 006-admin 與 T5 突變的 claude -p 實錄

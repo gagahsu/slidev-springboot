@@ -13,3 +13,15 @@
 - `claude -p` 在這個環境**可以用**（有登入）。
 
 ## 還沒做（照 ACCEPTANCE-2026-12-18.md 第 3、4、6、7 點與「之後」）
+- **`claude -p` 實錄（2026-12-19）**，原始輸出已加進 `runs.tar.gz`，摘要在 docs/ai-runs.md 最後一節：
+  - `ra006-1.txt`：`/acceptance 006-admin`（review-clone，Read/Grep/Glob/npm test），$0.992、21 turns。35/38 AC 有測試，缺的 3 條是圖片（T6／T7 沒做）；10 項「規格沒寫但程式這樣做」待 Samson 決定要不要寫進規格。
+  - `rm006-t5.txt`：第 11 集要的 T5 突變（拿掉 `stock: input.seenStock` → 5 個失敗 → 改回全綠），$0.284、6 turns。
+  - 這一輪 `claude -p` 合計 $1.276（另有試 `claude -p "say ok"` $0.242，不算課程）。
+
+## 還沒做（下一個對話照這個順序）
+1. **問 Samson**：可以 `npm install @vercel/blob` 嗎？同意後 `bash loopj.sh 006-admin 3 rd006d`（T6、T7、T12，真的 `claude -p`）。
+   跑 e2e 前記得 `export PLAYWRIGHT_BROWSERS_PATH=$W/pw`（不然 1.66 找不到瀏覽器）——loopj 跑的 claude 也要繼承這個變數。
+2. T12 完成後跑 T14（`security-reviewer`，掃 `lib/images/**` 所以要等 T6／T7）。
+3. 第 11 集 `ADMIN_RESULTS`：T5 用 rm006-t5（已有），權限掃描用 T12、1 MB→縮圖用 T7 的實錄。
+4. 問 Samson：ra006-1 的 10 項規格沒寫的行為、ACCEPTANCE-2026-12-18.md 末尾兩件未決定的事。
+5. `.handoff/cafe-shop-next-README.md` 最後一段、規格狀態表；第 15 集；pack-downloads、audit、site:build；刪 `.handoff/`。
