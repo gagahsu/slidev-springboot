@@ -11,6 +11,7 @@ import 'dotenv/config';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { Client } from 'pg';
 
+// RUN 最長 20 字（13 位毫秒 + "-" + 最多 6 位亂數）。用它組出來的貨號、規格名稱要在 30 字以內、商品名稱 50 字以內（006 T1 的 VARCHAR 上限）
 const RUN = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 const EMAIL = `e2e-orders-${RUN}@cafe.test`;
 const EMAIL_NO_PHONE = `e2e-orders-nophone-${RUN}@cafe.test`;

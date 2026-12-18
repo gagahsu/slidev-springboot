@@ -171,6 +171,114 @@ export type RenameCategoryInput = z.output<typeof renameCategoryInput>;
 export type DeleteCategoryInput = z.output<typeof deleteCategoryInput>;
 export type ReorderCategoriesInput = z.output<typeof reorderCategoriesInput>;
 
+// ───────────── 商品表單（R2、R2a、R2d；plan §3.3） ─────────────
+// 畫面上的欄位順序：商品名稱 → 分類 → 描述 → 規格清單（每一列：規格名稱 → 貨號 → 價格 → 庫存）。
+// z.object 的欄位照這個順序寫，「一次只回第一個錯誤」才會是畫面上最前面的那一個。
+// 規格清單放在一個隱藏欄位 `variants`，內容是 JSON 陣列（runAdminAction 的同名欄位只取第一個，清單要自己處理）。
+
+/** 規格清單的隱藏欄位：沒給、空字串 → 當作空清單；不是 JSON 陣列、元素不是物件 → 資料格式不正確 */
+const variantList = <T extends z.ZodType>(row: T) =>
+  z
+    .unknown()
+    .transform((v, ctx): unknown[] => {
+      if (v === undefined || (typeof v === 'string' && v.trim() === '')) return [];
+      if (typeof v !== 'string') {
+        ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+        return z.NEVER;
+      }
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(v);
+      } catch {
+        parsed = undefined;
+      }
+      if (!Array.isArray(parsed) || parsed.some((x) => x === null || typeof x !== 'object' || Array.isArray(x))) {
+        ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+        return z.NEVER;
+      }
+      return parsed;
+    })
+    .pipe(z.array(row).min(1, { error: M.variantsRequired }));
+
+/** 新增的規格：名稱、貨號、價格、初始庫存（還沒有人能買它，直接寫；plan §3.2 第 3 點） */
+const newVariantRow = z.object({ name: variantName, sku, price, stock });
+
+/** 規格列上的 id：沒給、null、空字串 → 新的規格；有給就要是正整數，否則資料格式不正確 */
+const optionalVariantId = z.unknown().transform((v, ctx): number | undefined => {
+  if (v === undefined || v === null || v === '') return undefined;
+  const n = parseId(v);
+  if (n === null) {
+    ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+    return z.NEVER;
+  }
+  return n;
+});
+
+/**
+ * 修改商品時的規格列（R2）：
+ * - 有 id：更新名稱、價格、排序；貨號只拿來核對（建立後不能改，R2a）；**沒有 stock**，送來也丟掉（R2b、plan §3.2 第 1 點）。
+ * - 沒有 id：新增，要有初始庫存。
+ */
+const editVariantRow = z
+  .object({ id: optionalVariantId.optional(), name: variantName, sku, price, stock: z.unknown().optional() })
+  .transform((v, ctx): EditVariantInput => {
+    if (v.id !== undefined) return { id: v.id, name: v.name, sku: v.sku, price: v.price };
+    const parsed = stock.safeParse(v.stock);
+    if (!parsed.success) {
+      ctx.issues.push({ code: 'custom', message: parsed.error.issues[0]?.message ?? M.stockInvalid, input: v.stock });
+      return z.NEVER;
+    }
+    return { name: v.name, sku: v.sku, price: v.price, stock: parsed.data };
+  });
+
+export type NewVariantInput = { name: string; sku: string; price: number; stock: number };
+export type ExistingVariantInput = { id: number; name: string; sku: string; price: number };
+export type EditVariantInput = ExistingVariantInput | NewVariantInput;
+
+export const createProductInput = z.object({
+  name: productName,
+  categoryId,
+  description: productDescription,
+  variants: variantList(newVariantRow),
+});
+
+export const updateProductInput = z.object({
+  id: entityId,
+  name: productName,
+  categoryId,
+  description: productDescription,
+  variants: variantList(editVariantRow),
+});
+
+/** 上架、下架：只收商品 id（狀態由 action 決定，不從表單收，plan §3.1 S3） */
+export const productIdInput = z.object({ id: entityId });
+
+/**
+ * 改庫存（R2b、plan §3.2）：畫面帶著看到的數字 seenStock（隱藏欄位）和新的數字 newStock。
+ * - productId、variantId、seenStock 是隱藏欄位：不是正確的值 → 資料格式不正確（正常畫面送不出來）。
+ *   seenStock 只要是 0 以上的整數：取消訂單加回庫存可能讓目前的數字超過 9,999（plan §3.9）。
+ * - newStock 是管理員填的：0～9,999 的整數，否則 庫存要是 0 到 9,999 的整數（AC-34）。
+ */
+export const setVariantStockInput = z.object({
+  productId: entityId,
+  variantId: entityId,
+  seenStock: z.unknown().transform((v, ctx): number => {
+    const s = typeof v === 'number' ? String(v) : typeof v === 'string' ? v.trim() : '';
+    const n = DIGITS.test(s) ? Number(s) : NaN;
+    if (!Number.isSafeInteger(n) || n > INT4_MAX) {
+      ctx.issues.push({ code: 'custom', message: M.badRequest, input: v });
+      return z.NEVER;
+    }
+    return n;
+  }),
+  newStock: stock,
+});
+
+export type SetVariantStockInput = z.output<typeof setVariantStockInput>;
+export type CreateProductInput = z.output<typeof createProductInput>;
+export type UpdateProductInput = z.output<typeof updateProductInput>;
+export type ProductIdInput = z.output<typeof productIdInput>;
+
 // ───────────── 訂單（R4、R5） ─────────────
 
 /** 物流單號（R4）：去掉前後空白；空白 → 請填寫物流單號（AC-17）；大小寫照原樣存 */

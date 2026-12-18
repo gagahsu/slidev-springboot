@@ -11,13 +11,14 @@ import { test, expect, type APIRequestContext, type BrowserContext, type Page } 
 import { Client } from 'pg';
 import { signedNotify, toFormBody } from '../helpers/ecpay';
 
+// RUN 最長 20 字（13 位毫秒 + "-" + 最多 6 位亂數）。用它組出來的貨號、規格名稱要在 30 字以內、商品名稱 50 字以內（006 T1 的 VARCHAR 上限）
 const RUN = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 const EMAIL = `e2e-payment-${RUN}@cafe.test`;
 const PASSWORD = 'password123';
 const NAME = '付款測試';
 const PHONE = '0912345678';
 const PRODUCT = '招牌綜合 濾掛';
-const VARIANT = `E2E 付款 450 ${RUN}`;
+const VARIANT = `E2E 付款 ${RUN}`;
 const ADDRESS = '台北市大安區復興南路一段 1 號';
 const ECPAY_CASHIER = 'https://payment-stage.ecpay.com.tw/**';
 const LINE_HINT = '如果在 LINE 或 Facebook 裡開啟，請改用 Safari 或 Chrome 付款';

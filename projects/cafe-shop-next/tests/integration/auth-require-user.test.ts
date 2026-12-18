@@ -44,10 +44,18 @@ async function expectForbidden(opts: Opts) {
   expect(json).toEqual({ code: 403, message: '沒有權限', data: null });
 }
 
-/** 把 JWT 的簽章最後一個字元換掉 */
+/**
+ * 把 JWT 的簽章**中間**的一個字元換掉。
+ * 不換最後一個字元：HS256 簽章 32 位元組 → base64url 43 個字元，最後一個字元有 2 個位元不算，
+ * 每 4 個字元解出來一樣（A 跟 B 就可能一樣），大約 1/16 的機率改過還驗得過；
+ * 同一秒、同一個 user id 簽出來的 token 一樣，所以同一個檔案裡用 tamper 的測試會一起偶發失敗（006 tasks「已決定」2026-12-18）。
+ */
 function tamper(token: string): string {
-  const last = token.at(-1) === 'A' ? 'B' : 'A';
-  return token.slice(0, -1) + last;
+  const parts = token.split('.');
+  const sig = parts[2];
+  const i = Math.floor(sig.length / 2);
+  parts[2] = sig.slice(0, i) + (sig[i] === 'A' ? 'B' : 'A') + sig.slice(i + 1);
+  return parts.join('.');
 }
 
 beforeEach(async () => {

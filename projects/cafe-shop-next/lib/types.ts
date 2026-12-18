@@ -41,3 +41,35 @@ export type CreatePaymentResult = NonNullable<
 export type ExpireOrdersResult = NonNullable<
   paths['/api/cron/expire-orders']['get']['responses'][200]['content']['application/json']['data']
 >;
+
+// 006-admin：後台不進 openapi.yaml（規格 006 開頭），型別在這裡手寫；action 只回這些明確的型別，不回 Prisma 的 model（plan §3.7.2）
+export type ProductStatus = ProductDetail['status'];
+/** 後台商品列表的一列（含下架的商品） */
+export type AdminProductListItem = {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName: string;
+  status: ProductStatus;
+  /** 起始價（002 R4） */
+  minPrice: number;
+  /** 沒被刪除的規格數 */
+  variantCount: number;
+  /** 沒被刪除的規格的庫存加總 */
+  totalStock: number;
+  imageUrl: string | null;
+};
+/** 後台編輯頁的規格（只列沒被刪除的） */
+export type AdminVariant = { id: number; name: string; sku: string; price: number; stock: number; sortOrder: number };
+/** 後台編輯頁的商品 */
+export type AdminProduct = {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName: string;
+  description: string | null;
+  status: ProductStatus;
+  minPrice: number;
+  imageUrl: string | null;
+  variants: AdminVariant[];
+};

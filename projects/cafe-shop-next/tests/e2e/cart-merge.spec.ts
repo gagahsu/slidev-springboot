@@ -12,8 +12,9 @@ import { Client } from 'pg';
 
 const GUEST_CART_KEY = 'cafe-shop.guest-cart.v1';
 const PASSWORD = 'password123';
+// RUN 最長 20 字（13 位毫秒 + "-" + 最多 6 位亂數）。用它組出來的貨號、規格名稱要在 30 字以內、商品名稱 50 字以內（006 T1 的 VARCHAR 上限）
 const RUN = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-const STOCK4_VARIANT = `E2E 合併庫存 4 ${RUN}`;
+const STOCK4_VARIANT = `E2E 合併 4 ${RUN}`;
 
 type GuestLine = {
   variantId: number;
@@ -59,7 +60,7 @@ test.beforeAll(async () => {
     const v = await db.query<{ id: number }>(
       `INSERT INTO product_variants (product_id, name, sku, price, stock, sort_order, updated_at)
        VALUES ($1, $2, $3, 300, 4, 99, now()) RETURNING id`,
-      [house.rows[0].id, STOCK4_VARIANT, `E2E-MERGE-4-${RUN}`],
+      [house.rows[0].id, STOCK4_VARIANT, `E2E-MG4-${RUN}`],
     );
     return { productId: house.rows[0].id, variantId: v.rows[0].id };
   });
