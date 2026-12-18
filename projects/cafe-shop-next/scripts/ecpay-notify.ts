@@ -11,6 +11,7 @@
 //
 // 目標不是本機、或 ECPAY_MERCHANT_ID 不是測試商店 3002607 → 拒絕執行，不送出（checkNotifyTarget）。
 // 不印 HashKey／HashIV／CheckMacValue（security-checklist S12）。
+// 目標回 3xx 不跟著轉：印出狀態碼和 Location、exit 1（T22）。
 import 'dotenv/config';
 import { parseArgs } from 'node:util';
 import { randomInt } from 'node:crypto';
@@ -114,11 +115,16 @@ async function main() {
   console.log(`POST ${target}`);
   console.log(sent);
 
+  // 不跟著轉址（T22，T15-F6）：本機的埠如果是別的程式、而且轉到外部，簽好的通知不能被送出去
   const res = await fetch(target, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(fields).toString(),
+    redirect: 'manual',
   });
+  if (res.status >= 300 && res.status < 400) {
+    fail(`目標回了轉址 HTTP ${res.status}（Location：${res.headers.get('location') ?? '沒有'}），沒有跟著轉、通知沒有送到別的地方。確認本機的 dev server 有開在這個埠`);
+  }
   console.log(`回應：HTTP ${res.status} ${JSON.stringify(await res.text())}`);
 }
 

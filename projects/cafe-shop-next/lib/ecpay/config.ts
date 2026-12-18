@@ -19,8 +19,11 @@ const ENV_NAMES = {
   publicBaseUrl: 'PUBLIC_BASE_URL',
 } as const satisfies Record<keyof EcpayConfig, string>;
 
-/** 綠界測試環境付款網址的主機（/2856/）。 */
-const STAGE_HOST = 'payment-stage.ecpay.com.tw';
+/** 綠界正式環境付款網址的主機（plan §5.5）。 */
+const PRODUCTION_HOST = 'payment.ecpay.com.tw';
+
+/** 綠界測試商店的商店代號（/2856/）。 */
+export const ECPAY_TEST_MERCHANT_ID = '3002607';
 
 /** 讀綠界設定；空字串當作沒設。env 給測試注入用。 */
 export function getEcpayConfig(env: Record<string, string | undefined> = process.env): EcpayConfig {
@@ -40,11 +43,26 @@ export function getEcpayConfig(env: Record<string, string | undefined> = process
   };
 }
 
-/** 付款網址是不是綠界測試環境（R15）：比對整個主機名稱；不是網址 → false。 */
-export function isEcpayStage(config: Pick<EcpayConfig, 'cashierUrl'>): boolean {
+/**
+ * 是不是確定接上綠界正式環境（規格 v1.4 R15；plan §3.6；T19）。全部成立才是 true，其他一律 false：
+ * - 付款網址解得出來、`https`、沒有指定埠號（`:443` 也算指定）；
+ * - 主機去掉結尾的點之後剛好是 payment.ecpay.com.tw；
+ * - 商店代號有設、而且不是測試商店 3002607。
+ * 取代 v1.3 的 isEcpayStage（「確定是測試網址才關」：網址沒設、打錯、結尾多一個點時開關是開的，T15-F3）。
+ */
+export function isEcpayProduction(config: { cashierUrl?: string; merchantId?: string }): boolean {
+  const { cashierUrl, merchantId } = config;
+  if (!merchantId || merchantId === ECPAY_TEST_MERCHANT_ID) return false;
+  if (!cashierUrl) return false;
+  let url: URL;
   try {
-    return new URL(config.cashierUrl).hostname === STAGE_HOST;
+    url = new URL(cashierUrl);
   } catch {
     return false;
   }
+  if (url.protocol !== 'https:' || url.port !== '') return false;
+  // URL 會把 https 的 :443 正規化成空字串，所以再看原本的字串：主機後面不能有 `:`（不能帶埠號）
+  const authority = cashierUrl.trim().replace(/^https:\/\//i, '').split(/[/?#\\]/)[0];
+  if (authority.slice(authority.lastIndexOf('@') + 1).includes(':')) return false;
+  return url.hostname.replace(/\.$/, '') === PRODUCTION_HOST;
 }

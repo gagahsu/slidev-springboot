@@ -1,14 +1,16 @@
-// 005 T5 接綠界測試環境的正式網站不開放結帳（規格 R15、AC-20；004-orders R14、AC-20；plan §3.6）。
-// 用付款網址判斷，不另外加開關：正式網站「接測試環境」本身就是不能收錢的狀態。
+// 005 T5 正式網站在確定接上綠界正式環境之前不開放結帳（規格 R15、AC-20；004-orders R14、AC-20；plan §3.6）。
+// 用付款網址和商店代號判斷，不另外加開關：正式網站「沒接上綠界正式環境」本身就是不能收錢的狀態。
+// T19（規格 v1.4）：production 只有確定接上正式環境（isEcpayProduction）才開，其他一律關。
 // 本機（沒有 VERCEL_ENV）、preview 都是開的。切換綠界正式環境的那一版規格會拿掉這個檔案。
 import { connection } from 'next/server';
-import { isEcpayStage } from '@/lib/ecpay/config';
+import { isEcpayProduction } from '@/lib/ecpay/config';
 import { PAYMENT_MESSAGES } from '@/lib/ecpay/messages';
 import { BizError } from '@/lib/http';
 
-/** 純函式：環境變數由呼叫端傳入。production 而且付款網址是綠界測試環境 → false。 */
-export function isCheckoutOpen(env: { vercelEnv?: string; cashierUrl?: string }): boolean {
-  return !(env.vercelEnv === 'production' && isEcpayStage({ cashierUrl: env.cashierUrl ?? '' }));
+/** 純函式：環境變數由呼叫端傳入。production 而且不是確定接上綠界正式環境 → false。 */
+export function isCheckoutOpen(env: { vercelEnv?: string; cashierUrl?: string; merchantId?: string }): boolean {
+  if (env.vercelEnv !== 'production') return true;
+  return isEcpayProduction({ cashierUrl: env.cashierUrl, merchantId: env.merchantId });
 }
 
 /**
@@ -19,7 +21,11 @@ export function isCheckoutOpen(env: { vercelEnv?: string; cashierUrl?: string })
  */
 export async function checkoutOpenAtRequest(): Promise<boolean> {
   await connection();
-  return isCheckoutOpen({ vercelEnv: process.env.VERCEL_ENV, cashierUrl: process.env.ECPAY_CASHIER_URL });
+  return isCheckoutOpen({
+    vercelEnv: process.env.VERCEL_ENV,
+    cashierUrl: process.env.ECPAY_CASHIER_URL,
+    merchantId: process.env.ECPAY_MERCHANT_ID,
+  });
 }
 
 /**
@@ -27,7 +33,7 @@ export async function checkoutOpenAtRequest(): Promise<boolean> {
  * 關閉時丟 BizError(503, 線上購物即將開放)。env 給測試注入用，平常讀 process.env（runtime 讀，不在 build 時固定）。
  */
 export function assertCheckoutOpen(env: Record<string, string | undefined> = process.env): void {
-  if (!isCheckoutOpen({ vercelEnv: env.VERCEL_ENV, cashierUrl: env.ECPAY_CASHIER_URL })) {
+  if (!isCheckoutOpen({ vercelEnv: env.VERCEL_ENV, cashierUrl: env.ECPAY_CASHIER_URL, merchantId: env.ECPAY_MERCHANT_ID })) {
     throw new BizError(503, PAYMENT_MESSAGES.checkoutClosed);
   }
 }

@@ -1,4 +1,4 @@
-// 首頁。005 R15、AC-20（004 R14）：接綠界測試環境的正式網站，頂端顯示「線上購物即將開放」（plan §3.6）。
+// 首頁。005 R15、AC-20（004 R14）：還沒確定接上綠界正式環境的正式網站，頂端顯示「線上購物即將開放」（plan §3.6）。
 // 開關要在請求時讀環境變數（checkoutOpenAtRequest 先 await connection()），所以放在 <Suspense> 裡，
 // 其餘內容留在靜態外殼。fallback 是空的：開放時什麼都不顯示，關閉時才補上這一行。
 import Image from "next/image";

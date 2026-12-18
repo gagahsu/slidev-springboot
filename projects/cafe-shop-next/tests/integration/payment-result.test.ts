@@ -4,11 +4,21 @@
 // 預期的網址直接寫規格的值，不引用常數。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/payments/ecpay/result/route';
-import type { EcpayParams } from '@/lib/ecpay/checkmac';
+import { computeCheckMacValue, type EcpayParams, verifyCheckMacValue } from '@/lib/ecpay/checkmac';
 import { signedNotify, toFormBody } from '../helpers/ecpay';
 import { prisma, resetDb } from './helpers/db';
 import { createCartProduct, createCartUser } from './helpers/cart-fixtures';
 import { createTestOrder, findOrder } from './helpers/order-fixtures';
+
+// T18：要確認 body 超過上限時「沒有算檢查碼」，把檢查碼的兩個函式包一層 vi.fn（行為照舊，只多記錄呼叫）
+vi.mock('@/lib/ecpay/checkmac', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ecpay/checkmac')>();
+  return {
+    ...actual,
+    computeCheckMacValue: vi.fn(actual.computeCheckMacValue),
+    verifyCheckMacValue: vi.fn(actual.verifyCheckMacValue),
+  };
+});
 
 const SITE = 'http://localhost:3000';
 const TRADE_NO = 'CS2612151430001234';
@@ -74,6 +84,77 @@ function goodResult(overrides: Partial<Record<string, string | undefined>> = {})
   return signedNotify({ MerchantTradeNo: TRADE_NO, TradeAmt: String(amount), ...overrides });
 }
 
+/** 沒有 Content-Length 的串流 body（分成 1KB 一塊送） */
+function resultStream(body: string) {
+  const bytes = new TextEncoder().encode(body);
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (let i = 0; i < bytes.length; i += 1024) controller.enqueue(bytes.slice(i, i + 1024));
+      controller.close();
+    },
+  });
+  return POST(
+    new Request(`${SITE}/api/payments/ecpay/result`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit),
+  );
+}
+
+/** 一筆簽好的回來資料，用 CustomField1 補到剛好 bytes 個位元組 */
+function signedBodyOfBytes(bytes: number): string {
+  const base = toFormBody(goodResult({ CustomField1: '' }));
+  const body = toFormBody(goodResult({ CustomField1: 'a'.repeat(bytes - Buffer.byteLength(base)) }));
+  expect(Buffer.byteLength(body)).toBe(bytes);
+  return body;
+}
+
+function clearMacCalls() {
+  vi.mocked(computeCheckMacValue).mockClear();
+  vi.mocked(verifyCheckMacValue).mockClear();
+}
+
+describe('POST /api/payments/ecpay/result body 上限 16KB（T18）', () => {
+  it('AC-17 body 超過 16KB（16385 bytes，有 Content-Length）→ 302 /orders；沒有算檢查碼、沒有查資料庫', async () => {
+    const body = signedBodyOfBytes(16385); // 簽好的：沒有上限的話會轉到結果頁
+    const before = await snapshot();
+    clearMacCalls();
+    const spies = spyDb();
+
+    const res = await POST(
+      new Request(`${SITE}/api/payments/ecpay/result`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': String(Buffer.byteLength(body)) },
+        body,
+      }),
+    );
+    expectRedirect(res, '/orders');
+
+    expect(verifyCheckMacValue).not.toHaveBeenCalled();
+    expect(computeCheckMacValue).not.toHaveBeenCalled();
+    for (const s of spies) expect(s).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('AC-17 body 超過 16KB、沒有 Content-Length（串流）→ 302 /orders；沒有算檢查碼、沒有查資料庫', async () => {
+    const body = signedBodyOfBytes(20000);
+    clearMacCalls();
+    const spies = spyDb();
+
+    expectRedirect(await resultStream(body), '/orders');
+
+    expect(verifyCheckMacValue).not.toHaveBeenCalled();
+    for (const s of spies) expect(s).not.toHaveBeenCalled();
+  });
+
+  it('AC-17 body 剛好 16384 bytes → 照常轉到結果頁', async () => {
+    expectRedirect(await resultStream(signedBodyOfBytes(16384)), `/orders/${orderNo}/result`);
+  });
+});
+
 describe('POST /api/payments/ecpay/result', () => {
   it('AC-17 檢查碼正確 → 302 /orders/{orderNo}/result；付款和訂單都沒變', async () => {
     const before = await snapshot();
@@ -121,6 +202,18 @@ describe('POST /api/payments/ecpay/result', () => {
 
     expectRedirect(await result(toFormBody(goodResult({ MerchantTradeNo: 'CS2612151430009999' }))), '/orders');
 
+    expect(await snapshot()).toEqual(before);
+  });
+
+  // T21（規格 v1.4 §3 第 4 步）：只有共用公開測試金鑰的別家商店才簽得出來，一樣要擋
+  it('AC-17 檢查碼正確但 MerchantID 不是本店（用測試金鑰簽）→ 302 /orders；沒有查資料庫、什麼都不改', async () => {
+    const before = await snapshot();
+    const spies = spyDb();
+
+    expectRedirect(await result(toFormBody(goodResult({ MerchantID: '2000132' }))), '/orders');
+
+    for (const s of spies) expect(s).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
     expect(await snapshot()).toEqual(before);
   });
 

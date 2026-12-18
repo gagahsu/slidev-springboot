@@ -184,3 +184,8 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - rd006b-2（--continue，$1.983 累計 → $1.216、38 turns）：T3 當驗收、改壞看紅燈：拿掉 runAdminAction → 6 失敗（「權限檢查拿到的是 ZodError 而不是 403」）；拿掉 P2002 → 4 失敗（500）。tamper 改中間字元；auth-token.test.ts 的 tamper「本來就是換中間字元，而且用固定的時間，不用改」。e2e 002 AC-08 getByRole('alert') 數到 Next 的路由播報器。又卡：003 e2e 2 個 `value too long for type character varying(30)` — T1 migration 把貨號限 30 字，「T1 當時只跑了 test:db，沒跑 e2e」。自己裝了 playwright chromium-headless-shell。
 - rd006b-3（$0.354）：「上次我只算了貨號，漏了規格名稱，是我的疏失」，把所有用 RUN 的欄位算一遍，又找到兩個規格名稱 31 字（含 005 payment.spec）。我加規則寫進已決定：「改到資料表欄位長度、型別的任務，打勾前要跑完整的 npm run e2e」。
 - rd006b-4（$0.249）：同原因直接改的授權；T3 打勾，npm test 466、test:db 379、e2e 54、build 過。T3 這一段合計約 $2.59。
+
+## 2026-12-18 重做（子代理，不是 claude -p；**沒有 claude -p 實錄和花費數字**，週六由 Claude Code 驗收時補）
+- 環境限制：任務環境的 claude CLI 沒登入、沒有 Playwright 瀏覽器（e2e 跑不了）。Samson 決定：這裡先寫程式，驗收（claude -p 實錄、完整 e2e）交給 12/19 額度重置後的 Claude Code 對話。
+- 005 決定（子代理照 replay-2026-12-16.md 原文）：commit 77a6e6e。005 spec v1.4、004 v1.5、plan、tasks「已決定」。子代理提醒：照 specs/README 應算大版本（照決定維持 v1.4／v1.5）；openapi 的 notify／result 說明還沒提 16KB（決定只允許改 503 描述）。
+- 005 T18 599fc19、T19 ff1bf75（契約 1.6.1）、T20 17e080b、T21 308a7ed、T22 9bbc882、T23 bc64536。最後 npm test 467、test:db 380、tsc 無錯、contract:check 過。T19 改了兩個「正式網址 → 開」測試，補非 3002607 的商店代號 3999999（規格 v1.4 條件變了）。這幾個任務沒動到畫面，沒有 e2e。

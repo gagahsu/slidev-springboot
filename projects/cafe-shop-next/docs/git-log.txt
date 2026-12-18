@@ -93,3 +93,10 @@ baeccb0 feat(005-ecpay): next-task run 4（人工檢查後 commit）
 de60f92 feat(006-admin): next-task run 1（人工檢查後 commit）
 63cda5d feat(006-admin): next-task run 2（人工檢查後 commit）
 55e3187 feat(006-admin): next-task run 3（人工檢查後 commit）
+77a6e6e docs(005-ecpay): T15 審查後的決定（spec v1.4、004 v1.5、S5 例外）（子代理重跑）
+599fc19 feat(005-ecpay): T18 notify、result 限制 body 16KB [AC-14, AC-17]（子代理重跑，人工檢查後 commit）
+ff1bf75 feat(005-ecpay): T19 結帳開關改成確定接上綠界正式環境才開、契約 1.6.1 [AC-20, R15, 004 R14]（子代理重跑，人工檢查後 commit）
+17e080b feat(005-ecpay): T20 表單解析擋 __proto__ [R3]（子代理重跑，人工檢查後 commit）
+308a7ed feat(005-ecpay): T21 result 也核對 MerchantID [AC-17]（子代理重跑，人工檢查後 commit）
+9bbc882 feat(005-ecpay): T22 模擬通知指令不跟著轉址 [R14, AC-21]（子代理重跑，人工檢查後 commit）
+bc64536 feat(005-ecpay): T23 S5 已知例外補上公開測試金鑰的文件 [S5]（子代理重跑，人工檢查後 commit）

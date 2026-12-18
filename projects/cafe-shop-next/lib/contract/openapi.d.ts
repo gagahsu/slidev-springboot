@@ -1010,7 +1010,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description 正式網站還接著綠界測試環境，不開放結帳（004-orders R14、005-ecpay R15） */
+        /** @description 正式網站（production 部署）還沒確定接上綠界正式環境，不開放結帳（004-orders R14、005-ecpay R15）。只有付款網址是 https、沒有埠號、主機（去掉結尾的點）剛好是 payment.ecpay.com.tw，而且商店代號有設、不是測試商店 3002607 才開放；其他情況（沒設、不是網址、綠界測試環境或別的主機、不是 https、帶埠號、商店代號沒設或是 3002607）一律回 503 */
         CheckoutClosed: {
             headers: {
                 [name: string]: unknown;

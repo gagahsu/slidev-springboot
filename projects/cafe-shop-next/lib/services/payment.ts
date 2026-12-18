@@ -240,7 +240,7 @@ const RESULT_FALLBACK = '/orders';
 
 /**
  * 付款後客人的瀏覽器回來（OrderResultURL；規格 §3 第 4 步、AC-17；plan §3.4）。回傳要 302 轉去的站內路徑。
- * 只讀不寫：付款結果只認 notify。表單（重複欄位當不符）→ 檢查碼 → 用 MerchantTradeNo 找付款紀錄 → 它的訂單編號。
+ * 只讀不寫：付款結果只認 notify。表單（重複欄位當不符）→ 檢查碼 → MerchantID 是本店 → 用 MerchantTradeNo 找付款紀錄 → 它的訂單編號。
  * 目的地只用資料庫查出來的 orderNo 組，body 裡的任何值都不會進到網址（不會變成任意轉址）。
  * 缺設定 → 轉 /orders、log 一行；資料庫錯誤丟出去，由 route 轉 /orders。
  */
@@ -257,6 +257,8 @@ export async function resolveResultRedirect(bodyText: string): Promise<string> {
   if (!params) return RESULT_FALLBACK;
   // 先驗檢查碼，再碰資料庫（constitution §4）；沒有 CheckMacValue、不是表單的 body 也在這裡擋下
   if (!verifyCheckMacValue(params, config.hashKey, config.hashIV)) return RESULT_FALLBACK;
+  // MerchantID 也要是本店（規格 v1.4 §3 第 4 步、T21）：共用公開測試金鑰的別家商店也簽得出正確的檢查碼
+  if (params.MerchantID !== config.merchantId) return RESULT_FALLBACK;
 
   const merchantTradeNo = params.MerchantTradeNo;
   if (!merchantTradeNo) return RESULT_FALLBACK;

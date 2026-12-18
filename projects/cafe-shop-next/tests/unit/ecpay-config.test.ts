@@ -1,6 +1,6 @@
 // 005 T3 lib/ecpay/config.ts：綠界設定（規格 R8；plan §2）。
 import { describe, expect, it } from 'vitest';
-import { getEcpayConfig, isEcpayStage } from '@/lib/ecpay/config';
+import { getEcpayConfig, isEcpayProduction } from '@/lib/ecpay/config';
 
 // 每個值都不一樣、而且容易在錯誤訊息裡認出來（確認錯誤訊息不會印出值）
 const FULL_ENV = {
@@ -64,20 +64,43 @@ describe('getEcpayConfig', () => {
   });
 });
 
-describe('isEcpayStage', () => {
-  it('R15 payment-stage.ecpay.com.tw → true', () => {
-    expect(isEcpayStage({ cashierUrl: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5' })).toBe(true);
+// T19（規格 v1.4 R15）：取代 v1.3 的 isEcpayStage（「確定是測試網址才關」改成「確定是正式環境才開」）。
+describe('isEcpayProduction', () => {
+  const PROD_URL = 'https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5';
+  const PROD_MERCHANT = '3999999'; // 不是 3002607 就好，不是真的商店代號
+
+  it('R15 https + payment.ecpay.com.tw + 不是 3002607 的商店代號 → true', () => {
+    expect(isEcpayProduction({ cashierUrl: PROD_URL, merchantId: PROD_MERCHANT })).toBe(true);
+    expect(isEcpayProduction({ cashierUrl: 'https://PAYMENT.ecpay.com.tw/Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(true);
   });
 
-  it('R15 payment.ecpay.com.tw → false', () => {
-    expect(isEcpayStage({ cashierUrl: 'https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5' })).toBe(false);
+  it('R15 主機結尾多一個點，去掉後比對 → true', () => {
+    expect(isEcpayProduction({ cashierUrl: 'https://payment.ecpay.com.tw./Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(true);
   });
 
-  it('R15 主機名稱只是包含 stage 字樣 → false（比對整個主機名稱）', () => {
-    expect(isEcpayStage({ cashierUrl: 'https://payment-stage.ecpay.com.tw.evil.example/x' })).toBe(false);
+  it('R15 測試環境（含結尾多一個點）→ false', () => {
+    expect(isEcpayProduction({ cashierUrl: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(false);
+    expect(isEcpayProduction({ cashierUrl: 'https://payment-stage.ecpay.com.tw./Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(false);
   });
 
-  it('R15 不是網址 → false', () => {
-    expect(isEcpayStage({ cashierUrl: 'not a url' })).toBe(false);
+  it('R15 主機名稱只是包含正式主機的字樣 → false（比對整個主機名稱）', () => {
+    expect(isEcpayProduction({ cashierUrl: 'https://payment.ecpay.com.tw.evil.example/x', merchantId: PROD_MERCHANT })).toBe(false);
+  });
+
+  it('R15 不是網址、空字串 → false', () => {
+    expect(isEcpayProduction({ cashierUrl: 'not a url', merchantId: PROD_MERCHANT })).toBe(false);
+    expect(isEcpayProduction({ cashierUrl: '', merchantId: PROD_MERCHANT })).toBe(false);
+  });
+
+  it('R15 不是 https、帶埠號（含 :443）→ false', () => {
+    expect(isEcpayProduction({ cashierUrl: 'http://payment.ecpay.com.tw/Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(false);
+    expect(isEcpayProduction({ cashierUrl: 'https://payment.ecpay.com.tw:443/Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(false);
+    expect(isEcpayProduction({ cashierUrl: 'https://payment.ecpay.com.tw:8443/Cashier/AioCheckOut/V5', merchantId: PROD_MERCHANT })).toBe(false);
+  });
+
+  it('R15 商店代號是 3002607、沒設 → false', () => {
+    expect(isEcpayProduction({ cashierUrl: PROD_URL, merchantId: '3002607' })).toBe(false);
+    expect(isEcpayProduction({ cashierUrl: PROD_URL, merchantId: '' })).toBe(false);
+    expect(isEcpayProduction({ cashierUrl: PROD_URL, merchantId: undefined })).toBe(false);
   });
 });

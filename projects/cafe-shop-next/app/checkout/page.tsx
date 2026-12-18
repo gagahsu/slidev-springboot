@@ -5,7 +5,7 @@
 //   下單用按下「前往付款」那一刻的價格（R2），不另外比對。
 // - 收件資料：姓名、手機帶入會員資料（getCheckoutProfile，只回姓名、手機），地址空白（R12、AC-17）。
 // - 沒登入：轉到登入頁，登入後回到這裡（001 R11 的 next）。
-// - 結帳開關（005 R15、004 R14；005 plan §3.6）：接綠界測試環境的正式網站只顯示「線上購物即將開放」。
+// - 結帳開關（005 R15、004 R14；005 plan §3.6）：還沒確定接上綠界正式環境的正式網站只顯示「線上購物即將開放」。
 //   checkoutOpenAtRequest() 先 await connection() 才讀環境變數，在 <Suspense> 裡、不會在 build 時固定。
 import type { Metadata } from 'next';
 import Link from 'next/link';

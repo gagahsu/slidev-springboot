@@ -38,6 +38,29 @@ describe('parseFormBody', () => {
     expect(parseFormBody('RtnCode=1&RtnCode=1')).toBeNull();
   });
 
+  // T20（T15-F4）：用 {} 收欄位時，`__proto__` 會被當成設定原型而不是欄位，出現兩次也擋不到
+  it('R3 ① `__proto__` 出現兩次 → 拒絕（null），跟其他重複欄位一樣', () => {
+    expect(parseFormBody('a=1&__proto__=x&__proto__=y')).toBeNull();
+    expect(parseFormBody('__proto__=x&MerchantID=3002607&__proto__=x')).toBeNull();
+  });
+
+  it('R3 ① `__proto__` 出現一次 → 當成一般欄位解析出來', () => {
+    const params = parseFormBody('a=1&__proto__=x');
+    expect(params).not.toBeNull();
+    expect(Object.hasOwn(params!, '__proto__')).toBe(true);
+    expect(params!['__proto__']).toBe('x');
+    expect(params!.a).toBe('1');
+    expect(Object.keys(params!)).toEqual(['a', '__proto__']);
+  });
+
+  it('R3 ① 解析結果沒有原型：`constructor`、`toString` 這類名稱也只是一般欄位', () => {
+    const params = parseFormBody('constructor=c&toString=t&hasOwnProperty=h');
+    expect(params).not.toBeNull();
+    expect(Object.getPrototypeOf(params)).toBeNull();
+    expect(Object.keys(params!)).toEqual(['constructor', 'toString', 'hasOwnProperty']);
+    expect(parseFormBody('constructor=a&constructor=b')).toBeNull();
+  });
+
   it('R3 ① `+` 和 `%20` 都解成空白', () => {
     expect(parseFormBody('RtnMsg=a+b%20c')).toEqual({ RtnMsg: 'a b c' });
   });

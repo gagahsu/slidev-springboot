@@ -1,7 +1,7 @@
 # 005 綠界金流（測試環境）：技術計畫
 
-> 對應規格 **v1.3**（004-orders v1.4、006-admin v1.3）。規格寫「做什麼」，這份寫「怎麼做」。不可以違反 `specs/constitution.md`。
-> API 欄位以 `specs/contracts/openapi.yaml`（**1.6.0**）為準（`POST /api/orders/{orderNo}/payments/ecpay`、`POST /api/payments/ecpay/notify`、`POST /api/payments/ecpay/result`；`POST /api/orders` 的 503、`OrderDetail.lastPaymentStatus`）。
+> 對應規格 **v1.4**（004-orders v1.5、006-admin v1.3）。v1.4 的改動（T15 審查後的決定）見 tasks.md「已決定（2026-12-15，T15 審查後的決定）」和本文 §2、§3.4、§3.6、§4.1、§7、§8。規格寫「做什麼」，這份寫「怎麼做」。不可以違反 `specs/constitution.md`。
+> API 欄位以 `specs/contracts/openapi.yaml`（**1.6.0**；tasks T19 只改 503 的描述，升 1.6.1）為準（`POST /api/orders/{orderNo}/payments/ecpay`、`POST /api/payments/ecpay/notify`、`POST /api/payments/ecpay/result`；`POST /api/orders` 的 503、`OrderDetail.lastPaymentStatus`）。
 > 狀態：**定稿**（2026-12-15）。§9 的問題都已回答，決定見 §8；只剩 T-Q13（綠界付款頁的時間限制）等綠界客服回覆，不擋實作。
 > 綠界的規則全部來自綠界官方技術文件（2026-12-15 查閱，網址見 §10）。文件頁面**沒有標示更新日期**，上線前要再核對一次。
 
@@ -10,7 +10,7 @@
 檢查碼是一個**純函式**（`lib/ecpay/checkmac.ts`），**先寫測試、再寫程式**：第一個測試就是綠界官方文件的範例，結果要跟 AC-01 一模一樣（§3.1、§3.2）。
 付款通知（notify）是**任何人都能打**的公開 API：**在碰資料庫之前**先驗檢查碼，接著核對商店代號、找付款紀錄、判斷是否處理過、核對金額，最後在**一個交易**裡用條件式更新改付款和訂單。同一筆通知送兩次（綠界重送、網路重送、同時到達）靠「狀態還能被改才改」的條件式更新，只會處理一次（§4）。後台「照查詢結果更新」（006 R9）用**同一個函式**（§3.5）。
 瀏覽器回來的 `result` 驗檢查碼後只轉址、不改資料；結果頁看訂單狀態和最新一筆付款的狀態（R11、§3.4）。
-綠界打不到 `localhost`：單元、整合測試**不連綠界**（自己簽通知）；本機用「開發用模擬通知指令」或 Cloudflare Quick Tunnel；preview 不接綠界的通知（§5.4）；正式網站在接上綠界正式環境之前**不開放結帳**（R15、§3.6）。
+綠界打不到 `localhost`：單元、整合測試**不連綠界**（自己簽通知）；本機用「開發用模擬通知指令」或 Cloudflare Quick Tunnel；preview 不接綠界的通知（§5.4）；正式網站在確定接上綠界正式環境之前**不開放結帳**（R15、§3.6）。
 
 ## 2. 檔案
 | 層 | 檔案 | 做什麼 |
@@ -18,20 +18,21 @@
 | 資料庫 | 不新增 migration | `payments`（`merchant_trade_no` unique、`amount`、`status`、`ecpay_trade_no`、`rtn_code`、`rtn_msg`、`payment_type`、`payment_date`、`simulate_paid`、`raw_notify`、`notified_at`）在 `20261214182312_init` 就有了 |
 | 契約 | `lib/contract/openapi.d.ts` | 契約 1.6.0 之後重新產生：`npm run contract:types` |
 | 檢查碼 | `lib/ecpay/checkmac.ts` | 純函式：`ecpayUrlEncode(s)`、`computeCheckMacValue(params, hashKey, hashIV)`、`verifyCheckMacValue(params, hashKey, hashIV)`（§3.1）。不讀環境變數，金鑰由呼叫端傳入，測試才能用官方範例的金鑰 |
-| 設定 | `lib/ecpay/config.ts` | `getEcpayConfig()`：讀 `ECPAY_MERCHANT_ID`、`ECPAY_HASH_KEY`、`ECPAY_HASH_IV`、`ECPAY_CASHIER_URL`、`ECPAY_QUERY_URL`（新的）、`PUBLIC_BASE_URL`；缺任何一個就丟一般 Error（500、log 寫哪個沒設，不印值）。不用 `NEXT_PUBLIC_` 開頭（constitution §4、R8）。`isEcpayStage(config)`：付款網址的主機是 `payment-stage.ecpay.com.tw` |
-| 結帳開關 | `lib/ecpay/checkout-gate.ts` | `isCheckoutOpen(env)`：`VERCEL_ENV === 'production'` 而且接的是綠界測試環境 → `false`；其他 → `true`（R15、§3.6）。純函式，環境變數由呼叫端傳入。`assertCheckoutOpen()`：讀 `process.env` 呼叫上面那個，關閉時丟 `BizError(503, 線上購物即將開放)`，給兩支 route 在讀 body 之前呼叫 |
+| 設定 | `lib/ecpay/config.ts` | `getEcpayConfig()`：讀 `ECPAY_MERCHANT_ID`、`ECPAY_HASH_KEY`、`ECPAY_HASH_IV`、`ECPAY_CASHIER_URL`、`ECPAY_QUERY_URL`（新的）、`PUBLIC_BASE_URL`；缺任何一個就丟一般 Error（500、log 寫哪個沒設，不印值）。不用 `NEXT_PUBLIC_` 開頭（constitution §4、R8）。`isEcpayProduction({ cashierUrl, merchantId })`（v1.4，取代原本的 `isEcpayStage`）：確定接的是綠界正式環境才回 true（R15、§3.6）；測試商店代號常數 `ECPAY_TEST_MERCHANT_ID = '3002607'` |
+| 結帳開關 | `lib/ecpay/checkout-gate.ts` | `isCheckoutOpen(env)`：`VERCEL_ENV === 'production'` 而且**不是確定接上**綠界正式環境 → `false`；其他 → `true`（R15、§3.6）。純函式，環境變數由呼叫端傳入。`assertCheckoutOpen()`：讀 `process.env` 呼叫上面那個，關閉時丟 `BizError(503, 線上購物即將開放)`，給兩支 route 在讀 body 之前呼叫 |
 | 付款編號 | `lib/ecpay/trade-no.ts` | `newMerchantTradeNo(now, rand)`：`CS` + 台北時間 `yyMMddHHmmss` + `crypto.randomInt` 4 碼數字（R1）；時區算法沿用 `lib/orders/time.ts` |
 | 商品名稱 | `lib/ecpay/item-name.ts` | `buildItemName(items)`（R6、§3.3） |
 | 表單欄位 | `lib/ecpay/form.ts` | `buildCheckoutFields(...)`：組出送綠界的欄位並加上 `CheckMacValue`（§3.3） |
-| 通知解析 | `lib/ecpay/notify.ts` | 純函式：`parseFormBody(text)`（拒絕重複的欄位名稱）、`notifyFields`（zod）、`parsePaymentDate(s)`（台灣時間 → `Date`）；回應字串常數 `NOTIFY_OK`、`NOTIFY_MAC_ERROR`、`NOTIFY_FORMAT_ERROR`、`NOTIFY_NOT_FOUND`、`NOTIFY_AMOUNT_ERROR`、`NOTIFY_SYSTEM_ERROR`（規格「通知的回應」表） |
+| 讀 body | `lib/ecpay/body.ts`（新，v1.4） | `ECPAY_BODY_LIMIT = 16384`；`readBodyLimited(req, limit)`：`Content-Length` 超過上限就不讀（取消串流）回 `null`；沒寫或寫小了就邊讀邊算位元組，超過就停、回 `null`；沒超過才用 UTF-8 解成字串（規格 R3 ①、§3 第 4 步；T18） |
+| 通知解析 | `lib/ecpay/notify.ts` | 純函式：`parseFormBody(text)`（拒絕重複的欄位名稱；用 `Object.create(null)` 收欄位，`__proto__` 跟一般欄位一樣，出現兩次 → `null`，T20）、`notifyFields`（zod）、`parsePaymentDate(s)`（台灣時間 → `Date`）；回應字串常數 `NOTIFY_OK`、`NOTIFY_MAC_ERROR`、`NOTIFY_FORMAT_ERROR`、`NOTIFY_NOT_FOUND`、`NOTIFY_AMOUNT_ERROR`、`NOTIFY_SYSTEM_ERROR`（規格「通知的回應」表） |
 | 訊息 | `lib/ecpay/messages.ts` | `PAYMENT_MESSAGES`：規格錯誤訊息表的 409 三句、503 `線上購物即將開放`、結果頁四句（R11）、LINE 提示（R12）；`找不到這張訂單` 引用 `ORDER_MESSAGES` |
 | 型別 | `lib/types.ts` | `OrderDetail` 補 `lastPaymentStatus`（從 `lib/contract/openapi.d.ts` 取）；`CreatePaymentResult` |
 | service | `lib/services/payment.ts` | `createPayment(userId, orderNo, now)`（§3.3）、`handleNotify(bodyText, now)`（§4）、`applyPaymentResult(tx, payment, result, now)`（notify 和 006 共用，§4.2）、`resolveResultRedirect(bodyText)`（§3.4）、`queryTrade(merchantTradeNo, now)`、`applyQueryResult(paymentId, now)`（給 006 用，§3.5）。檔名跟 `docs/security-checklist.md` S7 一致 |
 | service | `lib/services/orders.ts` | `getOrder`、`createOrder`、`cancelByCustomer` 回傳的 `OrderDetail` 補 `lastPaymentStatus`（最新一筆付款，`createdAt desc, id desc`） |
 | API | `app/api/orders/[orderNo]/payments/ecpay/route.ts`（POST） | `requireUser(req)` → 結帳開關（503）→ `orderNoParam`（格式錯 → 404）→ `createPayment` → `ok({ action, fields })`，包在 `handle()` |
 | API | `app/api/orders/route.ts`（POST） | `requireUser` 之後、讀 body 之前呼叫 `assertCheckoutOpen()`（503） |
-| API | `app/api/payments/ecpay/notify/route.ts`（POST） | **不用** `requireUser`、**不用** `handle()`（回應是純文字，不是 `AppResponse`）：`await req.text()` → `handleNotify` → `new Response(字串, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })`（§4） |
-| API | `app/api/payments/ecpay/result/route.ts`（POST） | 不用登入：`await req.text()` → `resolveResultRedirect` → 302（§3.4） |
+| API | `app/api/payments/ecpay/notify/route.ts`（POST） | **不用** `requireUser`、**不用** `handle()`（回應是純文字，不是 `AppResponse`）：`readBodyLimited(req, ECPAY_BODY_LIMIT)`（超過上限 → `0|CheckMacValue Error`，不呼叫 `handleNotify`，T18）→ `handleNotify` → `new Response(字串, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })`（§4） |
+| API | `app/api/payments/ecpay/result/route.ts`（POST） | 不用登入：`readBodyLimited(req, ECPAY_BODY_LIMIT)`（超過上限 → 302 `/orders`，不呼叫 `resolveResultRedirect`，T18）→ `resolveResultRedirect` → 302（§3.4） |
 | 頁面 | `app/orders/[orderNo]/result/page.tsx`、`components/orders/PaymentResult.tsx`（client） | 付款結果頁（R11、§3.4） |
 | 頁面 | `components/orders/start-payment.ts` | 換成真的付款：`POST /api/orders/{orderNo}/payments/ecpay` → 建隱藏表單（欄位原封不動）→ `form.submit()`；失敗（網路、404、409、503）轉到訂單明細頁並帶訊息（004 plan §3.8） |
 | 頁面 | `app/orders/[orderNo]/page.tsx`、`components/orders/PayButton.tsx`（新） | 待付款訂單顯示「前往付款」和 LINE 提示（R12）；結帳關閉時不顯示（R15）；顯示 `startPayment` 帶回來的錯誤訊息 |
@@ -105,7 +106,7 @@ tasks.md 的 T1：先只寫測試（函式內容是 `throw new Error('not implem
 
 **其他單元測試**：欄位順序打亂結果相同；少一個欄位、改一個字元結果不同；`CheckMacValue` 本身不參與計算；空字串欄位有參與計算；收到的值是小寫也驗得過；不是 64 個十六進位字元 → false。
 
-測試寫死官方範例的 HashKey / HashIV：**已決定允許，只限 `tests/`**，檔案開頭註明「綠界文件公開範例，不是本專案的密鑰」；`docs/security-checklist.md` S5 已列為已知例外（T-Q8）。
+測試寫死官方範例的 HashKey / HashIV：**已決定允許，只限 `tests/`**，檔案開頭註明「綠界文件公開範例，不是本專案的密鑰」；`docs/security-checklist.md` S5 已列為已知例外（T-Q8）。v1.4（T23 (b)）：S5 的已知例外再加 `.env.example`、`docs/deploy.md`、這份 plan.md、`docs/security-checklist.md` 自己，前提是 R15 擋住測試商店，拿掉 R15 時要重看。
 
 ### 3.3 產生付款表單（`createPayment`，R1、R6、R7、R10、AC-09～AC-11、AC-16）
 ```
@@ -159,7 +160,8 @@ prisma.$transaction(async (tx) => {
 
 ### 3.4 瀏覽器回來（`result`）與結果頁（R11、AC-17、AC-18）
 - 綠界讓客人的瀏覽器 POST 到 `OrderResultURL`。這一步**不改任何資料**；付款結果只認 notify（`/2862/`）。
-- `resolveResultRedirect(bodyText)`：解析表單（重複欄位當不符）→ 驗檢查碼 → 用 `MerchantTradeNo` 找付款紀錄 → 302 到 `/orders/{orderNo}/result`；任何一步不符 → 302 到 `/orders`（T-Q5）。目的地**只用資料庫查出來的 `orderNo`** 組，不會變成任意轉址。設定沒填（缺環境變數）也轉 `/orders`，log 記錄。
+- route 先用 `readBodyLimited` 讀 body，超過 16KB → 302 `/orders`，不呼叫 service（規格 §3 第 4 步，T18）。
+- `resolveResultRedirect(bodyText)`：解析表單（重複欄位當不符）→ 驗檢查碼 → `MerchantID` 是本店（v1.4，T21）→ 用 `MerchantTradeNo` 找付款紀錄 → 302 到 `/orders/{orderNo}/result`；任何一步不符 → 302 到 `/orders`（T-Q5）。`MerchantID` 不符時**不查資料庫**。目的地**只用資料庫查出來的 `orderNo`** 組，不會變成任意轉址。設定沒填（缺環境變數）也轉 `/orders`，log 記錄。
 - 跨站 POST 不會帶 `SameSite=Lax` 的登入 cookie，所以這支不要求登入。302 之後瀏覽器用 GET 打結果頁，Lax cookie 在最上層的 GET 轉頁會送出，結果頁應該讀得到登入狀態。**沒實測**，T16 手動確認。
 - **結果頁**（R11）：Server Component 用 `getOrder(userId, orderNo)` 讀（不是自己的 → 404），交給 client 元件 `PaymentResult`：
   | 訂單 | `lastPaymentStatus` | 顯示 |
@@ -179,8 +181,9 @@ prisma.$transaction(async (tx) => {
 - 查詢是伺服器**往外**連綠界，本機也能用。
 - 自動測試不連綠界：`queryTrade` 的 HTTP 呼叫用注入的 `fetch`，測試給一個假的回應（用測試金鑰簽）。
 
-### 3.6 接綠界測試環境的正式網站不開放結帳（R15、AC-20；004-orders R14、AC-20）
-- `isCheckoutOpen({ vercelEnv: process.env.VERCEL_ENV, cashierUrl: process.env.ECPAY_CASHIER_URL })`：`vercelEnv === 'production'` 而且付款網址的主機是 `payment-stage.ecpay.com.tw` → 關閉。本機（沒有 `VERCEL_ENV`）、preview 都是開的。
+### 3.6 正式網站在確定接上綠界正式環境之前不開放結帳（R15、AC-20；004-orders R14、AC-20）
+- `isCheckoutOpen({ vercelEnv: process.env.VERCEL_ENV, cashierUrl: process.env.ECPAY_CASHIER_URL, merchantId: process.env.ECPAY_MERCHANT_ID })`：`vercelEnv !== 'production'` → 開（本機沒有 `VERCEL_ENV`、preview 都是開的）；`production` 只有 `isEcpayProduction` 是 true 才開。
+- `isEcpayProduction({ cashierUrl, merchantId })`（v1.4，T19；取代 v1.3 的「主機是 `payment-stage.ecpay.com.tw` 才關」）：`new URL(cashierUrl)` 解得出來、`protocol === 'https:'`、沒有指定埠號（寫 `:443` 也算指定，一律關；`URL` 會把 `:443` 正規化成空字串，所以要看原本的字串，主機後面不能有 `:`）、`hostname` 去掉結尾的點之後剛好是 `payment.ecpay.com.tw`；而且 `merchantId` 有設（不是空字串）、不是 `3002607`。其他一律 false（沒設、不是網址、別的主機、`payment-stage.ecpay.com.tw.`、`http`、帶埠號、商店代號沒設或是測試商店）。原因：v1.3 只在「確定是測試網址」時關，網址沒設、打錯、結尾多一個點時開關是開的（T15-F3）；正式網址配上測試商店代號也不能收錢。
 - 關閉時：`POST /api/orders`、`POST /api/orders/{orderNo}/payments/ecpay` 在 `requireUser` 之後、讀 body 之前回 503 `線上購物即將開放`（不建立訂單、不扣庫存）；首頁頂端顯示 `線上購物即將開放`；`CartView` 的「前往結帳」換成同一句；`/checkout` 只顯示這句；訂單明細不顯示「前往付款」。逛商品、購物車照常。
 - 用付款網址判斷，而不是另外一個開關：正式網站「接測試環境」本身就是不能收錢的狀態，兩件事綁在一起不會忘了關。切換正式環境的那一版規格會拿掉這條（規格「待釐清」）。
 - 頁面讀環境變數要在 runtime 讀（`cacheComponents: true` 下不能被 build 時預先產生成固定結果）；T11 做完看 `npm run build` 的輸出，並用 `VERCEL_ENV=production` 跑一次 `npm run start` 確認首頁有那句。
@@ -193,7 +196,7 @@ prisma.$transaction(async (tx) => {
 | # | 檢查 | 失敗時回 | 失敗時做什麼 |
 | - | ---- | ---- | ---- |
 | 0 | 只收 POST | Next 自動回 405 | — |
-| 1 | body 能解析成表單；**同一個欄位名稱不能出現兩次** | `0|CheckMacValue Error`（AC-14） | 什麼都不寫進資料庫；log 一行原因 |
+| 1 | body 不超過 16KB（16384 bytes，route 用 `readBodyLimited` 讀，T18）；能解析成表單；**同一個欄位名稱不能出現兩次**（含 `__proto__`，T20） | `0|CheckMacValue Error`（AC-14） | 什麼都不寫進資料庫；log 一行原因。超過上限時不算檢查碼、不呼叫 `handleNotify` |
 | 2 | 有 `CheckMacValue`，而且用**我們的** HashKey/HashIV 重算後相同（§3.1，timing-safe） | `0|CheckMacValue Error`（AC-03） | 同上。**這一步之前完全不碰資料庫** |
 | 3 | `MerchantID` 等於我們的商店代號 | `0|CheckMacValue Error`（AC-14，不透露原因） | 同上 |
 | 4 | 欄位格式（zod）：`MerchantTradeNo` 符合 `^CS\d{16}$`、`RtnCode`、`TradeAmt` 是整數、`SimulatePaid` 是 `0` 或 `1`（沒有這個欄位當 `0`） | `0|Format Error` | 同上 |
@@ -277,7 +280,7 @@ prisma.$transaction(async (tx) => {
 ### 5.2 本機開發
 **方式 A：模擬通知指令**（R14，不用通道，最常用）
 - `npm run ecpay:notify -- CS2612151430001234`（成功）、`-- … --fail`（`RtnCode=10100248`）、`-- … --pending`（`10300066`）、`-- … --simulate`（`SimulatePaid=1`）、`-- … --amount 1`（金額不符）、`-- … --bad-mac`（檢查碼錯）。
-- 從資料庫讀這筆付款的金額，用 `.env` 的 HashKey/HashIV 簽好，POST 到 `http://localhost:3000/api/payments/ecpay/notify`，印出回應。
+- 從資料庫讀這筆付款的金額，用 `.env` 的 HashKey/HashIV 簽好，POST 到 `http://localhost:3000/api/payments/ecpay/notify`，印出回應。`fetch` 用 `redirect: 'manual'`：收到 3xx 不跟著轉，印出狀態碼和 `Location` 後 exit 1（T22；本機 3000 埠如果是別的程式而且轉到外部，簽好的通知不會被送出去）。
 - 拒絕執行（AC-21）：目標網址的主機不是 `localhost`／`127.0.0.1`；`ECPAY_MERCHANT_ID` 不是測試商店 `3002607`。檢查寫成純函式 `checkNotifyTarget(url, merchantId)`，單元測試測它。
 - 一般流程：結帳 → 綠界測試付款頁 → 測試卡付款 → 瀏覽器回到 `localhost` 的結果頁（「付款確認中」，因為 notify 沒來）→ 跑指令 → 結果頁變「付款成功」。
 
@@ -306,7 +309,7 @@ prisma.$transaction(async (tx) => {
 
 ### 5.5 正式上線（已決定 C-Q6）
 - 這一版正式網站接綠界測試環境 → **不開放結帳**（R15、§3.6）。上線時確認：首頁有 `線上購物即將開放`、購物車沒有「前往結帳」、`POST /api/orders` 回 503。
-- 林店長 2026-12-15 開始申請綠界正式商店。申請下來之後**另開規格版本**，內容至少有：正式金鑰只設在 Vercel 的 Production 環境變數；`ECPAY_CASHIER_URL` 換成 `https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5`、`ECPAY_QUERY_URL` 換成 `https://payment.ecpay.com.tw/Cashier/QueryTradeInfo/V5`（換了網址，R15 的開關自動打開）；用林店長的卡付一筆小金額 → notify 收到 → 綠界後台人工退款；Vercel 的防火牆／機器人防護沒有擋 `postgate.ecpay.com.tw`；正式網址如果有轉址，`ReturnURL` 用最後的網址。申請流程和要多久**沒有查**。
+- 林店長 2026-12-15 開始申請綠界正式商店。申請下來之後**另開規格版本**，內容至少有：正式金鑰只設在 Vercel 的 Production 環境變數；`ECPAY_CASHIER_URL` 換成 `https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5`、`ECPAY_QUERY_URL` 換成 `https://payment.ecpay.com.tw/Cashier/QueryTradeInfo/V5`（換了網址、商店代號換成正式的，R15 的開關才會打開；只換其中一個還是關的）；用林店長的卡付一筆小金額 → notify 收到 → 綠界後台人工退款；Vercel 的防火牆／機器人防護沒有擋 `postgate.ecpay.com.tw`；正式網址如果有轉址，`ReturnURL` 用最後的網址。申請流程和要多久**沒有查**。
 
 ## 6. 測試計畫
 | AC | 測試檔 | 種類 |
@@ -317,8 +320,8 @@ prisma.$transaction(async (tx) => {
 | R1 | `tests/unit/ecpay-trade-no.test.ts` | 單元：`^CS\d{16}$`；台北 2026-12-14 23:59:59 / 2026-12-15 00:00:00（UTC 15:59:59 / 16:00:00）；亂數補零 |
 | AC-19、R6 | `tests/unit/ecpay-item-name.test.ts` | 單元：一般 → `#` 串起來；三項超過 400 位元組 → `第一項名稱 等 3 項`；剛好 400 位元組不改；中文按 3 位元組算；名稱含 `#`、`<`、`>`；第一項名稱 150 字截到 100 字 |
 | R13 | `tests/unit/ecpay-form.test.ts` | 單元：欄位齊全、`ChoosePayment=Credit`、`UnionPay=2`、`EncryptType=1`、`MerchantTradeDate` 台北時間、`CheckMacValue` 驗得過 |
-| R3 | `tests/unit/ecpay-notify.test.ts` | 單元：重複的欄位名稱 → 拒絕；zod 格式；`PaymentDate` 台灣時間 → UTC；沒有 `SimulatePaid` 當 `0` |
-| AC-20、R15 | `tests/unit/checkout-gate.test.ts` | 單元：production + 測試網址 → 關；production + 正式網址 → 開；preview、本機 → 開 |
+| R3 | `tests/unit/ecpay-notify.test.ts` | 單元：重複的欄位名稱 → 拒絕（含 `__proto__` 出現兩次，T20）；`__proto__` 出現一次 → 當成一般欄位；zod 格式；`PaymentDate` 台灣時間 → UTC；沒有 `SimulatePaid` 當 `0` |
+| AC-20、R15 | `tests/unit/checkout-gate.test.ts` | 單元：production + 測試網址 → 關；production + 沒設、不是網址、`payment-stage.ecpay.com.tw.`、`http`、帶埠號 → 關；production + 正式網址 + 商店代號 `3002607`／沒設 → 關；production + 正式網址（含結尾的點）+ 非 `3002607` 的商店代號 → 開；preview、本機 → 開（T19） |
 | 006 AC-08、006 R6 | `tests/unit/payment-warnings.test.ts` | 單元：已取消 + `PAID` → 第一句；兩筆 `PAID` → `收到 2 筆付款`；兩種都成立 → 兩句 |
 | AC-21 | `tests/unit/ecpay-notify-script.test.ts` | 單元：`checkNotifyTarget` 不是本機 → 拒絕；商店代號不是 3002607 → 拒絕；`http://localhost:3000` + 3002607 → 允許 |
 | AC-02 | `tests/integration/payment-notify.test.ts` | 資料庫：成功 → `1|OK`；付款 `PAID`、`ecpayTradeNo`；訂單 `PAID`、`paidAt` = `PaymentDate` |
@@ -330,7 +333,7 @@ prisma.$transaction(async (tx) => {
 | AC-08 | 同上 | 資料庫：訂單已取消 → 付款 `PAID`、訂單 `CANCELLED`；`console.warn` |
 | AC-12 | 同上 | 資料庫：`FAILED` → 真的成功 → `PAID`、訂單 `PAID`；`FAILED` → 模擬 → 不變 |
 | AC-13 | 同上 | 資料庫：`10300066` → `PENDING`、`rtnCode = 10300066`；訂單待付款；之後成功 → `PAID` |
-| AC-14 | 同上 | 資料庫：別的 `MerchantID`（用測試金鑰簽）、重複欄位名稱 → `0|CheckMacValue Error` |
+| AC-14 | 同上 | 資料庫：別的 `MerchantID`（用測試金鑰簽）、重複欄位名稱 → `0|CheckMacValue Error`；body 超過 16KB（`Content-Length` 超過、沒寫 `Content-Length`）→ 同一句，spy 確認沒有算檢查碼、沒有查資料庫（T18） |
 | AC-15 | 同上 | 資料庫：不存在的 `MerchantTradeNo` → `0|Payment Not Found` |
 | 格式、500 | 同上 | 資料庫：`TradeAmt=abc`（簽好的）→ `0|Format Error`；service 丟錯 → 500 `0|Error` |
 | AC-09 | `tests/integration/payment-create.test.ts` | 資料庫：呼叫兩次 → 兩筆、編號不同；`fields.CheckMacValue` 驗得過；`TotalAmount` = 總額；`expectContract` |
@@ -340,7 +343,7 @@ prisma.$transaction(async (tx) => {
 | AC-20 | 同上、`orders-create.test.ts` | 資料庫：`VERCEL_ENV=production` + 測試網址 → 兩支都 503 `線上購物即將開放`；沒有訂單、庫存不變；`expectContract` |
 | 撞號 | `payment-create.test.ts` | 資料庫：注入編號產生器讓前兩次撞號 → 第三次成功 |
 | 跟排程同時 | `tests/integration/payment-concurrency.test.ts` | 資料庫：產生付款表單和逾時取消同時 → 沒有「付款指向已取消訂單」；成功通知和逾時取消同時 → 要嘛 `PAID`、要嘛走 R5，庫存只加回一次 |
-| AC-17 | `tests/integration/payment-result.test.ts` | 資料庫：正確 → 302 `/orders/{orderNo}/result`；檢查碼錯、找不到、重複欄位 → 302 `/orders`；資料都沒變 |
+| AC-17 | `tests/integration/payment-result.test.ts` | 資料庫：正確 → 302 `/orders/{orderNo}/result`；檢查碼錯、找不到、重複欄位 → 302 `/orders`；資料都沒變；body 超過 16KB → 302 `/orders`、沒有算檢查碼、沒有查資料庫（T18）；別的 `MerchantID`（用測試金鑰簽）→ 302 `/orders`、沒有查資料庫（T21） |
 | R11 | `orders-get.test.ts` | 資料庫：沒有付款 → `lastPaymentStatus = null`；兩筆（先 `FAILED` 後 `PENDING`）→ `PENDING`；`expectContract` |
 | 006 AC-09、AC-10 | `tests/integration/payment-query.test.ts` | 資料庫（假的 `fetch`）：`TradeStatus=1`、金額相同 → `PAID`、訂單 `PAID`、再呼叫一次不重複；金額不同 → 錯誤訊息、沒變；檢查碼錯 → `查詢結果驗證失敗`；`TradeStatus=0` → 沒變 |
 | 004 AC-19 | `tests/e2e/orders.spec.ts` | Playwright：結帳按「前往付款」→ 攔截送往 `payment-stage.ecpay.com.tw` 的表單 POST（`page.route`），欄位有 `CheckMacValue`、`TotalAmount` 對 |
@@ -357,7 +360,7 @@ prisma.$transaction(async (tx) => {
 - **綠界付款頁的時間限制查不到**：ADR-001 已補註，等綠界客服回覆（T-Q13）。
 - **查詢訂單的回應格式查不到**（§3.5）：T14 先兩種都接，T16 收集原文，T17 確定。
 - **綠界文件沒有更新日期**，而且會改。切換正式環境的那一版再核對一次 §10 的頁面。
-- **R15 的開關**靠 `VERCEL_ENV` 和付款網址：如果 production 的 `ECPAY_CASHIER_URL` 填錯成別的測試網址（不是 `payment-stage.ecpay.com.tw`），開關會是開的。切換正式環境前，網址只有這兩個值可能，風險低。
+- （**已決定 2026-12-15，T19**）**R15 的開關**靠 `VERCEL_ENV`、付款網址和商店代號。v1.3 只有「付款網址確定是測試環境」才關，`ECPAY_CASHIER_URL` 沒設、打錯、結尾多一個點時開關會是開的（T15-F3）。v1.4 改成反過來：production 只有付款網址是 `https`、沒有埠號、主機去掉結尾的點後剛好是 `payment.ecpay.com.tw`，而且商店代號有設、不是 `3002607` 才開，其他一律關（規格 R15、AC-20；§3.6）。剩下的風險：有人把正式網址和正式商店代號都設好、但 HashKey/HashIV 還是測試那組 → 開關會開，綠界付款頁會回檢查碼錯誤，收不到錢但不會被假通知改成已付款（測試金鑰簽不出正式商店的通知）。
 
 ## 8. 已決定（2026-12-15）
 林店長決定（規格 005 升 v1.3、004 升 v1.4、006 升 v1.3、契約 1.6.0；006 新增的三句警告文字林店長看過同意）：
@@ -384,6 +387,14 @@ prisma.$transaction(async (tx) => {
 - **T-Q12**：`UnionPay=2`，不顯示銀聯（規格 R13）。
 - **T-Q13**：接案工程師寫信問綠界客服；回覆前照 R5 人工處理；ADR-001 已補註前提還沒有官方依據（規格「待釐清」）。
 - **T-Q14**：產生付款表單時 `FOR UPDATE` 鎖訂單（§3.3）。
+
+T15 安全審查後的決定（2026-12-15，接案工程師；規格 005 升 v1.4、004 升 v1.5；詳細見 tasks.md「已決定（2026-12-15，T15 審查後的決定）」）：
+- **T18**：notify、result 的 body 上限 16KB（16384 bytes），用位元組算；超過 → notify `0|CheckMacValue Error`、result 302 `/orders`（規格 R3 ①、「通知的回應」表、§3 第 4 步；§2、§3.4、§4.1）。
+- **T19**：R15 改成確定接上綠界正式環境才開（https、沒有埠號、主機去掉結尾的點後剛好是 `payment.ecpay.com.tw`、商店代號有設而且不是 `3002607`）；契約 503 的描述跟著改，升 1.6.1（規格 R15、AC-20；004 v1.5 R14；§3.6、§7）。
+- **T20**：`parseFormBody` 用 `Object.create(null)`；`__proto__` 出現兩次 → `null`，出現一次 → 一般欄位（§2、§4.1）。
+- **T21**：`result` 驗完檢查碼後核對 `MerchantID`，不符 → 302 `/orders`、不查資料庫（規格 §3 第 4 步、AC-17；§3.4）。
+- **T22**：模擬通知指令的 `fetch` 加 `redirect: 'manual'`，3xx 印出來、exit 1（§5.2）。
+- **T23**：(b) 綠界公開的測試金鑰可以出現在 `.env.example`、`docs/deploy.md`、這份 plan.md、`docs/security-checklist.md`，S5 已知例外補上，註明前提是 R15 擋住測試商店、拿掉 R15 時要重看（§3.2）。
 
 ## 9. 問題原文（2026-12-15 已回答，決定見 §8）
 

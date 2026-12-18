@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 轉角咖啡線上商店 API
-  version: 1.6.0
+  version: 1.6.1
   description: |
     畫面與 API 共同的契約。改這份檔案要寫原因（specs/README.md）。
     除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
@@ -12,6 +12,7 @@ info:
     1.4.0（2026-12-15，003-cart v1.4）：CartItem 加 available（R11）；Cart 的金額只算 available 的行；merge 的 items 必填、最多 50 行、加 400；DELETE /api/cart/items/{variantId} 加 404（規格編號不是正整數）。
     1.5.0（2026-12-15，004-orders v1.2、005-ecpay v1.2）：新增 GET /api/cron/expire-orders（Vercel Cron 每分鐘呼叫，用 CRON_SECRET 驗證，tag cron）；CheckoutRequest 補收件資料的檢查說明；statusLabel 列出五個中文；建立付款表單的 409 補「下單超過 30 分鐘」。
     1.6.0（2026-12-15，005-ecpay v1.3、004-orders v1.4、006-admin v1.3）：建立付款表單補 404（不是自己的訂單）和 409 的三句訊息；POST /api/orders 與建立付款表單補 503「線上購物即將開放」（接綠界測試環境的正式網站不開放結帳，004 R14、005 R15）；付款通知補各種 0|… 回應與 500；OrderDetail 加 lastPaymentStatus（客人看得到最新一筆付款的狀態，005 R11）。
+    1.6.1（2026-12-15，005-ecpay v1.4、004-orders v1.5；005 tasks T19）：503 CheckoutClosed 的描述改成跟 005 R15 新的說法一致（正式網站只有確定接上綠界正式環境才開放結帳）；只改描述，schema 不變。
     這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）用 Server Actions，不在這份契約，見 specs/006-admin/plan.md。
 servers:
   - url: http://localhost:3000
@@ -390,7 +391,7 @@ components:
 
   responses:
     CheckoutClosed:
-      description: 正式網站還接著綠界測試環境，不開放結帳（004-orders R14、005-ecpay R15）
+      description: 正式網站（production 部署）還沒確定接上綠界正式環境，不開放結帳（004-orders R14、005-ecpay R15）。只有付款網址是 https、沒有埠號、主機（去掉結尾的點）剛好是 payment.ecpay.com.tw，而且商店代號有設、不是測試商店 3002607 才開放；其他情況（沒設、不是網址、綠界測試環境或別的主機、不是 https、帶埠號、商店代號沒設或是 3002607）一律回 503
       content:
         application/json:
           schema:

@@ -6,12 +6,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/payments/ecpay/notify/route';
 import { POST as createPaymentRoute } from '@/app/api/orders/[orderNo]/payments/ecpay/route';
-import type { EcpayParams } from '@/lib/ecpay/checkmac';
+import { computeCheckMacValue, type EcpayParams, verifyCheckMacValue } from '@/lib/ecpay/checkmac';
 import { signedNotify, toFormBody } from '../helpers/ecpay';
 import { bearer } from './helpers/auth-fixtures';
 import { prisma, resetDb } from './helpers/db';
 import { createCartProduct, createCartUser } from './helpers/cart-fixtures';
 import { createTestOrder, findOrder } from './helpers/order-fixtures';
+
+// T18：要確認 body 超過上限時「沒有算檢查碼」，把檢查碼的兩個函式包一層 vi.fn（行為照舊，只多記錄呼叫）
+vi.mock('@/lib/ecpay/checkmac', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/ecpay/checkmac')>();
+  return {
+    ...actual,
+    computeCheckMacValue: vi.fn(actual.computeCheckMacValue),
+    verifyCheckMacValue: vi.fn(actual.verifyCheckMacValue),
+  };
+});
 
 const SITE = 'http://localhost:3000';
 const TRADE_NO = 'CS2612151430001234';
@@ -86,6 +96,95 @@ afterEach(() => {
 function goodNotify(overrides: Partial<Record<string, string | undefined>> = {}): EcpayParams {
   return signedNotify({ MerchantTradeNo: TRADE_NO, TradeAmt: String(amount), ...overrides });
 }
+
+/** 沒有 Content-Length 的串流 body（分成 1KB 一塊送） */
+function notifyStream(body: string) {
+  const bytes = new TextEncoder().encode(body);
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (let i = 0; i < bytes.length; i += 1024) controller.enqueue(bytes.slice(i, i + 1024));
+      controller.close();
+    },
+  });
+  return POST(
+    new Request(`${SITE}/api/payments/ecpay/notify`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit),
+  );
+}
+
+/** 一筆簽好的成功通知，用 CustomField1 補到剛好 bytes 個位元組（CustomField1 也參與檢查碼，簽完還是對的） */
+function signedBodyOfBytes(bytes: number): string {
+  const base = toFormBody(goodNotify({ CustomField1: '' }));
+  const body = toFormBody(goodNotify({ CustomField1: 'a'.repeat(bytes - Buffer.byteLength(base)) }));
+  expect(Buffer.byteLength(body)).toBe(bytes);
+  return body;
+}
+
+/** 呼叫 route 之前清掉檢查碼函式的呼叫紀錄（組 body 時簽名也會呼叫） */
+function clearMacCalls() {
+  vi.mocked(computeCheckMacValue).mockClear();
+  vi.mocked(verifyCheckMacValue).mockClear();
+}
+
+describe('POST /api/payments/ecpay/notify body 上限 16KB（T18）', () => {
+  it('AC-14 body 超過 16KB（16385 bytes，有 Content-Length）→ 0|CheckMacValue Error；沒有算檢查碼、沒有查資料庫、什麼都不改', async () => {
+    const body = signedBodyOfBytes(16385); // 簽好的成功通知：沒有上限的話會被當成付款成功
+    const before = await snapshot();
+    clearMacCalls();
+    const spies = spyDb();
+
+    const res = await POST(
+      new Request(`${SITE}/api/payments/ecpay/notify`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': String(Buffer.byteLength(body)) },
+        body,
+      }),
+    );
+    await expectReply(res, 200, '0|CheckMacValue Error');
+
+    expect(verifyCheckMacValue).not.toHaveBeenCalled();
+    expect(computeCheckMacValue).not.toHaveBeenCalled();
+    expectNoDb(spies);
+    vi.restoreAllMocks();
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('AC-14 body 超過 16KB、沒有 Content-Length（串流）→ 0|CheckMacValue Error；沒有算檢查碼、沒有查資料庫', async () => {
+    const body = signedBodyOfBytes(20000);
+    const before = await snapshot();
+    clearMacCalls();
+    const spies = spyDb();
+
+    await expectReply(await notifyStream(body), 200, '0|CheckMacValue Error');
+
+    expect(verifyCheckMacValue).not.toHaveBeenCalled();
+    expect(computeCheckMacValue).not.toHaveBeenCalled();
+    expectNoDb(spies);
+    vi.restoreAllMocks();
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('AC-14 用位元組算：中文 6000 字（18000 bytes）→ 0|CheckMacValue Error，沒有算檢查碼', async () => {
+    clearMacCalls();
+    const spies = spyDb();
+
+    await expectReply(await notify(`RtnMsg=${'咖'.repeat(6000)}`), 200, '0|CheckMacValue Error');
+
+    expect(verifyCheckMacValue).not.toHaveBeenCalled();
+    expectNoDb(spies);
+  });
+
+  it('R3 body 剛好 16384 bytes → 照常處理（1|OK、付款 PAID）', async () => {
+    await expectReply(await notifyStream(signedBodyOfBytes(16384)), 200, '1|OK');
+
+    const payment = await prisma.payment.findUniqueOrThrow({ where: { merchantTradeNo: TRADE_NO } });
+    expect(payment.status).toBe('PAID');
+  });
+});
 
 describe('POST /api/payments/ecpay/notify 檢查', () => {
   it('AC-03 金額被竄改、檢查碼沒重算 → 0|CheckMacValue Error；付款、訂單、raw_notify 都沒變，沒有查資料庫', async () => {

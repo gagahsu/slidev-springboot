@@ -1,7 +1,7 @@
 # 第一次部署（Vercel Pro + 雲端 PostgreSQL）
 
 > 給接案工程師照著做的清單。寫於 2026-12-15，對應 commit `21cc53e`（005-ecpay 做到 T2）。
-> 依據：`specs/constitution.md`、001-auth、004-orders（v1.4）、005-ecpay（v1.3）、004 plan §3.4、§5、005 plan §3.6、§5、Vercel 與 Prisma 官方文件（網址在最後一節）。
+> 依據：`specs/constitution.md`、001-auth、004-orders（v1.4；R14 的說法 v1.5 改過）、005-ecpay（v1.3；R15 的段落在 2026-12-18 依 v1.4 更新，005 tasks T19）、004 plan §3.4、§5、005 plan §3.6、§5、Vercel 與 Prisma 官方文件（網址在最後一節）。
 > **先看最後一節「還沒準備好上線的地方」**：裡面標「擋上線」的沒處理完，不要把 production 網址給客人。
 
 ## 0. 整體順序
@@ -158,10 +158,10 @@ Vercel 的規則（環境變數文件）：
 | `TEST_DATABASE_URL` | **不設** | **不設** | — | 只給本機 `npm run test:db`，那個資料庫會被清空。設錯就是清空正式資料 |
 | `JWT_SECRET` | **新產生**的亂數（下面的指令） | 另外**新產生**一組，跟 Production 不同 | Secret | 不能沿用本機 `.env` 的值。Production 和 Preview 不同，preview 簽出來的 token 才不能拿去登入正式網站。換掉它 = 所有人被登出 |
 | `CRON_SECRET` | **新產生**的亂數（至少 32 字元，程式少於 32 字元會回 500 不執行） | **不設**（004 plan T-Q5；preview 不跑排程，手動打只會回 500，是預期的） | Secret | Vercel Cron 會自動帶 `Authorization: Bearer <CRON_SECRET>`。改了要重新部署 |
-| `ECPAY_MERCHANT_ID` | `3002607`（綠界**測試**商店） | 同左 | Config | 這一版只接綠界測試環境（005 R15）。**不要**填林店長的正式商店代號 |
+| `ECPAY_MERCHANT_ID` | `3002607`（綠界**測試**商店） | 同左 | Config | 這一版只接綠界測試環境（005 R15）。**不要**填林店長的正式商店代號。R15 的開關也看它：production 的商店代號是 `3002607` 或沒設 → 不開放結帳（005 v1.4 R15） |
 | `ECPAY_HASH_KEY` | `pwFHCqoQZGmho4w6`（測試，公開的） | 同左 | Config | 正式商店的 HashKey 要等 005 另開規格版本才設，而且只設在 Production |
 | `ECPAY_HASH_IV` | `EkRm7iFT261dpevs`（測試，公開的） | 同左 | Config | 同上 |
-| `ECPAY_CASHIER_URL` | `https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5` | 同左 | Config | **R15 的開關靠它**：production + 這個測試網址 → 不開放結帳。不要打錯成別的網址，打錯開關會是開的（005 plan §7） |
+| `ECPAY_CASHIER_URL` | `https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5` | 同左 | Config | **R15 的開關看它和 `ECPAY_MERCHANT_ID`**（005 v1.4 R15、plan §3.6）：production 只有這個網址是 `https`、不帶埠號、主機（去掉結尾的點）剛好是 `payment.ecpay.com.tw`，而且商店代號有設、不是 `3002607` 才開放結帳；其他一律關。這一版填測試網址 → 不開放結帳；沒設、打錯也是關的（v1.3 時打錯會開，T19 已改） |
 | `ECPAY_QUERY_URL` | （`.env.example` 還沒有；005 T3 會加） | | Config | 005 T3 完成後照 005 plan §2 補設。值等 T3 寫進 `.env.example` 再抄，這份文件不猜 |
 | `PUBLIC_BASE_URL` | 正式網址，`https://` 開頭、**不要結尾的 `/`**，而且是**不會再轉址的那個網域**（有 www 就用 www） | 規格沒定（最後一節 N6）；目前程式還沒有讀它 | Config | 綠界的 `ReturnURL`、`OrderResultURL` 用它組（005 plan §3.3） |
 | `SEED_ADMIN_EMAIL` | **不設** | **不設** | — | 只在 §2.4 的指令裡帶 |
@@ -203,7 +203,7 @@ Vercel 的規則（Cron Jobs 文件，2026-12-15 查）：
 
 | 來源 | 規則 | 上線時要確認什麼 |
 | ---- | ---- | ---- |
-| 005 R15、004 R14、AC-20 | 正式網站（production 部署）的付款網址是綠界測試環境時**不開放結帳**：首頁顯示 `線上購物即將開放`；購物車頁不顯示「前往結帳」、改顯示同一句；結帳頁只顯示這句；訂單頁不顯示「前往付款」；`POST /api/orders` 和產生付款表單回 503 `線上購物即將開放`，不建立訂單、不扣庫存。逛商品、購物車照常；preview、本機不受影響 | **程式還沒做**（005 T11，最後一節 B1）。做完後照 §6 檢查 |
+| 005 R15、004 R14、AC-20 | 正式網站（production 部署）在**確定接上綠界正式環境之前不開放結帳**（005 v1.4 R15：付款網址是 `https`、不帶埠號、主機去掉結尾的點後剛好是 `payment.ecpay.com.tw`，而且商店代號有設、不是 `3002607` 才開，其他一律關；這一版接測試環境，所以是關的）：首頁顯示 `線上購物即將開放`；購物車頁不顯示「前往結帳」、改顯示同一句；結帳頁只顯示這句；訂單頁不顯示「前往付款」；`POST /api/orders` 和產生付款表單回 503 `線上購物即將開放`，不建立訂單、不扣庫存。逛商品、購物車照常；preview、本機不受影響 | **程式還沒做**（005 T11，最後一節 B1）。做完後照 §6 檢查 |
 | 005 R14、AC-21 | 模擬付款通知是本機指令 `npm run ecpay:notify`，不是 API、不會部署；目標不是本機、商店不是測試商店時拒絕執行 | 部署後確認網站上沒有任何模擬付款的 API 或按鈕 |
 | 005 §範圍、待釐清 | 這一版只接綠界測試環境；切換正式環境要**另開規格版本**（正式金鑰只設在 Production、換網址、實際付一筆再退款），同時拿掉 R15 和 004 R14 | 不要自己把 Production 的 `ECPAY_*` 換成正式值 |
 | 005 plan §5.4 | preview 不接綠界通知（被部署保護擋下是預期的） | 不在 preview 開保護例外、不把 bypass 密鑰放進網址 |

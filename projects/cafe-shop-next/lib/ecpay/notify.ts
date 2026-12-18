@@ -22,9 +22,11 @@ export const NOTIFY_SYSTEM_ERROR = '0|Error';
  * R3 ①：application/x-www-form-urlencoded → 欄位。`+` 和 `%20` 都是空白（URLSearchParams 的規則）。
  * 同一個欄位名稱出現兩次 → null（plan §4.1：算檢查碼取一個、處理取另一個就能繞過，直接拒絕）。
  * 不是表單的 body（例如 JSON）也會被解析成奇怪的欄位，第 ② 步沒有 CheckMacValue 就會擋下。
+ * 用沒有原型的物件收欄位（T20，T15-F4）：用 {} 時 `__proto__=x` 會被當成設定原型而不是欄位，
+ * 出現兩次也擋不到；現在 `__proto__` 跟一般欄位一樣，出現一次就是一個欄位，出現兩次 → null。
  */
 export function parseFormBody(text: string): EcpayParams | null {
-  const params: EcpayParams = {};
+  const params = Object.create(null) as EcpayParams;
   for (const [key, value] of new URLSearchParams(text)) {
     if (Object.hasOwn(params, key)) return null;
     params[key] = value;
