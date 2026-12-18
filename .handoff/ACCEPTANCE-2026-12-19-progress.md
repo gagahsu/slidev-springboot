@@ -31,3 +31,12 @@
   run 2 = T7（$2.226、63 turns、556s，npm test 508、test:db 516、**完整 e2e 58**）。bundle 已含這兩個 commit（`dc7a494`、`68e399c`）。
   run 3 = T12（$1.647、43 turns、308s，只寫測試、程式沒改；**完整 e2e 62**，突變拿掉 `requireAdminPage` 2 個失敗）。loop 合計 $6.908，
   三次都沒停下來問。原始輸出 rd006d-1～3 已放進 runs.tar.gz，摘要在 docs/ai-runs.md。cafe-shop HEAD `b2f7656`，006 只剩 T13（手動）、T14。
+- **T14 安全審查**（rd006e-1，$1.737）：沒有高、中；低 → T15～T18（程式沒改），我抽查 T15、T18 屬實。cafe-shop HEAD 見 `docs/git-log.txt`。
+  本次 `claude -p` 合計：acceptance $0.992 + T5 突變 $0.284 + loop $6.908 + T14 $1.737 = **$9.921**。
+
+## 下一個對話從這裡接（2026-12-19 結束時的狀態）
+- 006：T1–T12、T14 打勾；T13 手動（含 T17 的 Blob log 實測）；**T15、T18 可以直接 loop**；**T16 要先問 Samson 上限**（建議規格 50 個、搜尋 100 字）。
+- 問 Samson：ra006-1 的 10 項「規格沒寫但程式這樣做」、ACCEPTANCE-2026-12-18.md 末尾兩件未決定的事、T16 上限。
+- 第 11 集 `ADMIN_RESULTS`：素材都有了（T5 = rm006-t5、T12 = rd006d-3 的權限掃描與突變、T7 = rd006d-2 的 4000×3000 → 1600×1200）。可再加 T14 一頁。
+- 之後：`.handoff/cafe-shop-next-README.md` 最後一段與規格狀態表；第 15 集；pack-downloads、audit、site:build；刪 `.handoff/`。
+- 還原時記得：Playwright 瀏覽器 `PLAYWRIGHT_BROWSERS_PATH=$W/pw npx playwright install chromium-headless-shell`，跑 e2e／loop 前 export 同一個變數。
