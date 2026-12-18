@@ -1,11 +1,12 @@
-// 後台：訂單明細（規格 006 R4、R5、R6；plan §3.4、§3.8.1）。狀態、R6 的警告、明細、收件人、付款紀錄、出貨／改物流單號／完成／取消的按鈕。
-// 「向綠界查詢」在 T11 補上。
+// 後台：訂單明細（規格 006 R4、R5、R6、R9；plan §3.4、§3.8.1）。狀態、R6 的警告、明細、收件人、付款紀錄、出貨／改物流單號／完成／取消的按鈕。
+// 每一筆付款紀錄都有「向綠界查詢」（R9，006 T11）：查詢結果、「照查詢結果更新」、紅字在 components/admin/PaymentQuery.tsx。
 // 第一行 requireAdminPage()：沒登入轉 /login?next=/admin、USER 看 403（AC-07）；不靠 layout。
 // instant = false：權限要在回應開始前決定，整頁在請求時算完；params 直接 await，不另外包 <Suspense>（plan §3.8.1）。
 // 訂單編號格式不對、找不到 → notFound()。
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { OrderActions } from '@/components/admin/OrderActions';
+import { PaymentQuery } from '@/components/admin/PaymentQuery';
 import { displayTime, money } from '@/components/orders/format';
 import { requireAdminPage } from '@/lib/auth';
 import { BizError } from '@/lib/http';
@@ -138,6 +139,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<'/admin
                 <th className="py-2 font-normal">模擬通知</th>
                 <th className="py-2 font-normal">付款時間</th>
                 <th className="py-2 font-normal">建立時間</th>
+                <th className="py-2 font-normal">向綠界查詢</th>
               </tr>
             </thead>
             <tbody>
@@ -152,6 +154,10 @@ export default async function AdminOrderDetailPage({ params }: PageProps<'/admin
                   <td className="py-2">{p.simulatePaid ? '是' : '否'}</td>
                   <td className="py-2">{time(p.paymentDate)}</td>
                   <td className="py-2">{displayTime(p.createdAt)}</td>
+                  <td className="py-2 align-top">
+                    {/* 付款狀態當 key：照查詢結果更新成功、refresh() 之後重設查詢結果 */}
+                    <PaymentQuery key={`${p.id}-${p.status}`} paymentId={p.id} />
+                  </td>
                 </tr>
               ))}
             </tbody>

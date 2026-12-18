@@ -195,3 +195,5 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - 006 T8 3f07a48（出貨、改單號、完成、取消；整合 23＋並行 7。紅燈 28 失敗 `Error: 還沒實作`。突變：出貨拿掉 status PAID → 5 失敗「第 1 輪: expected [ 'ok', 'ok' ] to have a length of 1 but got 2」；取消拿掉 FOR UPDATE → 1 失敗；改單號拿掉 status SHIPPED → 跑 20 輪的並行測試**抓不到**，另外加了固定鎖住順序的測試才抓到）。
 - 006 T9 5b0d87c（訂單列表、明細付款紀錄與警告、會員列表；20 個測試）。T10 135f18a（報表、營運摘要；13 個測試，突變 `paid_at < end` 改 `<=` → 2 失敗）。npm test 484、test:db 479、build 過。
 - 待決定（子代理列出，寫在 006 驗收紀錄）：會員列表含不含 ADMIN（R10 沒寫）；報表頁區間錯誤要不要回 HTTP 400（現在頁面 200＋訊息）；首頁 h1 維持「後台」（001 e2e 依賴）。
+- 006 T11 01088da（向綠界查詢、照查詢結果更新；20 個測試，假 fetch。突變：拿掉「已經是 PAID」檢查 → AC-09「expected [ …(2) ] to have a length of 1 but got 2」；拿掉 005 applyPaymentResult 的 status 條件 → 「第 1 輪: expected [ 200, 200 ] to deeply equal [ 200, 409 ]」）。npm test 486、test:db 499、build 過。
+- 驗收交接：`.handoff/ACCEPTANCE-2026-12-18.md`。

@@ -3,7 +3,7 @@
 2026-12-15 23:40 UTC 記錄。分支 `claude/sharp-curie-br0q51`（PR #1 那條，不要 merge／approve PR）。
 下一個對話先讀這份，再讀 `projects/cafe-shop-next/docs/ai-runs.md`（全部真實執行的紀錄 = facts-a.md）。
 
-> **2026-12-18 更新**：12/16 交接對話做完的 005 T18–T23、006 T3 沒有打包回來，已遺失。bundle 仍是 12/15 的狀態（005 T1–T15、006 T1–T2，T3 半成品）。重跑的決定原文在 `replay-2026-12-16.md`；那天的執行紀錄已補回 `projects/cafe-shop-next/docs/ai-runs.md` 最後一節。
+> **2026-12-18 更新**：先讀 `ACCEPTANCE-2026-12-18.md`（12/18 子代理重寫的程式要你驗收）。12/16 交接對話做完的 005 T18–T23、006 T3 沒有打包回來，已遺失。bundle 仍是 12/15 的狀態（005 T1–T15、006 T1–T2，T3 半成品）。重跑的決定原文在 `replay-2026-12-16.md`；那天的執行紀錄已補回 `projects/cafe-shop-next/docs/ai-runs.md` 最後一節。
 
 ## 規矩（沿用）
 - 投影片裡引用的 AI 輸出**一定要來自真的 `claude -p` 執行**，不能編；關鍵說法自己驗證（web-fetch、跑指令、突變測試）。

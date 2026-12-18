@@ -106,3 +106,4 @@ e6ce22f feat(006-admin): T5 改庫存（不跟下單互相蓋掉） [AC-07, AC-1
 3f07a48 feat(006-admin): T8 訂單：出貨、改物流單號、完成、取消 [AC-03..AC-05, AC-07, AC-16..AC-20, AC-31, AC-34, R4, R5]（子代理重跑，人工檢查後 commit）
 5b0d87c feat(006-admin): T9 訂單列表、訂單明細（付款紀錄、警告）、會員列表 [AC-08, AC-22, AC-35, AC-36, R6, R10]（子代理重跑，人工檢查後 commit）
 135f18a feat(006-admin): T10 報表與營運摘要 [AC-06, AC-23..AC-25, AC-37, R7, R8]（子代理重跑，人工檢查後 commit）
+01088da feat(006-admin): T11 向綠界查詢、照查詢結果更新 [AC-07, AC-09, AC-10, AC-21, AC-26..AC-30, R9]（子代理重跑，人工檢查後 commit）

@@ -113,6 +113,37 @@ export type AdminPayment = {
   paymentDate: string | null;
   createdAt: string;
 };
+/**
+ * 後台「向綠界查詢」的結果（006 R9；plan §3.4.5）。查詢不改任何資料。
+ * - result：檢查碼對、付款狀態是三種之一。canApply：綠界說已付款、我們是 PENDING／FAILED → 顯示「照查詢結果更新」；
+ *   mismatch：我們是 PAID、綠界說未付款或交易未成立 → 紅字 `綠界查無這筆付款，請到綠界後台確認`，沒有就是 null。
+ *   paymentDate 是台北本地時間（綠界沒給是 null）。
+ * - error：查詢失敗（驗證失敗、綠界拒絕、網路錯誤、看不懂）；只有訊息，**不帶狀態和金額**（AC-26）。
+ */
+export type AdminPaymentQuery =
+  | {
+      kind: 'result';
+      paymentId: number;
+      tradeStatus: 'UNPAID' | 'PAID' | 'NOT_ESTABLISHED';
+      tradeStatusLabel: '未付款' | '已付款' | '交易未成立';
+      amount: number | null;
+      tradeNo: string;
+      paymentDate: string | null;
+      canApply: boolean;
+      mismatch: string | null;
+    }
+  | { kind: 'error'; paymentId: number; message: string };
+/**
+ * 「照查詢結果更新」的結果（006 R9；plan §3.4.5）。已經是 PAID、金額不符是 409，不在這裡。
+ * - applied：付款改成 PAID（訂單照 005 R4、R5）。
+ * - not_paid：重新查詢的結果是未付款或交易未成立，資料沒改。005 applyQueryResult 的 not_paid 只帶付款狀態
+ *   （plan §3.4.5 的介面），所以這裡只有狀態，沒有金額、交易編號、付款時間。
+ * - error：重新查詢失敗，資料沒改；message 是 R9 的訊息。
+ */
+export type AdminPaymentApply =
+  | { kind: 'applied'; paymentId: number }
+  | { kind: 'not_paid'; paymentId: number; tradeStatus: 'UNPAID' | 'NOT_ESTABLISHED'; tradeStatusLabel: '未付款' | '交易未成立' }
+  | { kind: 'error'; paymentId: number; message: string };
 /** 後台訂單列表的一列（006 R10）；createdAt 是台北本地時間 */
 export type AdminOrderListItem = {
   orderNo: string;

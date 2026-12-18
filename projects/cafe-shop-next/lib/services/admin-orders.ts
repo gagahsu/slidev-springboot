@@ -13,17 +13,20 @@ import { prisma } from '@/lib/db';
 import { ADMIN_MESSAGES as M } from '@/lib/admin/messages';
 import { paymentWarnings } from '@/lib/ecpay/warnings';
 import { Prisma } from '@/lib/generated/prisma/client';
-import type { OrderStatus } from '@/lib/generated/prisma/enums';
+import type { OrderStatus, PaymentStatus } from '@/lib/generated/prisma/enums';
 import { BizError } from '@/lib/http';
 import { canChangeTo, STATUS_LABELS } from '@/lib/orders/status';
 import { toTaipeiLocalIso, toTaipeiLocalIsoOrNull } from '@/lib/orders/time';
 import { cancelOrderTx } from '@/lib/services/orders';
-import type { AdminOrderDetail, AdminOrderListItem, AdminPage } from '@/lib/types';
+import { QUERY_MESSAGES } from '@/lib/ecpay/messages';
+import { applyQueryResult, queryTrade, type QueryDeps, type QueryTradeResult } from '@/lib/services/payment';
+import type { AdminOrderDetail, AdminOrderListItem, AdminPage, AdminPaymentApply, AdminPaymentQuery } from '@/lib/types';
 import {
   ADMIN_PAGE_SIZE,
   type AdminOrderListQuery,
   type CancelOrderInput,
   type CompleteOrderInput,
+  type PaymentQueryInput,
   type ShipOrderInput,
   type UpdateTrackingNoInput,
 } from '@/lib/validation/admin';
@@ -260,4 +263,86 @@ export async function listAdminOrders(query: AdminOrderListQuery): Promise<Admin
     totalElements,
     totalPages: Math.ceil(totalElements / ADMIN_PAGE_SIZE),
   };
+}
+
+// ───────────── 向綠界查詢、照查詢結果更新（R9；006 T11；plan §3.4.5） ─────────────
+// 呼叫綠界、驗檢查碼、核對金額、只處理一次（條件式更新）都在 005 的 queryTrade／applyQueryResult（lib/services/payment.ts），
+// 這裡只負責：找付款（找不到 → 404）、把 005 回傳的結果種類換成畫面要的資料與 R9 的訊息。
+// queryTrade、applyQueryResult 本身不檢查權限：呼叫這兩個函式的 action 第一行是 runAdminAction（005 tasks T15-Q1）。
+// 查詢失敗（驗證失敗、綠界拒絕、網路錯誤、看不懂）不是請求的錯，是查詢的結果：回 200，data 是 { kind: 'error', message }，
+// 不帶狀態和金額（AC-26）。規格錯誤訊息表這一列的 code 是「—」，畫面照 R9 顯示訊息。
+
+/** 綠界的付款狀態 → 畫面上的中文（R9） */
+const QUERY_STATUS_LABELS = { UNPAID: '未付款', PAID: '已付款', NOT_ESTABLISHED: '交易未成立' } as const;
+
+/** 我們這裡可以「照查詢結果更新」的付款狀態（R9：PENDING 或 FAILED，例如漏接通知） */
+const APPLICABLE: readonly PaymentStatus[] = ['PENDING', 'FAILED'];
+
+async function findPaymentForQuery(paymentId: number) {
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    select: { id: true, merchantTradeNo: true, status: true },
+  });
+  if (!payment) throw new BizError(404, M.paymentNotFound);
+  return payment;
+}
+
+/** 005 queryTrade 的結果 + 這筆付款在我們這裡的狀態 → 畫面要的資料（R9） */
+function toPaymentQuery(paymentId: number, ours: PaymentStatus, result: QueryTradeResult): AdminPaymentQuery {
+  if (result.kind !== 'ok') return { kind: 'error', paymentId, message: QUERY_MESSAGES[result.kind] };
+  return {
+    kind: 'result',
+    paymentId,
+    tradeStatus: result.tradeStatus,
+    tradeStatusLabel: QUERY_STATUS_LABELS[result.tradeStatus],
+    amount: result.amount,
+    tradeNo: result.tradeNo,
+    paymentDate: toTaipeiLocalIsoOrNull(result.paymentDate),
+    // 綠界說已付款、我們是 PENDING／FAILED → 顯示「照查詢結果更新」（金額在按下時才核對，AC-10）
+    canApply: result.tradeStatus === 'PAID' && APPLICABLE.includes(ours),
+    // AC-30：我們是 PAID、綠界說未付款或交易未成立 → 紅字，不改任何資料
+    mismatch: ours === 'PAID' && result.tradeStatus !== 'PAID' ? M.queryNotFoundAtEcpay : null,
+  };
+}
+
+/**
+ * 向綠界查詢一筆付款（R9、AC-26、AC-27、AC-29、AC-30）：**只讀，不改任何資料**。
+ * 找不到 → 404 找不到這筆付款（不呼叫綠界）。deps 只給測試注入 fetch；action 不傳，用全域的 fetch。
+ */
+export async function queryPayment(input: PaymentQueryInput, now: Date = new Date(), deps: QueryDeps = {}): Promise<AdminPaymentQuery> {
+  const payment = await findPaymentForQuery(input.paymentId);
+  const result = await queryTrade(payment.merchantTradeNo, now, deps);
+  return toPaymentQuery(payment.id, payment.status, result);
+}
+
+/**
+ * 照查詢結果更新（R9、AC-09、AC-10、AC-28、AC-30）：效果跟付款通知晚到一樣。
+ * - 找不到 → 404；已經是 PAID → 409 這筆付款已經是已付款，不用更新（**不呼叫綠界**）。
+ * - 否則 005 applyQueryResult：重新查一次 → 驗檢查碼 → 已付款 → 核對金額 → applyPaymentResult（條件式更新，只處理一次；訂單照 005 R4、R5）。
+ *   applied → 成功；already（同時有另一個請求或付款通知先改了）→ 同一句 409；amount_mismatch → 409；
+ *   not_paid → 不改，回這次重新查詢的付款狀態；查詢失敗 → 不改，回 R9 的訊息（跟「向綠界查詢」同一句）。
+ */
+export async function applyPaymentQuery(input: PaymentQueryInput, now: Date = new Date(), deps: QueryDeps = {}): Promise<AdminPaymentApply> {
+  const payment = await findPaymentForQuery(input.paymentId);
+  if (payment.status === 'PAID') throw new BizError(409, M.queryAlreadyPaid);
+
+  const outcome = await applyQueryResult(payment.id, now, deps);
+  switch (outcome.kind) {
+    case 'applied':
+      return { kind: 'applied', paymentId: payment.id };
+    case 'already':
+      throw new BizError(409, M.queryAlreadyPaid);
+    case 'amount_mismatch':
+      throw new BizError(409, M.queryAmountMismatch);
+    case 'not_paid':
+      // 重新查詢的結果不是「已付款」：不改，回這次的付款狀態（我們這裡不是 PAID，所以沒有按鈕、沒有紅字）
+      return {
+        kind: 'not_paid',
+        paymentId: payment.id,
+        tradeStatus: outcome.tradeStatus,
+        tradeStatusLabel: QUERY_STATUS_LABELS[outcome.tradeStatus],
+      };
+    default:
+      return { kind: 'error', paymentId: payment.id, message: QUERY_MESSAGES[outcome.kind] };
+  }
 }

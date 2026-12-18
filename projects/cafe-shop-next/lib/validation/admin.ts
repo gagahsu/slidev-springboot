@@ -367,6 +367,13 @@ export type UpdateTrackingNoInput = z.output<typeof updateTrackingNoInput>;
 export type CompleteOrderInput = z.output<typeof completeOrderInput>;
 export type CancelOrderInput = z.output<typeof cancelOrderInput>;
 
+// ───────────── 向綠界查詢、照查詢結果更新（R9；006 T11；plan §3.4.5、§3.7.2） ─────────────
+// 兩個 action 都**只收付款編號**（隱藏欄位 paymentId）：畫面上的查詢結果不送回來，「照查詢結果更新」由伺服器重新查一次。
+// 其他欄位（狀態、金額）就算送來也被 z.object 丟掉。
+
+export const paymentQueryInput = z.object({ paymentId: entityId });
+export type PaymentQueryInput = z.output<typeof paymentQueryInput>;
+
 // ───────────── 後台列表的網址參數（R10；006 T9） ─────────────
 // 跟前台商品列表（lib/validation/catalog.ts）一樣「給錯不報錯」：網址參數只拿來整理，不合理的值回到預設，不丟錯誤。
 // page 從 0 開始（跟 ProductPage 一樣），畫面上顯示從 1 開始；每頁 20 筆（R10）。

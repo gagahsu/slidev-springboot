@@ -1,0 +1,58 @@
+# 驗收交接：12/18 子代理寫的程式（給 12/19 額度重置後的 Claude Code）
+
+2026-12-18 記錄。分支 `claude/sharp-curie-br0q51`（PR #1 那條，**不要 merge／approve PR、不要推 main**）。
+先讀 `HANDOFF.md`（還原工作區的方法），再讀這份。
+
+## 為什麼要驗收
+
+12/16 交接對話做完的 005 T18–T23、006 T3 沒打包回來，遺失了。12/18 在 Claude Duet 的任務環境重寫，但那裡：
+- `claude` CLI 沒登入 → **沒有 `claude -p` 實錄和花費數字**，程式是 Claude Code 子代理照 `/next-task` 的步驟寫的；
+- 沒有 Playwright 瀏覽器 → **完整 `npm run e2e` 一次都沒跑**。
+
+Samson 決定：那邊先寫程式，驗收（實錄、e2e）交給你。每個任務的紅燈、綠燈、突變原文都寫在各規格 `tasks.md` 的驗收紀錄，摘要在 `projects/cafe-shop-next/docs/ai-runs.md` 最後兩節。
+
+## 目前狀態（bundle `.handoff/cafe-shop-next.bundle` = cafe-shop 的完整 git 歷史）
+
+| 規格 | 任務 | commit（cafe-shop repo） | 備註 |
+| --- | --- | --- | --- |
+| 005 | 決定寫進文件（spec v1.4、004 v1.5） | 77a6e6e | 子代理提醒：照 specs/README 應算大版本；openapi 的 notify／result 說明還沒提 16KB |
+| 005 | T18–T23 | 599fc19、ff1bf75、17e080b、308a7ed、9bbc882、bc64536 | 契約 1.6.1；沒動畫面，沒有 e2e |
+| 006 | T3（驗收上一輪 55e3187 的程式） | 482ae4d | 001 tamper 改中間字元；003／005 e2e 測試資料縮短（**要跑 e2e 確認**） |
+| 006 | T4、T5 | eda7e8e、e6ce22f | T5 並行測試＋突變 |
+| 006 | T8、T9、T10 | 3f07a48、5b0d87c、135f18a | |
+| 006 | T11 | 01088da | 假 fetch，沒連綠界 |
+| 006 | **T6、T7、T12** | — | 沒做：T6 要 `npm install @vercel/blob`，等 Samson 同意 |
+| 006 | T13（手動）、T14（安全審查） | — | T14 留給你做（security-reviewer） |
+
+最後一次（T11 後）：`npm test` 486、`npm run test:db` 499、`tsc` 無錯、`npm run build` 過。新路由要先 `npx next typegen` tsc 才會過。
+
+## 你要做的事
+
+1. 還原工作區（HANDOFF.md 的步驟；這次 Postgres、`.env` 也照那裡）。另外裝 Playwright 瀏覽器：`npx playwright install chromium-headless-shell`。
+2. **先全部跑一次**：`npm test`、`npm run test:db`、`npx prisma db seed`、`npm run e2e`（完整）、`npm run build`。
+   - 已知風險：006 T1 把貨號、規格名稱限 30 字，T3 縮短了 cart-member、cart-merge、payment 的 e2e 資料。如果還有同原因失敗：**只改測試資料、不改預期值**（已決定的規則），列在回報。
+3. 如果 Samson 同意裝 `@vercel/blob`，用 loop 跑 T6、T7、T12（`bash loopj.sh 006-admin 3 <前綴>`），這三個是**真的 `claude -p` 實錄**。T12 要等 T6／T7，因為它掃描每個後台 action（含上傳圖片）。
+4. **補 `claude -p` 實錄**（給投影片用）。投影片要引用的 AI 輸出一定要來自真的執行，所以至少：
+   - `/acceptance 006-admin`（review-clone，只給 Read/Grep/Glob/npm test，照 ch13 的做法），對照 spec 檢查 T3–T5、T8–T11；
+   - 第 11 集 `ADMIN_RESULTS` 要的三段：改庫存並行（T5）、權限掃描（T12）、1 MB→縮圖（T7）。T5 若要真實錄影／引用，用 `claude -p` 在新的 clone 重做一次「拿掉 `stock: input.seenStock` → 看測試失敗」的突變並記錄；
+   - T14 安全審查（`security-reviewer`）。
+   - 花費照 HANDOFF.md 的規則記（`--continue` 是累計，要相減）。
+5. 把驗收紀錄裡「完整 e2e 未跑（2026-12-18 環境沒有瀏覽器），待補」逐一改成實際結果。
+
+## 打勾規則（已寫在 006 tasks.md「已決定」）
+
+- 改到資料表欄位長度、型別的任務，打勾前要跑完整 `npm run e2e`（T1、T3 適用，這次還沒跑）。
+- e2e 測試資料超過欄位長度造成的失敗：只改測試資料、不改預期值，直接改、在回報列出。
+- 驗收時發現 12/18 的任務有問題：取消打勾、寫進驗收紀錄，再照 next-task 修，不要只改預期值。
+
+## 子代理留下、要 Samson 決定的事（都在 006 驗收紀錄）
+
+- 會員列表要不要排除 ADMIN 帳號（R10 沒寫）。
+- 報表頁日期區間錯誤：現在頁面回 200＋訊息，規格錯誤表寫 400。
+- 向綠界查詢失敗時回什麼 code（現在 200＋`{ kind: 'error' }`）。
+- 「照查詢結果更新」重新查到未付款，只能回付款狀態，不能回金額等完整結果；要完整結果就得改 005 `applyQueryResult` 的回傳和測試。
+- T4 AC-34：51 字名稱經 action（zod）擋 → 400，service 不重複檢查。
+
+## 之後（驗收完）
+
+照 HANDOFF.md「收尾待辦」：第 11 集 ADMIN_RESULTS、第 15 集、README、CLAUDE.md、TODO、打包下載檔、audit、build，最後刪 `.handoff/`。每做完一段都要 `bash snap.sh`＋**重新打包 bundle**（`git -C <cafe-shop> bundle create <repo>/.handoff/cafe-shop-next.bundle --all`）再 commit、push，不要只留在容器裡。
