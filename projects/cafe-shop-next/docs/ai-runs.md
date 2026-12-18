@@ -197,3 +197,7 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - 待決定（子代理列出，寫在 006 驗收紀錄）：會員列表含不含 ADMIN（R10 沒寫）；報表頁區間錯誤要不要回 HTTP 400（現在頁面 200＋訊息）；首頁 h1 維持「後台」（001 e2e 依賴）。
 - 006 T11 01088da（向綠界查詢、照查詢結果更新；20 個測試，假 fetch。突變：拿掉「已經是 PAID」檢查 → AC-09「expected [ …(2) ] to have a length of 1 but got 2」；拿掉 005 applyPaymentResult 的 status 條件 → 「第 1 輪: expected [ 200, 200 ] to deeply equal [ 200, 409 ]」）。npm test 486、test:db 499、build 過。
 - 驗收交接：`.handoff/ACCEPTANCE-2026-12-18.md`。
+
+### 2026-12-18 規格 006 v2.1（三個小決定，手動，沒有 claude -p）
+- Samson 回「依照常見的網站設計去實作」。定案：會員列表只列 USER；向綠界查詢失敗回 502（原本 200 加 kind: 'error'）；報表日期錯誤維持頁面顯示、網頁回 200。
+- commit：043c8f9（規格 v2.1）、4908a80（程式和測試）。先改測試看到 4 個紅燈，改完 npm test 486、test:db 500 通過，build 通過。沒有 AI 執行紀錄，不能當投影片的實錄。

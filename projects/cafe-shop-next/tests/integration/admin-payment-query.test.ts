@@ -213,37 +213,37 @@ describe('向綠界查詢（R9：只讀，不改任何資料）', () => {
     expect(await snapshot()).toEqual(before);
   });
 
-  it('AC-26 查詢結果的檢查碼不對 → 查詢結果驗證失敗；回傳的資料沒有狀態和金額；資料不變', async () => {
+  it('AC-26 查詢結果的檢查碼不對 → 502 查詢結果驗證失敗；回傳的資料沒有狀態和金額；資料不變', async () => {
     const { paymentId } = await seed('PENDING', 'PENDING_PAYMENT');
     const before = await snapshot();
     respond = tamperedReply();
 
     const res = await query(paymentId);
 
-    expect(res).toEqual(ok({ kind: 'error', paymentId, message: '查詢結果驗證失敗' }));
+    expect(res).toEqual(err(502, '查詢結果驗證失敗'));
     expect(Object.keys(res?.data ?? {})).not.toContain('tradeStatus');
     expect(Object.keys(res?.data ?? {})).not.toContain('amount');
     expect(JSON.stringify(res)).not.toContain('980');
     expect(await snapshot()).toEqual(before);
   });
 
-  it('AC-29 綠界拒絕（403）、連線逾時、回應看不懂 → 三句訊息；資料不變', async () => {
+  it('AC-29 綠界拒絕（403）、連線逾時、回應看不懂 → 502 加三句訊息；資料不變', async () => {
     const { paymentId } = await seed('PENDING', 'PENDING_PAYMENT');
     const before = await snapshot();
 
     respond = () => new Response('Forbidden', { status: 403 });
-    expect(await query(paymentId)).toEqual(ok({ kind: 'error', paymentId, message: '綠界目前不能查詢，請 30 分鐘後再試' }));
+    expect(await query(paymentId)).toEqual(err(502, '綠界目前不能查詢，請 30 分鐘後再試'));
 
     respond = () => {
       throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
     };
-    expect(await query(paymentId)).toEqual(ok({ kind: 'error', paymentId, message: '查詢失敗，請稍後再試' }));
+    expect(await query(paymentId)).toEqual(err(502, '查詢失敗，請稍後再試'));
 
     respond = () => new Response('<html>系統維護中</html>', { status: 200 });
-    expect(await query(paymentId)).toEqual(ok({ kind: 'error', paymentId, message: '查詢結果無法辨識，請到綠界後台查看' }));
+    expect(await query(paymentId)).toEqual(err(502, '查詢結果無法辨識，請到綠界後台查看'));
 
     respond = reply({ TradeStatus: '7' });
-    expect(await query(paymentId)).toEqual(ok({ kind: 'error', paymentId, message: '查詢結果無法辨識，請到綠界後台查看' }));
+    expect(await query(paymentId)).toEqual(err(502, '查詢結果無法辨識，請到綠界後台查看'));
 
     expect(await snapshot()).toEqual(before);
   });
@@ -326,7 +326,7 @@ describe('照查詢結果更新（R9：重新查一次，效果跟付款通知�
     expect(await snapshot()).toEqual(before);
   });
 
-  it('AC-26、AC-29 按「更新」時重新查詢失敗 → 不改，顯示對應的訊息', async () => {
+  it('AC-26、AC-29 按「更新」時重新查詢失敗 → 502 加對應的訊息，不改', async () => {
     const { paymentId } = await seed('PENDING', 'PENDING_PAYMENT');
     const before = await snapshot();
     const cases: [Respond, string][] = [
@@ -338,7 +338,7 @@ describe('照查詢結果更新（R9：重新查一次，效果跟付款通知�
 
     for (const [r, message] of cases) {
       respond = r;
-      expect(await apply(paymentId), message).toEqual(ok({ kind: 'error', paymentId, message }));
+      expect(await apply(paymentId), message).toEqual(err(502, message));
     }
     expect(await snapshot()).toEqual(before);
   });

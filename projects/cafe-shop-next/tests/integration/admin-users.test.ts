@@ -32,6 +32,18 @@ describe('AC-36 會員列表', () => {
     expect(JSON.stringify(content)).not.toMatch(/\$2[aby]\$/); // bcrypt 的雜湊不在回傳的資料裡
   });
 
+  it('AC-36（v2.1）只列 USER，不列管理員帳號；總筆數也不算管理員；搜尋管理員的 Email 找不到', async () => {
+    await createUser({ email: 'boss@cafe.test', name: '店長', role: 'ADMIN' });
+    await createUser({ email: 'amy@cafe.test', name: '王小美' });
+    await createUser({ email: 'ben@cafe.test', name: '陳大文' });
+
+    const all = await page();
+    expect(all.content.map((r) => r.email).sort()).toEqual(['amy@cafe.test', 'ben@cafe.test']);
+    expect([all.totalElements, all.totalPages]).toEqual([2, 1]);
+    expect((await page({ q: 'boss' })).content).toEqual([]);
+    expect((await page({ q: '店長' })).totalElements).toBe(0);
+  });
+
   it('AC-36 訂單數算全部狀態的訂單；沒有訂單的是 0', async () => {
     const { variants } = await createCartProduct({ variants: [{ price: 450, stock: 10 }] });
     const buyer = await createUser({ name: '買很多' });

@@ -29,7 +29,7 @@
 | service | `lib/services/admin-orders.ts`（新） | `listAdminOrders`、`getAdminOrder`（含付款紀錄、`paymentWarnings`）、`shipOrder`、`updateTrackingNo`、`completeOrder`、`cancelByAdmin`、`queryPayment`、`applyPaymentQuery`（§3.4） |
 | service | `lib/services/payment.ts`（005 T14 會加） | `queryTrade`、`applyQueryResult`：006 只呼叫，不改（§3.4.5） |
 | service | `lib/services/admin-reports.ts`（新） | `dashboard(now)`、`salesReport(range)`（§3.6） |
-| service | `lib/services/admin-users.ts`（新） | `listUsers(query)`：只 select 明確的欄位，沒有 `passwordHash`（constitution §2） |
+| service | `lib/services/admin-users.ts`（新） | `listUsers(query)`：只 select 明確的欄位，沒有 `passwordHash`（constitution §2）；只列 `role = USER`（規格 v2.1 R10） |
 | 時間 | `lib/orders/time.ts`（既有，補函式） | `taipeiDayRange(date)`、`taipeiDateKey(d)`：台北的一天 = UTC 前一天 16:00 到當天 16:00 |
 | Server Actions | `app/admin/_actions/products.ts`、`categories.ts`、`orders.ts`、`payments.ts`（新，`'use server'`） | 每個 export 都是 `export async function xxxAction(prev, formData)`，第一行 `return runAdminAction(formData, schema, …)`（§3.1、§3.7.2） |
 | 頁面 | `app/admin/page.tsx`（換掉暫時的那頁）、`app/admin/products/**`、`app/admin/categories/page.tsx`、`app/admin/orders/**`、`app/admin/users/page.tsx`、`app/admin/reports/page.tsx` | **每一頁**第一行 `await requireAdminPage()`，不只放 layout（001 plan §3.5 的做法） |
@@ -174,6 +174,7 @@ $transaction:
 - 006 的 service（`lib/services/admin-orders.ts`）：
   - `queryPayment(paymentId)`：找不到 → 404 `找不到這筆付款`；呼叫 `queryTrade` → 依上表組成畫面要的資料；另外算出 `canApply`（結果是「已付款」而且我們是 `PENDING`／`FAILED`）和 `mismatch`（我們是 `PAID`、結果是未付款或交易未成立 → `綠界查無這筆付款，請到綠界後台確認`，AC-30）。**不寫資料庫**。
   - `applyPaymentQuery(paymentId)`：找不到 → 404；付款已經是 `PAID` → 409 `這筆付款已經是已付款，不用更新`（不呼叫綠界）；否則 `applyQueryResult`：`already` 也回同一句 409；`amount_mismatch` → 409 `查詢結果的金額跟付款紀錄不同，不能更新`；`not_paid`（重新查詢時已經不是「已付款」）→ 不改資料，回 200 和**這次重新查詢的結果**，畫面照 `queryPayment` 的方式顯示（沒有按鈕，不另外加訊息，規格 R9「不改，顯示上面對應的訊息」）；錯誤種類照上表。
+  - 錯誤種類（`mac_error`、`rejected`、`network_error`、`unrecognized`）兩個 service 都丟 `BizError(502, 上表的訊息)`（規格 v2.1：綠界那邊失敗是上游錯誤，跟一般網站接第三方服務失敗一樣回 502），畫面照其他錯誤用 `ActionMessage` 顯示。
 - **相依**：005 T8（`applyPaymentResult` 真的改資料）和 T14 要先做完，006 的 R9 任務（tasks T11）排在後面。
 
 ### 3.5 圖片存在哪裡（R3、002 R6；審查 #11、#12）

@@ -4,7 +4,7 @@
 // - 查詢只讀：顯示綠界的付款狀態、金額、綠界交易編號、付款時間；查詢失敗只顯示訊息，不顯示狀態和金額（AC-26、AC-29）。
 // - 綠界說已付款、我們是 PENDING／FAILED → 顯示「照查詢結果更新」（R9）；我們是 PAID、綠界說沒付款 → 紅字（AC-30）。
 // - 更新成功後伺服器 refresh()，頁面的付款紀錄、訂單狀態、R6 的警告換成新的；頁面用付款狀態當 key，這裡會重設。
-// - 409（已經是已付款、金額不符）、403、404 照 ActionMessage 顯示伺服器的訊息。
+// - 502（綠界那邊失敗，規格 v2.1）、409（已經是已付款、金額不符）、403、404 照 ActionMessage 顯示伺服器的訊息。
 import { useActionState } from 'react';
 import { applyPaymentQueryAction, queryPaymentAction } from '@/app/admin/_actions/payments';
 import { displayTime, money } from '@/components/orders/format';
@@ -29,13 +29,6 @@ export function PaymentQuery({ paymentId }: { paymentId: number }) {
 }
 
 function QueryResult({ result }: { result: AdminPaymentQuery }) {
-  if (result.kind === 'error') {
-    return (
-      <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-        {result.message}
-      </p>
-    );
-  }
   return (
     <div className="flex flex-col gap-1 text-sm">
       <dl className="grid grid-cols-[6rem_1fr] gap-x-2">
@@ -76,11 +69,6 @@ function ApplyForm({ paymentId }: { paymentId: number }) {
         </p>
       )}
       {data?.kind === 'not_paid' && <p role="status">重新查詢的結果是「{data.tradeStatusLabel}」，沒有更新</p>}
-      {data?.kind === 'error' && (
-        <p role="alert" className="text-red-700 dark:text-red-300">
-          {data.message}
-        </p>
-      )}
     </form>
   );
 }

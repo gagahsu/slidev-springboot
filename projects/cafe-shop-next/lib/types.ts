@@ -131,19 +131,17 @@ export type AdminPaymentQuery =
       paymentDate: string | null;
       canApply: boolean;
       mismatch: string | null;
-    }
-  | { kind: 'error'; paymentId: number; message: string };
+    };
 /**
  * 「照查詢結果更新」的結果（006 R9；plan §3.4.5）。已經是 PAID、金額不符是 409，不在這裡。
  * - applied：付款改成 PAID（訂單照 005 R4、R5）。
  * - not_paid：重新查詢的結果是未付款或交易未成立，資料沒改。005 applyQueryResult 的 not_paid 只帶付款狀態
  *   （plan §3.4.5 的介面），所以這裡只有狀態，沒有金額、交易編號、付款時間。
- * - error：重新查詢失敗，資料沒改；message 是 R9 的訊息。
+ * 重新查詢失敗（綠界那邊的錯誤）不在這裡：502 加 R9 的訊息（規格 v2.1）。
  */
 export type AdminPaymentApply =
   | { kind: 'applied'; paymentId: number }
-  | { kind: 'not_paid'; paymentId: number; tradeStatus: 'UNPAID' | 'NOT_ESTABLISHED'; tradeStatusLabel: '未付款' | '交易未成立' }
-  | { kind: 'error'; paymentId: number; message: string };
+  | { kind: 'not_paid'; paymentId: number; tradeStatus: 'UNPAID' | 'NOT_ESTABLISHED'; tradeStatusLabel: '未付款' | '交易未成立' };
 /** 後台訂單列表的一列（006 R10）；createdAt 是台北本地時間 */
 export type AdminOrderListItem = {
   orderNo: string;

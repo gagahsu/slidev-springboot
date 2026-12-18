@@ -1,6 +1,7 @@
 // 後台的會員列表（唯讀；規格 006 R10、AC-36；plan §2）。頁面（app/admin/users/page.tsx）呼叫這裡（constitution §2）。
 // 只 select 明確的欄位，**沒有 passwordHash**（constitution §2：不直接回 Prisma 的 model）。
 // 規格 §1：不能改會員資料、不能新增管理員，所以這裡只有讀。
+// 規格 v2.1 R10：只列一般會員（role = USER），管理員帳號不列，總筆數也不算。
 import { prisma } from '@/lib/db';
 import type { Prisma } from '@/lib/generated/prisma/client';
 import { toTaipeiLocalIso } from '@/lib/orders/time';
@@ -20,8 +21,9 @@ export async function listUsers(query: AdminUserListQuery): Promise<AdminPage<Ad
   const { page, q } = query;
   const where: Prisma.UserWhereInput =
     q === undefined
-      ? {}
+      ? { role: 'USER' }
       : {
+          role: 'USER',
           OR: [
             { name: { contains: escapeLike(q), mode: 'insensitive' } },
             { email: { contains: escapeLike(q), mode: 'insensitive' } },

@@ -289,7 +289,8 @@ async function findPaymentForQuery(paymentId: number) {
 
 /** 005 queryTrade 的結果 + 這筆付款在我們這裡的狀態 → 畫面要的資料（R9） */
 function toPaymentQuery(paymentId: number, ours: PaymentStatus, result: QueryTradeResult): AdminPaymentQuery {
-  if (result.kind !== 'ok') return { kind: 'error', paymentId, message: QUERY_MESSAGES[result.kind] };
+  // 規格 v2.1：綠界那邊失敗（檢查碼不對、拒絕、網路錯誤、看不懂）是上游錯誤 → 502 加 R9 的訊息，不回任何查詢內容
+  if (result.kind !== 'ok') throw new BizError(502, QUERY_MESSAGES[result.kind]);
   return {
     kind: 'result',
     paymentId,
@@ -320,7 +321,7 @@ export async function queryPayment(input: PaymentQueryInput, now: Date = new Dat
  * - 找不到 → 404；已經是 PAID → 409 這筆付款已經是已付款，不用更新（**不呼叫綠界**）。
  * - 否則 005 applyQueryResult：重新查一次 → 驗檢查碼 → 已付款 → 核對金額 → applyPaymentResult（條件式更新，只處理一次；訂單照 005 R4、R5）。
  *   applied → 成功；already（同時有另一個請求或付款通知先改了）→ 同一句 409；amount_mismatch → 409；
- *   not_paid → 不改，回這次重新查詢的付款狀態；查詢失敗 → 不改，回 R9 的訊息（跟「向綠界查詢」同一句）。
+ *   not_paid → 不改，回這次重新查詢的付款狀態；查詢失敗 → 不改，502 加 R9 的訊息（跟「向綠界查詢」同一句，規格 v2.1）。
  */
 export async function applyPaymentQuery(input: PaymentQueryInput, now: Date = new Date(), deps: QueryDeps = {}): Promise<AdminPaymentApply> {
   const payment = await findPaymentForQuery(input.paymentId);
@@ -343,6 +344,6 @@ export async function applyPaymentQuery(input: PaymentQueryInput, now: Date = ne
         tradeStatusLabel: QUERY_STATUS_LABELS[outcome.tradeStatus],
       };
     default:
-      return { kind: 'error', paymentId: payment.id, message: QUERY_MESSAGES[outcome.kind] };
+      throw new BizError(502, QUERY_MESSAGES[outcome.kind]);
   }
 }

@@ -2,7 +2,8 @@
 // 第一行 requireAdminPage()：沒登入轉 /login?next=/admin、USER 看 403（AC-07）；不靠 layout。
 // instant = false：權限要在回應開始前決定，整頁在請求時算完；searchParams 直接 await，不另外包 <Suspense>（plan §3.8.1）。
 // 區間用一般的 GET 表單（from、to 是台北的 yyyy-MM-dd）；經過 reportRange(now)：沒給 → 最近 30 天含今天；
-// 日期不對、起日晚於迄日 → 日期區間不正確；超過 366 天 → 日期區間最多 366 天（顯示訊息，不查資料）。
+// 日期不對、起日晚於迄日 → 日期區間不正確；超過 366 天 → 日期區間最多 366 天（顯示訊息，不查資料；
+// 規格 v2.1：報表是頁面，網頁照常回 200，跟一般網站的表單驗證一樣）。
 // 報表不快取（plan §3.6）。
 import { money } from '@/components/orders/format';
 import { requireAdminPage } from '@/lib/auth';
