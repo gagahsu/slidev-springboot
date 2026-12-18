@@ -29,7 +29,8 @@ async function renameInAdmin(page: Page, from: string, to: string) {
   await row.getByLabel('分類名稱').fill(to);
   await row.getByRole('button', { name: '改名' }).click();
   await expect(page.locator(`input[name="name"][value="${to}"]`)).toHaveCount(1);
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  // Next.js 換頁時會放一個空的 role="alert"（next-route-announcer），只看有文字的錯誤訊息
+  await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
 }
 
 test('002 AC-08 後台改分類名稱 → 前台 /api/categories 和 /products 看到新名稱', async ({ page, context }) => {

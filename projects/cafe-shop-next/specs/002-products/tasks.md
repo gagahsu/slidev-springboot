@@ -16,7 +16,8 @@
 - [x] **T6 公開 API 冒煙測試** — `tests/e2e/catalog-public.spec.ts`：對 `npm run dev` 起來的伺服器，不帶 cookie／token 打三支 API 都 200，回應符合契約。[AC-07]
 - [x] **T7 商品列表頁** — `app/products/page.tsx`、`components/catalog/*`（卡片、搜尋框、分類連結、排序、分頁）；Server Component 直接呼叫 `listProducts`／`getCachedCategories`，`searchParams` 用 T2 的函式整理；讀 `searchParams` 的部分包 `<Suspense>`（先查 `node_modules/next/dist/docs/`）。先寫 `tests/e2e/catalog-pages.spec.ts`（先跑 `npx prisma db seed`）：`smoke: 列表頁有商品`、`smoke: 搜尋耶加`、`smoke: 點分類篩選`、`smoke: 第二頁有商品`、`smoke: 亂打網址參數不壞`。[畫面，沒有 AC；R1～R4]
 - [x] **T8 商品明細頁** — `app/products/[id]/page.tsx`；呼叫 `getProduct`，404 → `notFound()`；規格列出名稱、價格、庫存（0 顯示「售完」）；不做加入購物車（003）。在 `catalog-pages.spec.ts` 加：`smoke: 從列表點進明細看到規格與價格`、`smoke: 下架商品的明細顯示 404 頁`。[畫面，沒有 AC；R1、R4]
-- [ ] **T9 分類快取被清掉（等 006）** — 006 的分類 Server Action 呼叫 `updateTag(CATEGORIES_TAG)` 之後才做；`tests/e2e/catalog-categories-cache.spec.ts`：查分類 → 管理員改名 → 再查看到新名稱。[AC-08]
+- [x] **T9 分類快取被清掉（等 006）** — 006 的分類 Server Action 呼叫 `updateTag(CATEGORIES_TAG)` 之後才做；`tests/e2e/catalog-categories-cache.spec.ts`：查分類 → 管理員改名 → 再查看到新名稱。[AC-08]
 
 ## 驗收紀錄
 - （`/acceptance 002-products` 的結果、需要手動驗收的 AC 怎麼驗的）
+- **T9（2026-12-19 驗收時打勾）**：006 T3 的分類 action 成功後呼叫 `updateTag(CATEGORIES_TAG)`（`app/admin/_actions/categories.ts`），`tests/e2e/catalog-categories-cache.spec.ts` 在完整 e2e 通過（54 個全過）。突變：註解掉 `updateTag` → 失敗 `Expected value: "器材E2E66755" Received array: ["咖啡豆", "濾掛包", "器材"]`，改回來。測試的錯誤訊息檢查改成只看有文字的 `role="alert"`（Next.js 換頁會放一個空的），見 006 驗收紀錄 2026-12-19。
