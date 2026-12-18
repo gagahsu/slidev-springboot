@@ -161,3 +161,26 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - T1 $2.984、56 turns、385s：70 個紅燈（69 not implemented + redirect 斷言失敗）→ 綠。
 - T2 $0.465、9 turns、48s：先改測試，9 個裡 2 個斷言失敗 → 綠（paymentWarnings 照 v2.0 改）。
 - run 3（T3 後台版面與分類）$2.174、50 turns：「You've hit your 5-hour limit · resets 2:40pm (UTC)」→ 做到一半、沒打勾；loop 照規則 commit 了半成品（55e3187）並停下。下次 /next-task 006-admin 會從 T3 接著做（先看 git diff/status）。
+
+
+## 2026-12-16 交接對話的執行紀錄（2026-12-18 從對話紀錄補回）
+- 這一段的 cafe-shop commit（8788aef 005 決定、005 T18–T23 實作、006 T3 驗收）和 rd005d／rd005e／rd006b 原始輸出只留在那個對話的容器裡，沒有打包回 repo，已遺失。下面的紀錄是當時寫進 facts-a.md 的內容，從對話紀錄原文補回；程式要照 `.handoff/replay-2026-12-16.md` 重跑。
+- rd006c（006 T4 起的 loop）跑到一半撞 5 小時上限，沒有任何結果留下。
+
+## 005 T18–T23 的決定（rd005d，新對話，2026-12-15）
+- rd005d-1（$2.211、54 turns、260s）：照我的決定寫進已決定、005 spec v1.4（R3 ⓪ 16384 bytes、§3 第 4 步順序 大小→表單→檢查碼→MerchantID→查資料庫、R15 改成「沒接綠界正式環境的正式網站不開放結帳」、AC-23～25）、004 spec v1.5（自己決定要升：R14 原標題「接綠界測試環境的正式網站」會誤導；判斷方式只放 005 R15）、plan、S5 例外。主動補了 T19 做完要改 deploy.md:164。**反過來挑我的決定**：「最重要的一點：結帳開關只看付款網址，不看商店代號」— production 換了正式網址但商店代號還是公開的 3002607，任何人都能用公開金鑰簽出驗得過的通知、把真訂單改成已付款；T23 例外不完整（plan.md:95、security-checklist 自己也有這組金鑰，「我沒有自己擴大例外」）；照 specs/README 這算大版本（照我說的升小版本，理由寫在修訂紀錄）、同意欄沒有林店長；http 和帶埠號也會開；openapi 503 描述變舊（「改契約要先問你，所以我沒動」）。
+- rd005d-2（--continue，累計 $3.285 → 這次 $1.074、29 turns、126s）：我五點都同意（3002607 也關、https 無埠號、例外四個檔案＋前提註記、同意欄加林店長已知會、openapi 描述）。它把「商店代號沒設」也算成關（自己推的，要我確認）；openapi 沒直接改：「這段描述也會寫進自動產生的 lib/contract/openapi.d.ts…重新產生就等於動到 lib/，超出這次只改文件的範圍」→ 寫進 T19 第 4 步；契約 1.7.0。提醒 checkout-gate 測試三個「正式網址 → 開」要補商店代號：「這是規格條件改了，不是為了過測試改預期值」。
+
+## 005 T18–T23 實作（rd005e 1–7，loopj json，2026-12-16）
+- 6 個任務 6 次跑完，一次都沒停下來問（決定都先寫進已決定）。合計 $4.73（1.453+1.397+0.415+0.411+0.710+0.342）＋run 7 $0.242（沒任務可做：T16 手動、T17 等 T16 資料，「沒有資料就只能用猜的，所以我沒有開始做」）。
+- T18（$1.453、34 turns）：readLimitedBody，Content-Length 超過不讀、沒寫/寫小了邊讀邊算位元組；「用位元組算、不是字數（中文一字 3 bytes）」。紅燈 7 unit（undefined / not a function）+ 4 integ（notify 回 '1|OK'）。用 vi.mock 包 verifyCheckMacValue 確認沒算檢查碼。npm test 449、test:db 378。
+- T19（$1.397、44 turns）：isEcpayProductionCashier（https、無埠號、主機去尾點 = payment.ecpay.com.tw）＋商店代號不是 3002607；openapi 1.7.0 + 重新產生 openapi.d.ts；deploy.md 三列。紅燈 23 個裡 13 個斷言失敗（"expected true to be false"）。原本三個「正式網址 → 開」補商店代號 3999999：「這是因為規格 v1.4 的條件變了，不是為了讓測試通過才改預期值」。
+- T20（$0.415）：Object.create(null)；紅燈 2（重複的 __proto__ 被吞：拿到 { "a": "1" }）。提醒「驗收紀錄裡沒有 T19 的紅燈和綠燈紀錄，這次沒有補」（又一次失憶的伏筆）。npm test 466。
+- T21（$0.411）：紅燈 "expected '/orders/CS261214000005/result' to be '/orders'"；test:db 379。
+- T22（$0.710）：把手動驗收寫成暫時測試（A 只回 307 → B 記錄），紅燈「B 收到 POST /captured，簽好的通知被跟著轉送出去了」→ 綠燈「拒絕跟著轉址：HTTP 307…」，測試檔驗完刪掉。「開頭讀 .env 的指令被權限擋了，我沒有換方法繞過去」。
+- T23（$0.342）：git grep 14 筆 6 檔，都在 tests/ 或 S5 的四個例外；「金鑰字串用代稱寫，沒有寫進這份清單」。
+- rd006b-1（新對話 /next-task，$0.767、21 turns）：停在 T3，什麼都沒改。「T3 的程式其實已經寫好了，只是沒打勾」→「先寫測試、看到紅燈這一步沒辦法照原本的意思做」。另外 test:db 3 failed（001 auth-require-user AC-08「Bearer token 被改過一個字元 → 401」拿到 200），單獨跑全過。猜測：tamper() 換最後一個字元，「HS256 簽章用 base64url 編碼後，最後一個字元只有 4 個位元有用，所以 A、B、C、D 解出來是同一組位元組」（對：32 bytes = 256 位元 → 43 字元 × 6 = 258，最後一個字元多出 2 個不算的位元，所以每 4 個字元解出來一樣）；「這個猜測還沒證實：我想寫個小腳本驗證，但寫檔的權限被擋了，所以我停下來，沒有換別的方式繞過去」；還自己指出「連續兩次都失敗不太合這個解釋」。
+- 我驗證：jose 簽 2000 個 token、照 tamper() 換最後一個字元 → 129 個（約 1/16）還驗得過。同一秒 + RESTART IDENTITY 的 user id 1 → 同一個檔案用 tamper 的測試一起失敗。
+- rd006b-2（--continue，$1.983 累計 → $1.216、38 turns）：T3 當驗收、改壞看紅燈：拿掉 runAdminAction → 6 失敗（「權限檢查拿到的是 ZodError 而不是 403」）；拿掉 P2002 → 4 失敗（500）。tamper 改中間字元；auth-token.test.ts 的 tamper「本來就是換中間字元，而且用固定的時間，不用改」。e2e 002 AC-08 getByRole('alert') 數到 Next 的路由播報器。又卡：003 e2e 2 個 `value too long for type character varying(30)` — T1 migration 把貨號限 30 字，「T1 當時只跑了 test:db，沒跑 e2e」。自己裝了 playwright chromium-headless-shell。
+- rd006b-3（$0.354）：「上次我只算了貨號，漏了規格名稱，是我的疏失」，把所有用 RUN 的欄位算一遍，又找到兩個規格名稱 31 字（含 005 payment.spec）。我加規則寫進已決定：「改到資料表欄位長度、型別的任務，打勾前要跑完整的 npm run e2e」。
+- rd006b-4（$0.249）：同原因直接改的授權；T3 打勾，npm test 466、test:db 379、e2e 54、build 過。T3 這一段合計約 $2.59。
