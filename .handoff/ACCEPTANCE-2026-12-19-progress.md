@@ -19,7 +19,9 @@
   - 這一輪 `claude -p` 合計 $1.276（另有試 `claude -p "say ok"` $0.242，不算課程）。
 
 ## 還沒做（下一個對話照這個順序）
-1. **問 Samson**：可以 `npm install @vercel/blob` 嗎？同意後 `bash loopj.sh 006-admin 3 rd006d`（T6、T7、T12，真的 `claude -p`）。
+1. **Samson 2026-12-19 同意裝 `@vercel/blob`**（已寫進 006 tasks.md「已決定 2026-12-19」，cafe-shop `6214f1c`）。已開始 `bash loopj.sh 006-admin 3 rd006d`（T6、T7、T12）。
+   如果這份檔案之後沒有更新 loop 的結果，表示額度在 loop 中途用完：loop 每跑完一次會 commit，但只有推回 repo 的 bundle 才算數；
+   下個對話從 bundle 還原後看 `git log` 和 tasks.md 哪些打勾，沒打勾的再跑 `bash loopj.sh 006-admin <剩幾個> rd006e`。
    跑 e2e 前記得 `export PLAYWRIGHT_BROWSERS_PATH=$W/pw`（不然 1.66 找不到瀏覽器）——loopj 跑的 claude 也要繼承這個變數。
 2. T12 完成後跑 T14（`security-reviewer`，掃 `lib/images/**` 所以要等 T6／T7）。
 3. 第 11 集 `ADMIN_RESULTS`：T5 用 rm006-t5（已有），權限掃描用 T12、1 MB→縮圖用 T7 的實錄。
