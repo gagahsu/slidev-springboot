@@ -2,11 +2,16 @@
 // - 輸入已經過 lib/validation/admin.ts（欄位上限、貨號去空白轉大寫、已有規格沒有 stock 欄位）。
 // - 改商品**不碰 stock**：庫存只由 setVariantStock 用條件式更新改（R2b、plan §3.2）。
 // - 會改到 products、product_variants 兩張表，整段一個交易（constitution §3）；minPrice 在同一個交易重算（002 R4）。
+// - 圖片（setProductImage）：檔案存在 lib/images/store.ts 的圖片空間，資料庫只存網址（plan §3.5.3）。
 // - 一個交易裡要寫好幾個規格列時，依 variantId 由小到大寫，跟下單、取消同一個順序，避免死結（plan §3.2 第 5 點）。
 // - 快取：前台的商品沒有 'use cache'，下一次請求就會讀到新資料，不用清快取（plan §3.8.2）。
 //   **以後如果替商品列表加 'use cache'，這裡的每個 action 都要加 updateTag。**
+import { randomUUID } from 'node:crypto';
 import { prisma } from '@/lib/db';
 import { ADMIN_MESSAGES as M } from '@/lib/admin/messages';
+import { MAX_IMAGE_BYTES } from '@/lib/images/limits';
+import { IMAGE_CONTENT_TYPES, sniffImageType } from '@/lib/images/sniff';
+import { getImageStore } from '@/lib/images/store';
 import { Prisma } from '@/lib/generated/prisma/client';
 import { BizError } from '@/lib/http';
 import type { AdminProduct, AdminProductListItem, AdminVariant, ProductStatus } from '@/lib/types';
@@ -18,6 +23,7 @@ import type {
   ProductIdInput,
   SetVariantStockInput,
   UpdateProductInput,
+  UploadProductImageInput,
 } from '@/lib/validation/admin';
 
 type Tx = Prisma.TransactionClient;
@@ -288,4 +294,60 @@ export async function setVariantStock(input: SetVariantStockInput): Promise<Admi
   const row = await prisma.productVariant.findFirst({ where, select: variantSelect });
   if (!row) throw new BizError(404, M.productNotFound);
   return row;
+}
+
+/**
+ * 上傳、換商品圖片（R3；AC-02、AC-14、AC-38；plan §3.5.3）。不相信瀏覽器有沒有縮小，伺服器照這個順序檢查：
+ * 1. 商品存在，否則 404 找不到這個商品（權限在 action 的 runAdminAction 已經檢查）。
+ * 2. 有檔案（zod 把不是檔案、0 位元組的變成 null），否則 400 資料格式不正確。
+ * 3. 大小 ≤ 2,097,152 位元組（剛好等於可以），否則 400 圖片不能超過 2 MB。先看 size，太大的不讀內容。
+ * 4. 看檔案內容的開頭判斷型別（不看副檔名、不看瀏覽器送的 type），不是 jpg／png／webp → 400 圖片只能是 jpg、png 或 webp。
+ * 伺服器不檢查像素大小（1600 像素是畫面縮小的目標，plan §3.5.3）。
+ *
+ * 存檔：檔名由伺服器產生 products/{productId}/{uuid}.{jpg|png|webp}（S10），contentType 用偵測到的型別。
+ * 換圖：新圖存好 → 交易裡鎖商品列、讀舊網址、改 image_url → commit 後刪舊圖。
+ * - 鎖商品列：同一個商品同時換兩次圖時排隊，兩邊讀到的舊網址不會是同一個（不然會刪錯、留下沒人用的圖）。
+ * - 寫資料庫失敗：剛存的新圖刪掉（刪不掉只記 log），錯誤照樣丟出去。
+ * - 刪舊圖失敗只記 log：多一張沒用的圖，不影響畫面。不覆寫同一個網址：CDN 可能還有舊的快取（plan §3.5.3）。
+ */
+export async function setProductImage(input: UploadProductImageInput): Promise<AdminProduct> {
+  const exists = await prisma.product.findUnique({ where: { id: input.productId }, select: { id: true } });
+  if (!exists) throw new BizError(404, M.productNotFound);
+
+  const image = input.image;
+  if (!image) throw new BizError(400, M.badRequest);
+  if (image.size > MAX_IMAGE_BYTES) throw new BizError(400, M.imageTooLarge);
+  const bytes = new Uint8Array(await image.arrayBuffer());
+  const type = sniffImageType(bytes);
+  if (!type) throw new BizError(400, M.imageTypeInvalid);
+
+  const store = getImageStore();
+  const newUrl = await store.put(`products/${input.productId}/${randomUUID()}.${type}`, bytes, IMAGE_CONTENT_TYPES[type]);
+
+  let oldUrl: string | null;
+  let product: AdminProduct;
+  try {
+    ({ oldUrl, product } = await prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<{ image_url: string | null }[]>`
+        SELECT image_url FROM products WHERE id = ${input.productId} FOR UPDATE`;
+      if (locked.length === 0) throw new BizError(404, M.productNotFound);
+      await tx.product.update({ where: { id: input.productId }, data: { imageUrl: newUrl } });
+      return { oldUrl: locked[0].image_url, product: await readAdminProduct(tx, input.productId) };
+    }));
+  } catch (e) {
+    await deleteImageQuietly(newUrl, '寫資料庫失敗，刪掉剛存的圖片');
+    throw e;
+  }
+
+  if (oldUrl && oldUrl !== newUrl) await deleteImageQuietly(oldUrl, '刪舊圖失敗');
+  return product;
+}
+
+/** 刪圖片；失敗只記 log（網址是商品圖片，不含會員個資，S12） */
+async function deleteImageQuietly(url: string, what: string): Promise<void> {
+  try {
+    await getImageStore().delete(url);
+  } catch (e) {
+    console.error(`[admin-products] ${what}：${url}`, e);
+  }
 }

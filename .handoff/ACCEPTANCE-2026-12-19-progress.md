@@ -23,11 +23,11 @@
    如果這份檔案之後沒有更新 loop 的結果，表示額度在 loop 中途用完：loop 每跑完一次會 commit，但只有推回 repo 的 bundle 才算數；
    下個對話從 bundle 還原後看 `git log` 和 tasks.md 哪些打勾，沒打勾的再跑 `bash loopj.sh 006-admin <剩幾個> rd006e`。
    跑 e2e 前記得 `export PLAYWRIGHT_BROWSERS_PATH=$W/pw`（不然 1.66 找不到瀏覽器）——loopj 跑的 claude 也要繼承這個變數。
-2. T12 完成後跑 T14（`security-reviewer`，掃 `lib/images/**` 所以要等 T6／T7）。
+2. **下一步**：T14（`security-reviewer`，掃 `lib/images/**` 所以要等 T6／T7）。
 3. 第 11 集 `ADMIN_RESULTS`：T5 用 rm006-t5（已有），權限掃描用 T12、1 MB→縮圖用 T7 的實錄。
 4. 問 Samson：ra006-1 的 10 項規格沒寫的行為、ACCEPTANCE-2026-12-18.md 末尾兩件未決定的事。
 5. `.handoff/cafe-shop-next-README.md` 最後一段、規格狀態表；第 15 集；pack-downloads、audit、site:build；刪 `.handoff/`。
 - **loop rd006d（2026-12-19）**：run 1 = T6（$3.035、70 turns、402s，`@vercel/blob` 3.0.0，npm test 498、test:db 516、build 過）；
   run 2 = T7（$2.226、63 turns、556s，npm test 508、test:db 516、**完整 e2e 58**）。bundle 已含這兩個 commit（`dc7a494`、`68e399c`）。
-  run 3 = T12 進行中（若這行之後沒有更新，T12 沒跑完：從 bundle 還原，再跑 `bash loopj.sh 006-admin 1 rd006e`）。
-  原始輸出 rd006d-1／-2 還沒放進 runs.tar.gz（在 scratchpad）。
+  run 3 = T12（$1.647、43 turns、308s，只寫測試、程式沒改；**完整 e2e 62**，突變拿掉 `requireAdminPage` 2 個失敗）。loop 合計 $6.908，
+  三次都沒停下來問。原始輸出 rd006d-1～3 已放進 runs.tar.gz，摘要在 docs/ai-runs.md。cafe-shop HEAD `b2f7656`，006 只剩 T13（手動）、T14。

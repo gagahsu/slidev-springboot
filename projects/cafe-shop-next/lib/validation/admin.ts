@@ -274,6 +274,22 @@ export const setVariantStockInput = z.object({
   newStock: stock,
 });
 
+/**
+ * 上傳商品圖片（R3、plan §3.5.3）：商品 id + 檔案。
+ * 這裡只整理型別：不是檔案、空的檔案（畫面沒選檔時瀏覽器會送 0 位元組的檔案）→ null。
+ * 「沒有檔案」「太大」「不是 jpg／png／webp」由 setProductImage 依 plan 的順序檢查（商品存在要先檢查）。
+ * 檔名、瀏覽器送的 type 都不收：伺服器看檔案內容判斷型別、自己產生檔名（S10）。
+ */
+export const uploadProductImageInput = z.object({
+  productId: entityId,
+  // .optional()：沒有這個欄位時 zod 4 不會因為 transform 而把它當成必填（要交給 service 回 資料格式不正確）
+  image: z
+    .unknown()
+    .optional()
+    .transform((v): Blob | null => (v instanceof Blob && v.size > 0 ? v : null)),
+});
+
+export type UploadProductImageInput = z.output<typeof uploadProductImageInput>;
 export type SetVariantStockInput = z.output<typeof setVariantStockInput>;
 export type CreateProductInput = z.output<typeof createProductInput>;
 export type UpdateProductInput = z.output<typeof updateProductInput>;

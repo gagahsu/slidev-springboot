@@ -49,3 +49,5 @@ next-env.d.ts
 /playwright-report/
 /public/uploads/*
 !/public/uploads/.gitkeep
+# e2e 用的測試圖片：scripts/make-test-images.ts 在 e2e 開始前產生，不 commit（006 T7）
+/tests/fixtures/images/

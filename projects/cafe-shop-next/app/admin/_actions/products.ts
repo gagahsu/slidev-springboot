@@ -6,9 +6,15 @@
 // 前台的商品沒有快取，所以不用 updateTag；runAdminAction 成功後會 refresh() 後台自己的畫面（plan §3.8.2）。
 import { redirect } from 'next/navigation';
 import { runAdminAction, type AdminState } from '@/lib/admin/action';
-import { createProduct, setProductStatus, setVariantStock, updateProduct } from '@/lib/services/admin-products';
+import { createProduct, setProductImage, setProductStatus, setVariantStock, updateProduct } from '@/lib/services/admin-products';
 import type { AdminProduct, AdminVariant } from '@/lib/types';
-import { createProductInput, productIdInput, setVariantStockInput, updateProductInput } from '@/lib/validation/admin';
+import {
+  createProductInput,
+  productIdInput,
+  setVariantStockInput,
+  updateProductInput,
+  uploadProductImageInput,
+} from '@/lib/validation/admin';
 
 /** 新增成功 → 轉到編輯頁。redirect() 丟的控制流程錯誤由 runAdminAction（toErrorBody 的 unstable_rethrow）交還給 Next */
 export async function createProductAction(_prev: AdminState<AdminProduct>, formData: FormData): Promise<AdminState<AdminProduct>> {
@@ -28,6 +34,16 @@ export async function putOnShelfAction(_prev: AdminState<AdminProduct>, formData
 
 export async function takeOffShelfAction(_prev: AdminState<AdminProduct>, formData: FormData): Promise<AdminState<AdminProduct>> {
   return runAdminAction(formData, productIdInput, (input) => setProductStatus(input, 'OFF_SHELF'));
+}
+
+/**
+ * 上傳、換商品圖片（R3；plan §3.5.3）：送 productId、image（檔案）。
+ * 檢查（大小、型別看檔案內容）在 setProductImage；檔名由伺服器產生。
+ * body 上限是 next.config.ts 的 experimental.serverActions.bodySizeLimit（'2100kb'，plan §3.7.1）：
+ * 超過的話 Next 在執行這個 action 之前就回 413，畫面自己 try/catch 顯示「上傳失敗，請重新整理後再試」（T7）。
+ */
+export async function uploadProductImageAction(_prev: AdminState<AdminProduct>, formData: FormData): Promise<AdminState<AdminProduct>> {
+  return runAdminAction(formData, uploadProductImageInput, (input) => setProductImage(input));
 }
 
 /** 改庫存（R2b）：送 productId、variantId、畫面上看到的 seenStock、新的 newStock；數字變了 → 409 */

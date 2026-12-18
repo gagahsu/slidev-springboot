@@ -2,8 +2,8 @@
 // 新加的 action 忘了第一行 runAdminAction（或 requireAdminAction），這個測試會紅。
 // - requireAdminAction 一律回 403；
 // - @/lib/db 的 prisma 任何存取都丟錯（碰到資料庫 → 測試失敗）；
+// - @/lib/images/store 的圖片空間任何呼叫都丟錯（006 T6；碰到圖片空間 → 測試失敗）；
 // - next/cache 換掉（refresh、updateTag 只能在 Next 的 Server Action 裡跑）。
-// 圖片空間（@/lib/images/store）在 006 T6 才有，到時候在這裡加「任何呼叫都丟錯」的 mock。
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const FORBIDDEN = { code: 403, message: '沒有權限', data: null };
@@ -11,8 +11,18 @@ const FORBIDDEN = { code: 403, message: '沒有權限', data: null };
 const mocks = vi.hoisted(() => ({
   requireAdminAction: vi.fn(),
   dbTouched: [] as string[],
+  imageStoreTouched: [] as string[],
   cacheCalls: [] as string[],
 }));
+
+vi.mock('@/lib/images/store', () => {
+  const touch = (name: string) => () => {
+    mocks.imageStoreTouched.push(name);
+    throw new Error(`不是 ADMIN 卻碰到圖片空間：${name}()`);
+  };
+  const store = { put: touch('put'), delete: touch('delete') };
+  return { getImageStore: () => store, memoryImageStore: store };
+});
 
 vi.mock('@/lib/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/auth')>()),
@@ -54,6 +64,7 @@ beforeEach(() => {
   mocks.requireAdminAction.mockReset();
   mocks.requireAdminAction.mockResolvedValue({ ok: false, response: FORBIDDEN });
   mocks.dbTouched.length = 0;
+  mocks.imageStoreTouched.length = 0;
   mocks.cacheCalls.length = 0;
 });
 
@@ -70,6 +81,7 @@ describe('AC-07 後台的每一個 Server Action 都先檢查權限', () => {
     expect(res).toEqual(FORBIDDEN);
     expect(mocks.requireAdminAction).toHaveBeenCalledTimes(1);
     expect(mocks.dbTouched).toEqual([]);
+    expect(mocks.imageStoreTouched).toEqual([]);
     expect(mocks.cacheCalls).toEqual([]);
   });
 });
