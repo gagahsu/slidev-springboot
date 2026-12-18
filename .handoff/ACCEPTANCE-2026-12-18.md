@@ -31,13 +31,15 @@ Samson 決定：那邊先寫程式，驗收（實錄、e2e）交給你。每個�
 1. 還原工作區（HANDOFF.md 的步驟；這次 Postgres、`.env` 也照那裡）。另外裝 Playwright 瀏覽器：`npx playwright install chromium-headless-shell`。
 2. **先全部跑一次**：`npm test`、`npm run test:db`、`npx prisma db seed`、`npm run e2e`（完整）、`npm run build`。
    - 已知風險：006 T1 把貨號、規格名稱限 30 字，T3 縮短了 cart-member、cart-merge、payment 的 e2e 資料。如果還有同原因失敗：**只改測試資料、不改預期值**（已決定的規則），列在回報。
-3. 如果 Samson 同意裝 `@vercel/blob`，用 loop 跑 T6、T7、T12（`bash loopj.sh 006-admin 3 <前綴>`），這三個是**真的 `claude -p` 實錄**。T12 要等 T6／T7，因為它掃描每個後台 action（含上傳圖片）。
+3. Samson 12/18 決定這次先不裝 `@vercel/blob`，T6、T7、T12 留到這次驗收。要裝之前先問他一聲，再用 loop 跑 T6、T7、T12（`bash loopj.sh 006-admin 3 <前綴>`），這三個是**真的 `claude -p` 實錄**。T12 要等 T6／T7，因為它掃描每個後台 action（含上傳圖片）。
 4. **補 `claude -p` 實錄**（給投影片用）。投影片要引用的 AI 輸出一定要來自真的執行，所以至少：
    - `/acceptance 006-admin`（review-clone，只給 Read/Grep/Glob/npm test，照 ch13 的做法），對照 spec 檢查 T3–T5、T8–T11；
    - 第 11 集 `ADMIN_RESULTS` 要的三段：改庫存並行（T5）、權限掃描（T12）、1 MB→縮圖（T7）。T5 若要真實錄影／引用，用 `claude -p` 在新的 clone 重做一次「拿掉 `stock: input.seenStock` → 看測試失敗」的突變並記錄；
    - T14 安全審查（`security-reviewer`）。
    - 花費照 HANDOFF.md 的規則記（`--continue` 是累計，要相減）。
 5. 把驗收紀錄裡「完整 e2e 未跑（2026-12-18 環境沒有瀏覽器），待補」逐一改成實際結果。
+6. 002 T9（分類快取被清掉）一直等 006：006 的分類 action 已呼叫 `updateTag(CATEGORIES_TAG)`（`app/admin/_actions/categories.ts`），可以照 002 tasks.md 收尾打勾。
+7. 驗收完，把 `.handoff/cafe-shop-next-README.md`（snap.sh 會複製成 README）最後那段「目前的程式是在沒有 `claude -p` 的環境補寫的」改成實際結果，規格狀態表也一起更新。
 
 ## 打勾規則（已寫在 006 tasks.md「已決定」）
 
@@ -55,4 +57,4 @@ Samson 決定：那邊先寫程式，驗收（實錄、e2e）交給你。每個�
 
 ## 之後（驗收完）
 
-照 HANDOFF.md「收尾待辦」：第 11 集 ADMIN_RESULTS、第 15 集、README、CLAUDE.md、TODO、打包下載檔、audit、build，最後刪 `.handoff/`。每做完一段都要 `bash snap.sh`＋**重新打包 bundle**（`git -C <cafe-shop> bundle create <repo>/.handoff/cafe-shop-next.bundle --all`）再 commit、push，不要只留在容器裡。
+照 HANDOFF.md「收尾待辦」：第 11 集 ADMIN_RESULTS、第 15 集、打包下載檔、audit、build，最後刪 `.handoff/`。每做完一段都要 `bash snap.sh`＋**重新打包 bundle**（`git -C <cafe-shop> bundle create <repo>/.handoff/cafe-shop-next.bundle --all`）再 commit、push，不要只留在容器裡。

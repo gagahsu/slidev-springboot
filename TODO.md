@@ -106,5 +106,15 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 2. Claude Code 改版後，重新確認 skills 的 frontmatter（`context: fork`、`agent`、`disable-model-invocation`、`allowed-tools`）、hooks 的 exit code 行為、`/rewind`、`/context` 與投影片一致。
 3. AI 的回覆每次不同：錄影時跑出來的結果跟投影片不一樣是正常的，挑差異大的地方在旁白說明，或換成當下的實錄。
 4. 第 13 集 security-reviewer 的發現（預設密鑰、預設 dev profile、改密碼不用舊密碼、AC-03 與清單 S9 的矛盾）只在課堂上討論，`cafe-shop-api` 沒有修改；要修就走規格版本流程。
-5. B 線入口短片已做成 SDD 入門課第 9 集（加映，`projects/sdd-cafe-spring`，2026-12-14）。A 線（Next.js 進階）還沒做。
+5. B 線入口短片已做成 SDD 入門課第 9 集（加映，`projects/sdd-cafe-spring`，2026-12-14）。A 線（Next.js 進階）已做成另一門課 `courses/sdd-next/`，錄影前的確認見第 12 項。
 6. 入門課第 9 集的課後練習（把菜單和 AI 提出的問題寫進訂位規格 v1.2）只出了題目，沒有做參考答案；`projects/sdd-cafe` 的規格仍是 v1.1。
+
+### 12. SDD × Claude Code A 線（sdd-next）：錄影前確認 — `待辦`
+
+`courses/sdd-next/`（16 集）和參考解答 `projects/cafe-shop-next`（下載檔 `cafe-shop-next.zip`、第 2 集的 `cafe-shop-next-starter.zip`）。投影片引用的 AI 輸出都要是在工作區用 `claude -p` 實際跑出來的，紀錄在 `projects/cafe-shop-next/docs/ai-runs.md`。錄影前請：
+
+1. 沒有真的部署到 Vercel：第 14 集照 `docs/deploy.md` 寫，只在本機用正式模式演練過。要真的部署一次，確認環境變數、`prisma migrate deploy`、排程密鑰和投影片一致。
+2. 綠界刷卡：005 T16（開 Cloudflare Quick Tunnel、用測試卡付款、看通知進來）是手動，沒做；T17 要用 T16 的真實資料收尾。做法跟第 1 項一樣，付款頁的防機器人機制沒辦法自動化。
+3. 006 T13 上線前的實測是手動，結果寫進 `specs/006-admin/tasks.md` 的驗收紀錄。
+4. 用互動模式（按過「信任」）照第 2 集重跑一次：非互動模式時 `permissions.allow` 不生效，畫面和權限詢問可能跟投影片不同。
+5. Claude Code 改版後，重新確認 skills、hooks、`/rewind`、`/context` 與投影片一致；AI 的回覆每次不同，錄影時跟投影片不一樣就在旁白說明，或換成當下的實錄。

@@ -58,8 +58,8 @@ course.yaml 已有 units 和 chapters 標題（ch15「上線後改規格」）�
 ## 收尾待辦
 1. 006 T3–T14（loop），ch11 填 ADMIN_RESULTS；005 T18–T23。
 2. ch15（真的跑）。
-3. `projects/cafe-shop-next/README.md` 換成自己的（現在是 create-next-app 的）：堆疊、怎麼跑、各規格狀態、AI 執行紀錄在 docs/ai-runs.md。snap.sh 會覆蓋 README → 改 snap.sh 讓它從 scratchpad 的 README 複製。
+3. **（2026-12-18 完成：README 原稿在 `.handoff/cafe-shop-next-README.md`，snap.sh 會複製；`.handoff/` 刪掉前要把原稿移到別處並改 snap.sh）** `projects/cafe-shop-next/README.md` 換成自己的（現在是 create-next-app 的）：堆疊、怎麼跑、各規格狀態、AI 執行紀錄在 docs/ai-runs.md。snap.sh 會覆蓋 README → 改 snap.sh 讓它從 scratchpad 的 README 複製。
 4. `bash scripts/pack-downloads.sh`（已加 sdd-next 段：kit、模板、清單、starter.zip、cafe-shop-next.zip）→ 確認 `public/downloads/sdd-next/` 有 homework.md、cafe-shop-next-starter.zip。
-5. CLAUDE.md：課程數改十個，加 `sdd-next/`、`projects/cafe-shop-next(-starter)` 說明；TODO.md 加一項（沒真的部署到 Vercel、綠界刷卡 T16、006 T13 手動、互動模式重跑、錄影前確認），並更新第 11 項第 5 點（A 線已做）。
+5. **（2026-12-18 完成：CLAUDE.md 十門課、sdd-next 與 cafe-shop-next(-starter) 說明；TODO 第 11 項第 5 點、新增第 12 項）** CLAUDE.md：課程數改十個，加 `sdd-next/`、`projects/cafe-shop-next(-starter)` 說明；TODO.md 加一項（沒真的部署到 Vercel、綠界刷卡 T16、006 T13 手動、互動模式重跑、錄影前確認），並更新第 11 項第 5 點（A 線已做）。
 6. `pnpm site:dev` 後 `pnpm -C site run audit sdd-next`，`pnpm site:build`。
 7. 刪掉 `.handoff/`（或保留到課程完成），commit、push。
