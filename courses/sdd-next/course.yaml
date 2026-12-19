@@ -1,0 +1,42 @@
+# 課程設定。SDD 進階 A 線（付費課，約 8 小時錄影），依「SDD 規格驅動開發課程規劃」文件的 A1～A8 製作。
+# 專題：轉角咖啡線上商店的 Next.js 版（Next.js 16 + Prisma 7 + PostgreSQL + 綠界測試環境），參考解答在 projects/cafe-shop-next。
+# 規格沿用 B 線的 SHOP-SPEC 規格（001～006 + openapi.yaml），constitution 與 CLAUDE.md 改成一個人的 Next.js 版。
+# 投影片裡引用的 AI 輸出都是用 Claude Code 2.1 實際跑出來的（見 projects/cafe-shop-next/README.md）。
+# 貫穿故事：林店長（客戶）找接案工程師阿凱，阿凱一個人加上小艾（= AI）做出網路商店。
+
+title: SDD × Claude Code：一個人加 AI 做出線上商城
+short: SDD 全端
+description: 接案者與新創的路線：用 Claude Code 和一份份規格，一個人做出 Next.js + Prisma 的轉角咖啡線上商店：商品、購物車、訂單、綠界金流、會員與後台、測試，最後部署到 Vercel。
+logo: N
+color: teal
+order: 10
+searchHint: "Prisma、交易、綠界、Vercel"
+pdfName: sdd-next
+
+units:
+  - { title: 流程設計, desc: 一個人的 SDD、工作區與規格管理, from: 1, to: 2, color: teal }
+  - { title: 規格進階, desc: 從訪談到規格、API 契約先行, from: 3, to: 4, color: blue }
+  - { title: 商品與購物車, desc: Prisma 資料庫、商品頁、購物車合併, from: 5, to: 7, color: green }
+  - { title: 訂單與金流, desc: 交易與防超賣、綠界金流, from: 8, to: 9, color: orange }
+  - { title: 會員與後台, desc: 登入與權限、後台與報表, from: 10, to: 11, color: pink }
+  - { title: 品質與測試, desc: Vitest、Playwright、審查清單, from: 12, to: 13, color: purple }
+  - { title: 部署上線, desc: Vercel、環境變數、上線後改規格, from: 14, to: 15, color: blue }
+  - { title: 毛病與成本, desc: 失憶、規格漂移、token 成本、作業, from: 16, to: 16, color: yellow }
+
+chapters:
+  ch01: { title: "一個人的 SDD", subtitle: "接案者為什麼需要規格 / 規格、計畫、任務 / 這門課做出什麼" }
+  ch02: { title: "工作區與規格管理", subtitle: "建 Next.js 專案 / AGENTS.md 與 CLAUDE.md / constitution / 交接單與鎖" }
+  ch03: { title: "從需求訪談到規格", subtitle: "/spec-review 實錄 / 誰決定 / 答案寫回規格" }
+  ch04: { title: "API 契約先行", subtitle: "openapi.yaml / 三道檢查 / 故意多送一個欄位" }
+  ch05: { title: "Prisma 資料庫", subtitle: "從規格長出資料模型 / migration 只往後寫 / seed" }
+  ch06: { title: "商品頁：一次一個任務", subtitle: "/next-task / 紅燈綠燈 / Cache Components" }
+  ch07: { title: "購物車與合併", subtitle: "訪客與會員共用規則 / 合併 / 並行測試" }
+  ch08: { title: "訂單與防超賣", subtitle: "交易與條件式扣庫存 / 快照 / Vercel 排程" }
+  ch09: { title: "綠界金流", subtitle: "檢查碼先寫測試 / 付款通知 / 測試環境不收錢" }
+  ch10: { title: "會員與權限", subtitle: "ADR-002 Cookie 與 Bearer / 突變測試 / 安全審查" }
+  ch11: { title: "後台與報表", subtitle: "Server Actions / 管理員權限 / 營業報表" }
+  ch12: { title: "三層測試", subtitle: "Vitest / 整合測試 / Playwright / 故意改壞" }
+  ch13: { title: "AI 審查清單", subtitle: "/spec-review / security-reviewer / /acceptance" }
+  ch14: { title: "部署到 Vercel", subtitle: "環境變數 / migrate deploy / 排程密鑰" }
+  ch15: { title: "上線後改規格", subtitle: "新需求從規格開始 / 版本與相容" }
+  ch16: { title: "毛病與成本", subtitle: "失憶、漂移、停下來問 / 一次任務花多少 / 作業" }

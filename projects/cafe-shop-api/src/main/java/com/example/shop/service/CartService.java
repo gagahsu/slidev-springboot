@@ -59,6 +59,7 @@ public class CartService {
         Integer userId = userService.current(email).getId();
         CartItem item = cartItemRepository.findByUserIdAndVariantId(userId, variantId)
                 .orElseThrow(() -> new BizException(RspCode.NOT_FOUND, "購物車裡沒有這個商品"));
+        checkOnSale(item.getVariant());
         checkQuantity(item.getVariant(), quantity);
         item.setQuantity(quantity);
         return get(email);
@@ -100,10 +101,15 @@ public class CartService {
     private ProductVariant findSellable(Integer variantId) {
         ProductVariant v = variantRepository.findById(variantId)
                 .orElseThrow(() -> new BizException(RspCode.NOT_FOUND, "找不到這個規格"));
+        checkOnSale(v);
+        return v;
+    }
+
+    // R4：下架的商品不能加入，也不能改數量（刪除不受限）
+    private void checkOnSale(ProductVariant v) {
         if (v.getProduct().getStatus() != ProductStatus.ON_SALE) {
             throw new BizException(RspCode.PARAM_ERROR, "這個商品已下架");
         }
-        return v;
     }
 
     private void checkQuantity(ProductVariant v, int quantity) {

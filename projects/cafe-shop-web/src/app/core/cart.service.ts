@@ -72,6 +72,19 @@ export class CartService {
     if (this.auth.isLoggedIn()) {
       return this.api.updateCart(variantId, quantity).pipe(tap((c) => this.serverCart.set(c)));
     }
+    const found = this.guestItems().find((i) => i.variantId === variantId);
+    if (!found) {
+      throw new Error('購物車裡沒有這個商品');
+    }
+    if (quantity < 1) {
+      throw new Error('數量至少 1');
+    }
+    if (quantity > MAX_QUANTITY) {
+      throw new Error(`每個規格最多 ${MAX_QUANTITY} 件`);
+    }
+    if (quantity > found.stock) {
+      throw new Error(`庫存不足，剩 ${found.stock} 件`);
+    }
     this.saveGuest(this.guestItems().map((i) => (i.variantId === variantId ? { ...i, quantity } : i)));
     return of(this.cart());
   }

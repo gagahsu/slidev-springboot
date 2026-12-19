@@ -44,12 +44,13 @@ public class AuthService implements UserDetailsService {
 
     // 前台註冊的帳號一律是 USER；管理員由 Flyway 的 V2__seed.sql 預先建立
     public LoginVO register(RegisterRequest req) {
-        if (userRepository.existsByEmail(req.email())) {
+        String email = req.email().trim().toLowerCase(); // 先統一格式，再檢查重複（跟存進去的值一致）
+        if (userRepository.existsByEmail(email)) {
             throw new BizException(RspCode.DUPLICATE_ERROR, "這個 Email 已經註冊過了");
         }
         User user = new User();
         user.setName(req.name().trim());
-        user.setEmail(req.email().trim().toLowerCase());
+        user.setEmail(email);
         user.setPassword(encoder.encode(req.password()));
         user.setPhone(req.phone());
         user.setRole("USER");

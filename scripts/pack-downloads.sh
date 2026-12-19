@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # 產生網站上給學生下載的檔案（public/downloads/），投影片用 <a href="/downloads/…" download> 連過去。
-# 改了 courses/mysql/sql/ 或 projects/cafe-static、projects/cafe-web 的樣式與圖片之後，重新執行一次：
+# 改了 courses/mysql/sql/、courses/sdd/kit/、courses/sdd-spring/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe、projects/sdd-cafe-spring、
+# projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web、courses/sdd-next/kit/、projects/cafe-shop-next(-starter) 之後，重新執行一次：
 #   bash scripts/pack-downloads.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=public/downloads
 rm -rf "$out"
-mkdir -p "$out/corner_cafe" "$out/cafe_shop"
+mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring" "$out/sdd-next"
 
 # MySQL 課的建表與範例資料
 cp courses/mysql/sql/corner_cafe/schema.sql courses/mysql/sql/corner_cafe/seed.sql "$out/corner_cafe/"
@@ -28,5 +29,46 @@ for f in public/menu src/styles.scss $(cd $w && ls src/app/components/*/*.scss s
 done
 find "$tmp/web" -exec touch -d '2026-01-01 00:00:00' {} +
 (cd "$tmp/web" && zip -qrX - public src) > "$out/cafe-web-starter.zip"
+
+# SDD 入門課：範本與提示詞（單檔 + 一包），以及參考解答（不含 node_modules、.next、data）
+cp courses/sdd/kit/*.md "$out/sdd/"
+stage kit/sdd-kit courses/sdd/kit/*.md
+(cd "$tmp/kit" && zip -qrX - sdd-kit) > "$out/sdd/sdd-kit.zip"
+c=projects/sdd-cafe
+stage cafe/sdd-cafe $c/AGENTS.md $c/README.md $c/package.json $c/package-lock.json $c/next.config.ts \
+  $c/tsconfig.json $c/vitest.config.mts $c/.gitignore $c/.opencode $c/app $c/lib $c/specs $c/tests
+(cd "$tmp/cafe" && zip -qrX - sdd-cafe) > "$out/sdd/sdd-cafe.zip"
+# SDD 入門課第 9 集（加映）：同一份規格的 Spring Boot 版（不含 build、.gradle）
+c=projects/sdd-cafe-spring
+stage cafe-spring/sdd-cafe-spring $c/README.md $c/CLAUDE.md $c/build.gradle $c/settings.gradle $c/gradlew $c/gradlew.bat \
+  $c/.gitignore $c/gradle $c/specs $c/src
+(cd "$tmp/cafe-spring" && zip -qrX - sdd-cafe-spring) > "$out/sdd/sdd-cafe-spring.zip"
+
+# SDD × Claude Code（sdd-spring）：範本、清單、提示詞、作業（單檔 + 一包），以及課程工作區 cafe-shop
+s=projects/cafe-shop-sdd
+k="$tmp/spring-kit/sdd-spring-kit"; mkdir -p "$k"
+cp courses/sdd-spring/kit/*.md "$k/"
+for f in spec plan tasks interview adr; do cp "$s/specs/_template/$f.md" "$k/$f-template.md"; done
+cp "$s/docs/review-checklist.md" "$s/docs/security-checklist.md" "$k/"
+cp "$k"/*.md "$out/sdd-spring/"
+find "$tmp/spring-kit" -exec touch -d '2026-01-01 00:00:00' {} +
+(cd "$tmp/spring-kit" && zip -qrX - sdd-spring-kit) > "$out/sdd-spring/sdd-spring-kit.zip"
+bash scripts/assemble-cafe-shop-sdd.sh "$tmp/shop" > /dev/null
+find "$tmp/shop" -exec touch -h -d '2026-01-01 00:00:00' {} +
+(cd "$tmp/shop" && zip -qrX - cafe-shop) > "$out/sdd-spring/cafe-shop-sdd.zip"
+
+# SDD × Claude Code A 線（sdd-next）：範本、清單、提示詞、作業（單檔 + 一包）、starter（ch02）、參考解答
+n=projects/cafe-shop-next
+k="$tmp/next-kit/sdd-next-kit"; mkdir -p "$k"
+cp courses/sdd-next/kit/*.md "$k/"
+for f in spec plan tasks interview adr; do cp "$n/specs/_template/$f.md" "$k/$f-template.md"; done
+cp "$n/docs/review-checklist.md" "$n/docs/security-checklist.md" "$k/"
+cp "$k"/*.md "$out/sdd-next/"
+find "$tmp/next-kit" -exec touch -d '2026-01-01 00:00:00' {} +
+(cd "$tmp/next-kit" && zip -qrX - sdd-next-kit) > "$out/sdd-next/sdd-next-kit.zip"
+stage next-starter/cafe-shop projects/cafe-shop-next-starter/. 
+(cd "$tmp/next-starter" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next-starter.zip"
+stage next-shop/cafe-shop $n/.
+(cd "$tmp/next-shop" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next.zip"
 
 ls -R "$out"
