@@ -7,6 +7,8 @@ import {
   categoryId,
   categoryName,
   normalizeSku,
+  parseAdminOrderListQuery,
+  parseAdminUserListQuery,
   price,
   productDescription,
   productName,
@@ -263,5 +265,19 @@ describe('報表日期區間', () => {
     expect(err(reportRange(now), { from: '2026-12-01\u0000', to: '2026-12-01' })).toBe(BAD_REQUEST);
     expect(err(reportRange(now), { from: 20261201, to: '2026-12-01' })).toBe(BAD_REQUEST);
     expect(err(reportRange(now), { from: ['2026-12-01', '2026-12-02'], to: '2026-12-01' })).toBe(BAD_REQUEST);
+  });
+});
+
+describe('列表的搜尋字（規格 v2.2 R10、AC-35）', () => {
+  it('AC-35 超過 100 字只用前 100 字（emoji 算 1 字）；剛好 100 字照用', () => {
+    for (const parse of [parseAdminOrderListQuery, parseAdminUserListQuery]) {
+      expect(parse({ q: '王'.repeat(100) }).q).toBe('王'.repeat(100));
+      expect(parse({ q: '王'.repeat(101) }).q).toBe('王'.repeat(100));
+      expect(parse({ q: `  ${'☕'.repeat(101)}  ` }).q).toBe('☕'.repeat(100));
+    }
+  });
+
+  it('R10 只有空白算沒搜尋', () => {
+    expect(parseAdminUserListQuery({ q: '   ' }).q).toBeUndefined();
   });
 });

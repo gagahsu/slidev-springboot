@@ -20,13 +20,31 @@ export interface ImageStore {
 
 export class BlobImageStore implements ImageStore {
   async put(key: string, bytes: Uint8Array, contentType: string): Promise<string> {
-    const blob = await put(key, Buffer.from(bytes), { access: 'public', contentType, addRandomSuffix: false });
-    return blob.url;
+    try {
+      const blob = await put(key, Buffer.from(bytes), { access: 'public', contentType, addRandomSuffix: false });
+      return blob.url;
+    } catch (e) {
+      throw withoutDetails(e);
+    }
   }
 
   async delete(url: string): Promise<void> {
-    await del(url);
+    try {
+      await del(url);
+    } catch (e) {
+      throw withoutDetails(e);
+    }
   }
+}
+
+/**
+ * @vercel/blob 的錯誤物件可能帶著請求內容。只留 name、message 往外丟，runAdminAction 的 log（lib/http.ts loggable）
+ * 和刪圖失敗的 log 都不會印出其他欄位（006 T17，security-checklist S5、S12）。
+ */
+function withoutDetails(e: unknown): Error {
+  const clean = new Error(e instanceof Error ? e.message : '圖片空間發生錯誤');
+  clean.name = e instanceof Error ? e.name : 'Error';
+  return clean;
 }
 
 const LOCAL_URL_PREFIX = '/uploads/';

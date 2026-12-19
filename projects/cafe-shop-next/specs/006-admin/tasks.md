@@ -51,6 +51,11 @@
 
 2026-12-19（驗收時，Samson 決定）：
 - **T6 可以 `npm install @vercel/blob`**（Samson 2026-12-19 同意）。本機和測試用 `IMAGE_STORE=local`／記憶體版，不需要 `BLOB_READ_WRITE_TOKEN`；真的連 Vercel Blob 是 T13 的手動實測。
+- **T16 的上限**（Samson 2026-12-19 選「Use suggested limits」）：一個商品的規格清單最多 50 個，超過回 400 `資料格式不正確`；列表搜尋字超過 100 字只用前 100 字（不報錯）。寫進規格 v2.2 R2d、R10、AC-34、AC-35。
+- **`/acceptance 006-admin` 找到的 10 項規格沒寫的行為**（Samson 2026-12-19「照建議做」）：照目前的程式寫進規格 v2.2，程式不改。
+- **「照查詢結果更新」重新查到不是已付款**：維持只回付款狀態（005 `applyQueryResult` 的介面不改）；要看完整內容再按一次「向綠界查詢」。寫進規格 v2.2 R9。
+- **欄位長度只在 action 的 zod 檢查**（T4 AC-34）：service 不重複檢查。所有修改都經過 `runAdminAction`，資料庫的 `VARCHAR(n)` 是最後一道防線（plan §3.9）。
+- **T17 不等 preview 實測**：直接把圖片空間的錯誤改成只印 `name`、`message`，加 unit 測試。T13 等真的部署 Vercel 時再做（課程 TODO 12）。
 - **跑 e2e 要帶 `PLAYWRIGHT_BROWSERS_PATH`**（這個環境的瀏覽器裝在 scratchpad 的 `pw/`；環境變數已經設好，照常 `npm run e2e` 即可）。
 
 還沒定、不擋 006：iPhone 照片的格式與分類快取跨實例（T13 實測）；客戶確認截圖（`specs/006-admin/客戶確認/`）之後補。
@@ -82,10 +87,10 @@
   5. `docs/deploy.md` 補 Blob 的設定步驟、區域、價格，把 B2 改成已處理。
   [R3, R2c, 002 R5, 002 R6]
 - [x] **T14 安全審查** — 用 `security-reviewer` 審 `app/admin/**`、`lib/admin/**`、`lib/services/admin-*.ts`、`lib/images/**`、`lib/ecpay/warnings.ts`、`next.config.ts`（S1 每一頁和每一個 action 都有權限檢查、沒有 inline `'use server'`；S3 zod 只列允許的欄位，`stock`、`status`、金額、`userId` 不從表單收；S8 `$queryRaw` 都是標籤樣板；S9 錯誤訊息不洩漏；S10 上傳看檔案內容、檔名由伺服器產生、`remotePatterns` 寫完整主機名；S12 log 沒有會員個資；`bodySizeLimit` 只放寬到 `'2100kb'`）。發現的問題列成新任務，不在這個任務裡改。[全部]
-- [ ] **T15 `formToObject` 不受 `Object.prototype` 影響（T14 #1，低）** — `lib/admin/action.ts` 的 `formToObject`：`out` 改成 `Object.create(null)`，`key in out` 改成 `!Object.hasOwn(out, key)`。現在沒辦法利用（沒有 schema 用到 `constructor`、`toString` 這類欄位名稱，`__proto__` 也寫不進去），這是預防以後新增欄位時踩到。先寫：`tests/unit/admin-action.test.ts` 用一個有 `constructor` 欄位的 schema，送 `constructor=abc` → zod 收得到 `abc`（目前會被丟掉，紅燈）。[S3]
-- [ ] **T16 規格清單筆數、列表搜尋字串的上限（T14 #4、#5，低；要先決定上限）** — `lib/validation/admin.ts` 的 `variantList` 現在沒有筆數上限：管理員可以在 2.1 MB 的 body 裡塞幾萬筆規格，`updateProduct` 會在同一個交易裡一筆一筆建立。列表的 `listKeyword` 沒有長度上限。**規格 R2d 沒有這兩個上限，先問林店長／Samson 上限多少**（建議：規格最多 50 個，超過回 400 `資料格式不正確`；搜尋字串超過 100 字就截斷或不搜尋），規格更新後再寫測試（`AC-34` 那一組）。[S3]
-- [ ] **T17 圖片空間錯誤的 log 內容（T14 #2，低，需要人確認）** — `lib/services/admin-products.ts` 的 `deleteImageQuietly`，以及 `runAdminAction` → `lib/http.ts` 的 `loggable()`，會把 `@vercel/blob` 的錯誤物件整個印出來（`loggable` 只處理 Prisma 的錯誤）。做 T13 第 3 點時，在 preview 讓 Blob 故意失敗一次（例如刪除一個不存在的網址），看 Vercel log 有沒有 token 或請求內容。有的話改成只印 `e.name`、`e.message`，並加 unit 測試；沒有的話在這裡記一筆「已確認」，然後打勾。[S5, S12]
-- [ ] **T18 過時的註解（T14 #3，和安全無關）** — `lib/services/admin-orders.ts` 第 272～273 行還寫著查詢失敗時「回 200，data 是 `{ kind: 'error', message }`」，但規格 v2.1 已經改成 `BizError(502, R9 的訊息)`，程式也是這樣做。只要更新註解，不用寫測試。
+- [x] **T15 `formToObject` 不受 `Object.prototype` 影響（T14 #1，低）** — `lib/admin/action.ts` 的 `formToObject`：`out` 改成 `Object.create(null)`，`key in out` 改成 `!Object.hasOwn(out, key)`。現在沒辦法利用（沒有 schema 用到 `constructor`、`toString` 這類欄位名稱，`__proto__` 也寫不進去），這是預防以後新增欄位時踩到。先寫：`tests/unit/admin-action.test.ts` 用一個有 `constructor` 欄位的 schema，送 `constructor=abc` → zod 收得到 `abc`（目前會被丟掉，紅燈）。[S3]
+- [x] **T16 規格清單筆數、列表搜尋字串的上限（T14 #4、#5，低；上限已決定，見「已決定」2026-12-19）** — `lib/validation/admin.ts` 的 `variantList` 現在沒有筆數上限：管理員可以在 2.1 MB 的 body 裡塞幾萬筆規格，`updateProduct` 會在同一個交易裡一筆一筆建立。列表的 `listKeyword` 沒有長度上限。照規格 v2.2：`variantList` 最多 50 個，第 51 個 → 400 `資料格式不正確`；`listKeyword` 超過 100 字只取前 100 字（`[...s].slice(0, 100)`，emoji 算 1 字）。先寫：`tests/unit/admin-product-input.test.ts` 50 個成功、51 個 → `資料格式不正確`（`AC-34`）；`tests/unit/admin-validation.test.ts` 列表參數 101 字 → 前 100 字（`AC-35`）。[AC-34, AC-35, S3]
+- [x] **T17 圖片空間錯誤的 log 內容（T14 #2，低）** — `lib/services/admin-products.ts` 的 `deleteImageQuietly`，以及 `runAdminAction` → `lib/http.ts` 的 `loggable()`，會把 `@vercel/blob` 的錯誤物件整個印出來（`loggable` 只處理 Prisma 的錯誤）。不等 T13 的 preview 實測（Samson 2026-12-19 同意）：`BlobImageStore` 的 `put`、`delete` 失敗時只把 `name`、`message` 往外丟，`deleteImageQuietly` 和 `runAdminAction` 的 log 就印不出其他欄位。`loggable()` 不改（001 的測試鎖住「Prisma 以外照舊印整個錯誤物件」）。先寫：`tests/unit/image-store-blob.test.ts` 讓 `@vercel/blob` 丟一個帶 `request`、`token` 欄位的錯誤 → 丟出來的錯誤只有 `name`、`message`。[S5, S12]
+- [x] **T18 過時的註解（T14 #3，和安全無關）** — `lib/services/admin-orders.ts` 第 272～273 行還寫著查詢失敗時「回 200，data 是 `{ kind: 'error', message }`」，但規格 v2.1 已經改成 `BizError(502, R9 的訊息)`，程式也是這樣做。只要更新註解，不用寫測試。
 
 ## 交給其他規格的事（不在這份清單做）
 - **005 T14**：`queryTrade`、`applyQueryResult` 的回傳要分得出 plan §3.4.5 的結果種類。要不要把這個介面寫進 005 tasks T14 的說明，由你決定（這份清單不改 005 的 tasks）。
@@ -108,3 +113,4 @@
 - **`/acceptance 006-admin`（2026-12-19，`claude -p`，review-clone @ `d7183e4`，只給 Read/Grep/Glob/npm test）**：38 條 AC 裡 35 條有測試；AC-02、AC-14、AC-38（圖片）沒有，因為 T6、T7 還沒做。AC-07 的操作有測試（`admin-actions-guard`），頁面只有 `/admin` 有 e2e，其他頁面等 T12。`npm test` 486 全過，錯誤訊息跟規格一字不差。列出 10 項「規格沒寫，但程式這樣做」（原文在 docs/ai-runs.md 2026-12-19），要不要寫進規格待 Samson 決定。T5 的突變另外用 `claude -p` 在新 clone 重做一次，結果跟子代理記的一致（5 個失敗，見 docs/ai-runs.md）。
 
 - **T14（2026-12-18，`security-reviewer` 子代理，只讀）**：範圍內沒有高、中嚴重度的問題。找到 4 個低嚴重度問題（列成 T15、T16、T17），另外 1 個是過時的註解（列成 T18）；每一個都對照原始碼確認過。逐項檢查過、沒有問題的：9 個後台頁面的第一行都是 `await requireAdminPage()`、都有 `instant = false`；4 個 `_actions` 檔的每一個 export 都經過 `runAdminAction`；整個專案沒有寫在函式裡的 `'use server'`；zod 不從表單收 `status`、`stock`、金額、`userId`，規格 id 會檢查是不是這個商品的；`$queryRaw` 都是標籤樣板，沒有 `Unsafe`、`Prisma.raw`；未預期的錯誤回 500 和固定訊息；上傳先檢查大小、再看檔案開頭的位元組，檔名由伺服器產生；`LocalImageStore` 不會被用 `../` 寫到別的資料夾；`remotePatterns` 是完整主機名；`bodySizeLimit` 是 `'2100kb'`；`listUsers` 沒有 `passwordHash`；只有公開的分類有快取。程式沒改，`npm test` 508、`npm run test:db` 516 都通過。
+- **規格 v2.2 與 T15～T18（2026-12-19，沒有 `claude -p`，手動照規格改）**：Samson 回「照建議做」、T16 選「Use suggested limits」。先改規格（`spec(006-admin): v2.2`），再寫測試看到紅燈：`admin-action` T15 1 個失敗（`constructor` 被當成 `Object.prototype.constructor`，回 400 `Invalid input: expected string, received function`）；`admin-product-input` 51 個規格 1 個失敗（`expected true to be false`）；`admin-validation` 101 字搜尋 1 個失敗；`image-store-blob` 2 個失敗（`expected [ 'name', 'request', 'token' ] to deeply equal []`）。改 `formToObject`（`Object.create(null)`、`Object.hasOwn`）、`variantList` 加 `.max(50)`、`listKeyword` 取前 100 字、`BlobImageStore` 包住錯誤、`admin-orders.ts` 的過時註解（T18 不寫測試）。結果：`npm test` 515、`npm run test:db` 516 都通過，`tsc`、`eslint`（0 errors）、`contract:check`、`build` 通過。完整 e2e 這個環境沒有瀏覽器，沒跑（沒改資料表欄位，照「已決定」不強制）；驗收時跑一次。

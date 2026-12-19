@@ -38,6 +38,13 @@ describe('createProductInput', () => {
     expect(firstError(createProductInput, base([null]))).toBe(BAD_REQUEST);
   });
 
+  it('AC-34 規格清單剛好 50 個可以；51 個 → 資料格式不正確（規格 v2.2 R2d）', () => {
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ ...row, name: `規格${i + 1}`, sku: `SKU-${i + 1}` }));
+    expect(createProductInput.parse(base(rows(50))).variants).toHaveLength(50);
+    expect(firstError(createProductInput, base(rows(51)))).toBe(BAD_REQUEST);
+    expect(firstError(updateProductInput, { ...base(rows(51)), id: '1' })).toBe(BAD_REQUEST);
+  });
+
   it('R2d 規格列少了欄位 → 規格表的訊息（不是英文的預設訊息）', () => {
     expect(firstError(createProductInput, base([{ sku: 'A-1', price: 1, stock: 1 }]))).toBe('請填寫規格名稱');
     expect(firstError(createProductInput, base([{ name: '半磅', price: 1, stock: 1 }]))).toBe('貨號要是 1 到 30 個英文、數字或「-」');

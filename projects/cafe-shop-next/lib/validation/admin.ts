@@ -176,7 +176,10 @@ export type ReorderCategoriesInput = z.output<typeof reorderCategoriesInput>;
 // z.object 的欄位照這個順序寫，「一次只回第一個錯誤」才會是畫面上最前面的那一個。
 // 規格清單放在一個隱藏欄位 `variants`，內容是 JSON 陣列（runAdminAction 的同名欄位只取第一個，清單要自己處理）。
 
-/** 規格清單的隱藏欄位：沒給、空字串 → 當作空清單；不是 JSON 陣列、元素不是物件 → 資料格式不正確 */
+/** 一個商品最多幾個規格（規格 v2.2 R2d；006 T16） */
+const MAX_VARIANTS = 50;
+
+/** 規格清單的隱藏欄位：沒給、空字串 → 當作空清單；不是 JSON 陣列、元素不是物件 → 資料格式不正確；超過 50 個 → 資料格式不正確 */
 const variantList = <T extends z.ZodType>(row: T) =>
   z
     .unknown()
@@ -198,7 +201,7 @@ const variantList = <T extends z.ZodType>(row: T) =>
       }
       return parsed;
     })
-    .pipe(z.array(row).min(1, { error: M.variantsRequired }));
+    .pipe(z.array(row).min(1, { error: M.variantsRequired }).max(MAX_VARIANTS, { error: M.badRequest }));
 
 /** 新增的規格：名稱、貨號、價格、初始庫存（還沒有人能買它，直接寫；plan §3.2 第 3 點） */
 const newVariantRow = z.object({ name: variantName, sku, price, stock });
@@ -404,10 +407,13 @@ export type AdminUserListQuery = { page: number; q?: string };
 type RawListParams = URLSearchParams | Record<string, string | string[] | undefined>;
 
 /** 只有空白 → 不搜尋；去掉前後空白；含 NUL 字元也不搜尋（PostgreSQL 放不進 \u0000） */
+/** 列表搜尋字最多用前幾個字（規格 v2.2 R10；006 T16），emoji 算 1 字 */
+const MAX_KEYWORD = 100;
+
 const listKeyword = z
   .string()
   .trim()
-  .transform((s) => (s === '' || s.includes('\u0000') ? undefined : s))
+  .transform((s) => (s === '' || s.includes('\u0000') ? undefined : [...s].slice(0, MAX_KEYWORD).join('')))
   .optional()
   .catch(undefined);
 

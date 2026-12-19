@@ -40,3 +40,17 @@
 - 第 11 集 `ADMIN_RESULTS`：素材都有了（T5 = rm006-t5、T12 = rd006d-3 的權限掃描與突變、T7 = rd006d-2 的 4000×3000 → 1600×1200）。可再加 T14 一頁。
 - 之後：`.handoff/cafe-shop-next-README.md` 最後一段與規格狀態表；第 15 集；pack-downloads、audit、site:build；刪 `.handoff/`。
 - 還原時記得：Playwright 瀏覽器 `PLAYWRIGHT_BROWSERS_PATH=$W/pw npx playwright install chromium-headless-shell`，跑 e2e／loop 前 export 同一個變數。
+
+## 2026-12-19 早上（Duet 那邊的 thread，沒有 `claude -p`）
+Samson 回「照建議做」（四件事），T16 先前已選「Use suggested limits」（你那邊的 `e2311fa` 沒推上來，**不用重做**，已經包含在下面）：
+- cafe-shop `134beee` spec(006-admin): v2.2：ra006-1 的 10 項照現在的程式寫進規格；規格清單最多 50 個、搜尋字最多用前 100 字；
+  「照查詢結果更新」重新查到不是已付款只回付款狀態；欄位長度只在 action 的 zod 檢查（plan §3.9）。tasks「已決定 2026-12-19」有記。
+- cafe-shop `f2d1153`：T15～T18 手動做完並打勾（T17 改成 `BlobImageStore` 只往外丟 name、message，不等 preview 實測）。
+  `npm test` 515、`test:db` 516、tsc、eslint 0 errors、contract:check、build 都過。**完整 e2e 沒跑**（這邊沒有瀏覽器）。
+
+## 下一個 Claude Code 對話（12/19 晚上 11 點重置後）只要做
+1. 還原 bundle，跑一次完整 `npm run e2e`（預期 62 過），把 tasks 驗收紀錄「規格 v2.2 與 T15～T18」那行的 e2e 補上結果。
+2. 第 11 集 `ADMIN_RESULTS`（T5 = rm006-t5、T12 = rd006d-3、T7 = rd006d-2；可加 T14 一頁）。
+3. 第 15 集。
+4. `.handoff/cafe-shop-next-README.md` 最後一段（「沒有 `claude -p` 的環境補寫」那段改成實際結果；T15～T18、規格 v2.2 也是手動）。
+5. pack-downloads、audit、site:build，最後刪 `.handoff/`。006 T13 留到真的部署 Vercel（TODO 12）。

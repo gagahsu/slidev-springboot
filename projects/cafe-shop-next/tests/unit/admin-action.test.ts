@@ -116,6 +116,13 @@ describe('runAdminAction', () => {
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 
+  it('T15 欄位名稱跟 Object.prototype 的屬性同名（constructor、toString）也收得到', async () => {
+    const protoSchema = z.object({ constructor: z.string(), toString: z.string() });
+    const service = vi.fn(async (input: z.output<typeof protoSchema>) => input);
+    const result = await runAdminAction(form({ constructor: 'abc', toString: 'def' }), protoSchema, service);
+    expect(result).toEqual({ code: 200, message: 'OK', data: { constructor: 'abc', toString: 'def' } });
+  });
+
   it('plan §3.7.4 service 呼叫 redirect() → 錯誤交還給 Next（再丟出去，不變成 500）', async () => {
     const thrown = await runAdminAction(form({ name: '器材' }), schema, async () => {
       redirect('/admin/products/1');

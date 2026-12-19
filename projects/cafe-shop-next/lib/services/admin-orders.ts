@@ -269,8 +269,8 @@ export async function listAdminOrders(query: AdminOrderListQuery): Promise<Admin
 // 呼叫綠界、驗檢查碼、核對金額、只處理一次（條件式更新）都在 005 的 queryTrade／applyQueryResult（lib/services/payment.ts），
 // 這裡只負責：找付款（找不到 → 404）、把 005 回傳的結果種類換成畫面要的資料與 R9 的訊息。
 // queryTrade、applyQueryResult 本身不檢查權限：呼叫這兩個函式的 action 第一行是 runAdminAction（005 tasks T15-Q1）。
-// 查詢失敗（驗證失敗、綠界拒絕、網路錯誤、看不懂）不是請求的錯，是查詢的結果：回 200，data 是 { kind: 'error', message }，
-// 不帶狀態和金額（AC-26）。規格錯誤訊息表這一列的 code 是「—」，畫面照 R9 顯示訊息。
+// 查詢失敗（驗證失敗、綠界拒絕、網路錯誤、看不懂）是綠界那邊的問題：丟 BizError(502, R9 的訊息)，
+// 不帶狀態和金額（規格 v2.1 錯誤訊息表、AC-26、AC-29）。
 
 /** 綠界的付款狀態 → 畫面上的中文（R9） */
 const QUERY_STATUS_LABELS = { UNPAID: '未付款', PAID: '已付款', NOT_ESTABLISHED: '交易未成立' } as const;

@@ -23,9 +23,10 @@ export type AdminState<T = unknown> = AppResponse<T> | null;
 
 /** FormData → 一般物件給 zod 檢查。同名欄位只取第一個（需要清單的表單在自己的 schema 處理） */
 function formToObject(formData: FormData): Record<string, FormDataEntryValue> {
-  const out: Record<string, FormDataEntryValue> = {};
+  // Object.create(null)：欄位名稱跟 Object.prototype 的屬性同名（constructor、toString）也收得到（006 T15）
+  const out: Record<string, FormDataEntryValue> = Object.create(null);
   for (const [key, value] of formData.entries()) {
-    if (!(key in out)) out[key] = value;
+    if (!Object.hasOwn(out, key)) out[key] = value;
   }
   return out;
 }
