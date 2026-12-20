@@ -14,7 +14,7 @@
     <mat-form-field>
       <mat-label>密碼（至少 8 碼）</mat-label>
       <input matInput type="password" formControlName="password" autocomplete="new-password" />
-      @if (form.controls.password.invalid) { <mat-error>密碼至少 8 碼</mat-error> }
+      @if (form.controls.password.invalid) { <mat-error>密碼 8～50 碼</mat-error> }
     </mat-form-field>
     <mat-form-field>
       <mat-label>手機（選填）</mat-label>

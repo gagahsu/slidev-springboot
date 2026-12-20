@@ -27,6 +27,16 @@ ch02 已改成 9.7.4 LTS 的安裝方式（`dev.mysql.com/downloads/mysql/` 的 
 - `ithome/img-15.png`（Workbench 主畫面）：卡片應該是 `Local instance MySQL97`
 - 順便確認 MSI 的 Setup Type 名稱（投影片寫 Typical）、最後一頁的 Run MySQL Configurator 選項，以及 Workbench 連 9.7 會不會跳出版本警告
 
+### 10. SDD 入門課：錄影前用 opencode + Groq 實際跑一遍 — `待辦`
+
+`courses/sdd/`（8 集）和參考解答 `projects/sdd-cafe` 已完成（2026-12-14）：程式、測試數字、curl 與畫面都實際跑過。
+**沒驗證**的是 AI 那一段：建置環境的 Groq 金鑰無效，沒辦法真的用 opencode 照第 3～7 集的提示詞做一次。錄影前請：
+
+1. 照第 2 集安裝（`npm install -g @opencode/cli`、`/connect` → Groq、`/models` 選 `openai/gpt-oss-120b`），確認指令與畫面跟投影片一樣；opencode 改版很快，不一樣就改 ch02。
+2. 用 `npx create-next-app@latest corner-cafe --ts --app --no-tailwind --eslint --no-src-dir --use-npm --yes` 建新專案，照第 3～7 集的提示詞與 `.opencode/commands/` 跑完 T1～T11，確認免費額度夠用、任務大小合適。
+3. 第 4 集「AI 找到的問題（範例）」、第 1 集「AI 會猜」的清單是依經驗寫的範例，換成錄影當下的真實結果。
+4. 第 7、8 集提到的「說明欄的表單」（A/B 線名單）還沒有網址。
+
 ## 二、專題相關，規格書有寫但還沒做
 
 ### 2. Docker 部署 — `完成`（2026-11-20）
@@ -86,3 +96,25 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 ### 8. Windows 的 `cloudflared` 安裝 — `已知限制`
 
 教材寫的是下載 MSI 安裝檔，因為 Cloudflare 官方頁面沒有寫 winget 指令。若官方之後提供 winget 指令再改。
+
+### 11. SDD × Claude Code（sdd-spring）：錄影前確認 — `待辦`
+
+`courses/sdd-spring/`（18 集）、課程工作區（`projects/cafe-shop-sdd` + `cafe-shop-api` + `cafe-shop-web`，下載檔 `cafe-shop-sdd.zip`）、kit 與作業已完成（2026-12-14）。
+投影片引用的 AI 輸出都是在工作區用 `claude -p` 實際跑出來的（2026-12-14）。錄影前請：
+
+1. 用互動模式（按過「信任」）照第 2 集重跑一次：非互動模式時 `permissions.allow` 不生效，畫面和權限詢問可能跟投影片不同。
+2. Claude Code 改版後，重新確認 skills 的 frontmatter（`context: fork`、`agent`、`disable-model-invocation`、`allowed-tools`）、hooks 的 exit code 行為、`/rewind`、`/context` 與投影片一致。
+3. AI 的回覆每次不同：錄影時跑出來的結果跟投影片不一樣是正常的，挑差異大的地方在旁白說明，或換成當下的實錄。
+4. 第 13 集 security-reviewer 的發現（預設密鑰、預設 dev profile、改密碼不用舊密碼、AC-03 與清單 S9 的矛盾）只在課堂上討論，`cafe-shop-api` 沒有修改；要修就走規格版本流程。
+5. B 線入口短片已做成 SDD 入門課第 9 集（加映，`projects/sdd-cafe-spring`，2026-12-14）。A 線（Next.js 進階）已做成另一門課 `courses/sdd-next/`，錄影前的確認見第 12 項。
+6. 入門課第 9 集的課後練習（把菜單和 AI 提出的問題寫進訂位規格 v1.2）只出了題目，沒有做參考答案；`projects/sdd-cafe` 的規格仍是 v1.1。
+
+### 12. SDD × Claude Code A 線（sdd-next）：錄影前確認 — `待辦`
+
+`courses/sdd-next/`（16 集）和參考解答 `projects/cafe-shop-next`（下載檔 `cafe-shop-next.zip`、第 2 集的 `cafe-shop-next-starter.zip`）。投影片引用的 AI 輸出都要是在工作區用 `claude -p` 實際跑出來的，紀錄在 `projects/cafe-shop-next/docs/ai-runs.md`。錄影前請：
+
+1. 沒有真的部署到 Vercel：第 14 集照 `docs/deploy.md` 寫，只在本機用正式模式演練過。要真的部署一次，確認環境變數、`prisma migrate deploy`、排程密鑰和投影片一致。
+2. 綠界刷卡：005 T16（開 Cloudflare Quick Tunnel、用測試卡付款、看通知進來）是手動，沒做；T17 要用 T16 的真實資料收尾。做法跟第 1 項一樣，付款頁的防機器人機制沒辦法自動化。
+3. 006 T13 上線前的實測是手動，結果寫進 `specs/006-admin/tasks.md` 的驗收紀錄。
+4. 用互動模式（按過「信任」）照第 2 集重跑一次：非互動模式時 `permissions.allow` 不生效，畫面和權限詢問可能跟投影片不同。
+5. Claude Code 改版後，重新確認 skills、hooks、`/rewind`、`/context` 與投影片一致；AI 的回覆每次不同，錄影時跟投影片不一樣就在旁白說明，或換成當下的實錄。

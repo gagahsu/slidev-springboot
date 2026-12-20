@@ -1,0 +1,497 @@
+openapi: 3.1.0
+info:
+  title: 轉角咖啡線上商店 API
+  version: 1.1.0
+  description: |
+    前後端共同的契約。改這份檔案要前後端各一人同意（specs/README.md）。
+    除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
+    錯誤時 data 是 null，message 是可以直接顯示給客人的中文訊息。
+    這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）另見 SHOP-SPEC §9。
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: auth
+  - name: catalog
+  - name: cart
+  - name: orders
+  - name: payments
+security:
+  - bearer: []
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [auth]
+      summary: 註冊（一律是 USER）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Login' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: 登入，回傳 JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Login' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/categories:
+    get:
+      tags: [catalog]
+      summary: 分類（依 sortOrder）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Category' }
+  /api/products:
+    get:
+      tags: [catalog]
+      summary: 上架商品列表
+      security: []
+      parameters:
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: keyword, in: query, schema: { type: string }, description: 名稱部分符合 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: ['price,asc', 'price,desc', 'createdAt,desc'] }
+          description: 其他值用店家設定的順序
+        - { name: page, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 12, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data: { $ref: '#/components/schemas/ProductPage' }
+  /api/products/{id}:
+    get:
+      tags: [catalog]
+      summary: 商品明細（含規格）；下架回 404
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data: { $ref: '#/components/schemas/ProductDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/cart:
+    get:
+      tags: [cart]
+      summary: 我的購物車（003-cart）
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '401': { description: 沒有登入（沒有 body） }
+  /api/cart/items:
+    post:
+      tags: [cart]
+      summary: 加入購物車；同規格數量相加（003-cart R1～R4）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CartItemRequest' }
+            example: { variantId: 11, quantity: 2 }
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/cart/items/{variantId}:
+    parameters:
+      - { name: variantId, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [cart]
+      summary: 改數量
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 10 }
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [cart]
+      summary: 刪除（不在購物車裡也回 200）
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+  /api/cart/merge:
+    post:
+      tags: [cart]
+      summary: 登入後合併瀏覽器的購物車；超過上限或庫存自動調整，不能賣的略過（003-cart R7）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/CartItemRequest' }
+            example: { items: [{ variantId: 11, quantity: 3 }, { variantId: 13, quantity: 1 }] }
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+
+  /api/orders:
+    post:
+      tags: [orders]
+      summary: 用購物車建立訂單（004-orders）；請求只有收件資料
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckoutRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OrderDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    get:
+      tags: [orders]
+      summary: 我的訂單（新的在前）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/OrderSummary' }
+  /api/orders/{orderNo}:
+    get:
+      tags: [orders]
+      summary: 訂單明細；不是自己的回 404
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OrderDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/orders/{orderNo}/cancel:
+    post:
+      tags: [orders]
+      summary: 客人取消（只有待付款可以）
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OrderDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/orders/{orderNo}/payments/ecpay:
+    post:
+      tags: [payments]
+      summary: 產生綠界付款表單；前端用隱藏表單 POST 到 action（005-ecpay）
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: object
+                        required: [action, fields]
+                        properties:
+                          action: { type: string, format: uri, example: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5' }
+                          fields:
+                            type: object
+                            additionalProperties: { type: string }
+                            description: 原封不動放進表單的欄位，含 CheckMacValue
+        '409': { $ref: '#/components/responses/Error' }
+  /api/payments/ecpay/notify:
+    post:
+      tags: [payments]
+      summary: 綠界的付款結果通知（ReturnURL）；不包 AppResponse
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: { type: string }
+      responses:
+        '200':
+          description: 純文字。1|OK 表示收到；0|... 表示拒絕（檢查碼或金額不符）
+          content:
+            text/plain:
+              schema: { type: string, examples: ['1|OK', '0|CheckMacValue Error'] }
+  /api/payments/ecpay/result:
+    post:
+      tags: [payments]
+      summary: 付款後瀏覽器回來（OrderResultURL）；只轉址，不改訂單
+      security: []
+      responses:
+        '302': { description: '轉到前端 /orders/{orderNo}/result' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  responses:
+    Error:
+      description: 錯誤；message 可以直接顯示
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AppResponse' }
+          example: { code: 400, message: 每個規格最多 10 件, data: null }
+    Login:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  data: { $ref: '#/components/schemas/Login' }
+    Cart:
+      description: OK，回傳整個購物車
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  data: { $ref: '#/components/schemas/Cart' }
+    OrderDetail:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  data: { $ref: '#/components/schemas/OrderDetail' }
+
+  schemas:
+    AppResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: integer, description: 同 HTTP 狀態碼 }
+        message: { type: string }
+        data: { description: 成功時的資料；錯誤時是 null }
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      additionalProperties: false
+      properties:
+        name: { type: string, maxLength: 20 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 50 }
+        phone: { type: [string, 'null'], pattern: '^09\d{8}$' }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    Login:
+      type: object
+      required: [token, name, role]
+      properties:
+        token: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [USER, ADMIN] }
+
+    Category:
+      type: object
+      required: [id, name, sortOrder]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sortOrder: { type: integer }
+    ProductListItem:
+      type: object
+      required: [id, categoryId, categoryName, name, price, imageUrl, status, soldOut]
+      properties:
+        id: { type: integer }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        price: { type: integer, description: 起始價 = 最便宜的規格 }
+        imageUrl: { type: [string, 'null'] }
+        status: { type: string, enum: [ON_SALE, OFF_SHELF] }
+        soldOut: { type: boolean }
+    ProductPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ProductListItem' }
+        page: { type: integer, description: 從 0 開始 }
+        size: { type: integer }
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+    Variant:
+      type: object
+      required: [id, name, sku, price, stock]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sku: { type: string }
+        price: { type: integer }
+        stock: { type: integer }
+    ProductDetail:
+      type: object
+      required: [id, categoryId, categoryName, name, price, imageUrl, status, sortOrder, variants]
+      properties:
+        id: { type: integer }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        price: { type: integer }
+        imageUrl: { type: [string, 'null'] }
+        status: { type: string, enum: [ON_SALE, OFF_SHELF] }
+        sortOrder: { type: integer }
+        variants:
+          type: array
+          items: { $ref: '#/components/schemas/Variant' }
+
+    CartItemRequest:
+      type: object
+      required: [variantId, quantity]
+      properties:
+        variantId: { type: integer }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+    CartItem:
+      type: object
+      required: [variantId, productId, productName, variantName, price, stock, quantity, subtotal]
+      properties:
+        variantId: { type: integer }
+        productId: { type: integer }
+        productName: { type: string }
+        variantName: { type: string }
+        imageUrl: { type: [string, 'null'] }
+        price: { type: integer, description: 目前售價（不是加入時的價格） }
+        stock: { type: integer }
+        quantity: { type: integer }
+        subtotal: { type: integer }
+    Cart:
+      type: object
+      required: [items, itemsAmount, shippingFee, totalAmount, freeShippingGap]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CartItem' }
+        itemsAmount: { type: integer }
+        shippingFee: { type: integer, enum: [0, 80] }
+        totalAmount: { type: integer }
+        freeShippingGap: { type: integer, description: 再買多少元免運；已免運是 0 }
+      example:
+        items:
+          - { variantId: 11, productId: 6, productName: 衣索比亞 耶加雪菲, variantName: 半磅 / 淺焙, imageUrl: /uploads/product-6.jpg, price: 333, stock: 20, quantity: 3, subtotal: 999 }
+        itemsAmount: 999
+        shippingFee: 80
+        totalAmount: 1079
+        freeShippingGap: 1
+
+    CheckoutRequest:
+      type: object
+      required: [receiverName, receiverPhone, receiverAddress]
+      additionalProperties: false
+      properties:
+        receiverName: { type: string, maxLength: 20 }
+        receiverPhone: { type: string, pattern: '^09\d{8}$' }
+        receiverAddress: { type: string, maxLength: 200 }
+        note: { type: [string, 'null'], maxLength: 200 }
+    OrderStatus:
+      type: string
+      enum: [PENDING_PAYMENT, PAID, SHIPPED, COMPLETED, CANCELLED]
+    OrderSummary:
+      type: object
+      required: [orderNo, status, statusLabel, totalAmount, itemCount, receiverName, createdAt]
+      properties:
+        orderNo: { type: string, example: CS261214004217 }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        statusLabel: { type: string, example: 待付款 }
+        totalAmount: { type: integer }
+        itemCount: { type: integer }
+        receiverName: { type: string }
+        createdAt: { type: string, description: 'ISO 本地時間，例如 2026-12-14T15:30:00' }
+    OrderItem:
+      type: object
+      required: [productId, variantId, productName, variantName, unitPrice, quantity, subtotal]
+      properties:
+        productId: { type: integer }
+        variantId: { type: integer }
+        productName: { type: string, description: 下單當時的快照 }
+        variantName: { type: string }
+        unitPrice: { type: integer }
+        quantity: { type: integer }
+        subtotal: { type: integer }
+    OrderDetail:
+      type: object
+      required: [orderNo, status, statusLabel, itemsAmount, shippingFee, totalAmount, receiverName, receiverPhone, receiverAddress, createdAt, items]
+      properties:
+        orderNo: { type: string }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        statusLabel: { type: string }
+        itemsAmount: { type: integer }
+        shippingFee: { type: integer }
+        totalAmount: { type: integer }
+        receiverName: { type: string }
+        receiverPhone: { type: string }
+        receiverAddress: { type: string }
+        note: { type: [string, 'null'] }
+        trackingNo: { type: [string, 'null'] }
+        createdAt: { type: string }
+        paidAt: { type: [string, 'null'] }
+        shippedAt: { type: [string, 'null'] }
+        completedAt: { type: [string, 'null'] }
+        cancelledAt: { type: [string, 'null'] }
+        cancelReason: { type: [string, 'null'] }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OrderItem' }
+        payments: { type: ['array', 'null'], description: 只有後台會填 }
+        warning: { type: [string, 'null'], description: 只有後台會填 }

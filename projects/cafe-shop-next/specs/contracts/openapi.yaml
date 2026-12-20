@@ -1,0 +1,678 @@
+openapi: 3.1.0
+info:
+  title: 轉角咖啡線上商店 API
+  version: 1.7.1
+  description: |
+    畫面與 API 共同的契約。改這份檔案要寫原因（specs/README.md）。
+    除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
+    錯誤時 data 是 null，message 是可以直接顯示給客人的中文訊息。
+    要登入的 API：沒登入一律 401「請先登入」；用 cookie 登入的非 GET 請求如果不是從本站發出，回 403「沒有權限」（001-auth R8、ADR-002）。
+    1.2.0（2026-12-14，001-auth v1.3）：401 改成有 body（Unauthorized）；要登入的 API 都列出 401、非 GET 列出 403；註冊欄位補說明、手機接受空字串；登入補 400。
+    1.3.0（2026-12-14，001-auth T11、ADR-002 修訂）：登入、註冊 API 加 403（Forbidden）：有帶 Origin 而且不是本站就拒絕（login CSRF）；Content-Type 不是 application/json 回 400「資料格式不正確」。
+    1.4.0（2026-12-15，003-cart v1.4）：CartItem 加 available（R11）；Cart 的金額只算 available 的行；merge 的 items 必填、最多 50 行、加 400；DELETE /api/cart/items/{variantId} 加 404（規格編號不是正整數）。
+    1.5.0（2026-12-15，004-orders v1.2、005-ecpay v1.2）：新增 GET /api/cron/expire-orders（Vercel Cron 每分鐘呼叫，用 CRON_SECRET 驗證，tag cron）；CheckoutRequest 補收件資料的檢查說明；statusLabel 列出五個中文；建立付款表單的 409 補「下單超過 30 分鐘」。
+    1.6.0（2026-12-15，005-ecpay v1.3、004-orders v1.4、006-admin v1.3）：建立付款表單補 404（不是自己的訂單）和 409 的三句訊息；POST /api/orders 與建立付款表單補 503「線上購物即將開放」（接綠界測試環境的正式網站不開放結帳，004 R14、005 R15）；付款通知補各種 0|… 回應與 500；OrderDetail 加 lastPaymentStatus（客人看得到最新一筆付款的狀態，005 R11）。
+    1.6.1（2026-12-15，005-ecpay v1.4、004-orders v1.5；005 tasks T19）：503 CheckoutClosed 的描述改成跟 005 R15 新的說法一致（正式網站只有確定接上綠界正式環境才開放結帳）；只改描述，schema 不變。
+    1.7.0（2026-12-20，004-orders v2.0、003-cart v1.5）：到店自取，只新增、不改既有欄位的型別。新增 FulfillmentMethod（DELIVERY／PICKUP）；CheckoutRequest 加選填的 fulfillmentMethod（沒帶就是 DELIVERY），receiverAddress 改成只有宅配才必填；OrderSummary、OrderDetail 加 fulfillmentMethod；statusLabel 加「可取貨」「已取貨」（自取的 SHIPPED、COMPLETED）；receiverAddress 型別不變，自取是空字串；Cart.shippingFee 只改說明（是宅配的運費）。
+    1.7.1（2026-12-20，004-orders v2.1）：CheckoutRequest 的 receiverAddress 只改描述：到店自取時有送就要是字串（不是字串回 400「資料格式不正確」），內容不檢查；schema 不變。
+    這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）用 Server Actions，不在這份契約，見 specs/006-admin/plan.md。
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: auth
+  - name: catalog
+  - name: cart
+  - name: orders
+  - name: payments
+  - name: cron
+security:
+  - bearer: []
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [auth]
+      summary: 註冊（一律是 USER）；成功等於登入，同時設定登入 cookie（ADR-002）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Login' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: 登入，回傳 JWT，同時設定登入 cookie（ADR-002）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Login' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { description: 帳號或密碼錯誤（001-auth R5；不是「請先登入」）, content: { application/json: { schema: { $ref: '#/components/schemas/AppResponse' }, example: { code: 401, message: 帳號或密碼錯誤, data: null } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/categories:
+    get:
+      tags: [catalog]
+      summary: 分類（依 sortOrder）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Category' }
+  /api/products:
+    get:
+      tags: [catalog]
+      summary: 上架商品列表
+      security: []
+      parameters:
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: keyword, in: query, schema: { type: string }, description: 名稱部分符合 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: ['price,asc', 'price,desc', 'createdAt,desc'] }
+          description: 其他值用店家設定的順序
+        - { name: page, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 12, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data: { $ref: '#/components/schemas/ProductPage' }
+  /api/products/{id}:
+    get:
+      tags: [catalog]
+      summary: 商品明細（含規格）；下架回 404
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data: { $ref: '#/components/schemas/ProductDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/cart:
+    get:
+      tags: [cart]
+      summary: 我的購物車（003-cart）
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/cart/items:
+    post:
+      tags: [cart]
+      summary: 加入購物車；同規格數量相加（003-cart R1～R4）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CartItemRequest' }
+            example: { variantId: 11, quantity: 2 }
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/cart/items/{variantId}:
+    parameters:
+      - { name: variantId, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [cart]
+      summary: 改數量
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 10 }
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [cart]
+      summary: 刪除（不在購物車裡也回 200；規格編號不是正整數回 404「找不到這個規格」）
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/cart/merge:
+    post:
+      tags: [cart]
+      summary: 登入後合併瀏覽器的購物車；超過上限或庫存自動調整，不能賣的略過（003-cart R7）
+      description: |
+        個別格式不對的行略過、數量大於 10 的當 10（不報錯）；
+        body 不是 JSON、items 不是陣列、超過 50 行 → 400「資料格式不正確」，購物車不變（003-cart R7、AC-20）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  maxItems: 50
+                  items: { $ref: '#/components/schemas/CartItemRequest' }
+            example: { items: [{ variantId: 11, quantity: 3 }, { variantId: 13, quantity: 1 }] }
+      responses:
+        '200': { $ref: '#/components/responses/Cart' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders:
+    post:
+      tags: [orders]
+      summary: 用購物車建立訂單（004-orders）；請求只有取貨方式與收件資料
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckoutRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OrderDetail' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/CheckoutClosed' }
+    get:
+      tags: [orders]
+      summary: 我的訂單（新的在前）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/OrderSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/orders/{orderNo}:
+    get:
+      tags: [orders]
+      summary: 訂單明細；不是自己的回 404
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/orders/{orderNo}/cancel:
+    post:
+      tags: [orders]
+      summary: 客人取消（只有待付款可以）
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/orders/{orderNo}/payments/ecpay:
+    post:
+      tags: [payments]
+      summary: 產生綠界付款表單；前端用隱藏表單 POST 到 action（005-ecpay）
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: object
+                        required: [action, fields]
+                        properties:
+                          action: { type: string, format: uri, example: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5' }
+                          fields:
+                            type: object
+                            additionalProperties: { type: string }
+                            description: 原封不動放進表單的欄位，含 CheckMacValue
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: 不是自己的訂單、不存在、編號格式不對（004-orders R9）；訊息「找不到這張訂單」
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppResponse' }
+              example: { code: 404, message: 找不到這張訂單, data: null }
+        '409':
+          description: |
+            訂單不是待付款，或下單已經超過 30 分鐘（後者會當場取消訂單；005-ecpay R7、R10、AC-10、AC-11）。訊息：
+            已付款、已出貨、已完成 →「這張訂單已經付款」；已取消 →「這張訂單已取消，請重新下單」；
+            下單超過 30 分鐘（當場取消）→「已超過付款期限，訂單已取消，請重新下單」。
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      message: { enum: [這張訂單已經付款, 這張訂單已取消，請重新下單, 已超過付款期限，訂單已取消，請重新下單] }
+              example: { code: 409, message: 這張訂單已經付款, data: null }
+        '503': { $ref: '#/components/responses/CheckoutClosed' }
+  /api/payments/ecpay/notify:
+    post:
+      tags: [payments]
+      summary: 綠界的付款結果通知（ReturnURL）；不包 AppResponse
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: { type: string }
+      description: |
+        任何人都能呼叫：先驗 CheckMacValue，再做任何事（005-ecpay R3）。回應是純文字，沒有多餘的空白或換行。
+        1|OK：收到（含「已經處理過」）；交易 commit 之後才回。
+        0|CheckMacValue Error：body 不是表單、同一個欄位名稱出現兩次、沒有或不符的 CheckMacValue、MerchantID 不是本店。
+        0|Format Error：檢查碼正確但欄位格式不對。0|Payment Not Found：找不到這個 MerchantTradeNo。0|Amount Error：金額跟付款紀錄不同。
+      responses:
+        '200':
+          description: 純文字。1|OK 表示收到；0|... 表示拒絕，什麼都不改（綠界會重送）
+          content:
+            text/plain:
+              schema:
+                type: string
+                enum: ['1|OK', '0|CheckMacValue Error', '0|Format Error', '0|Payment Not Found', '0|Amount Error']
+        '500':
+          description: 系統錯誤（例如資料庫斷線）；什麼都不改，讓綠界重送
+          content:
+            text/plain:
+              schema: { type: string, const: '0|Error' }
+  /api/payments/ecpay/result:
+    post:
+      tags: [payments]
+      summary: 付款後瀏覽器回來（OrderResultURL）；只轉址，不改訂單
+      security: []
+      responses:
+        '302': { description: '檢查碼正確而且找得到付款紀錄 → 轉到前端 /orders/{orderNo}/result；否則轉到 /orders（005-ecpay §3 第 4 步）' }
+
+  /api/cron/expire-orders:
+    get:
+      tags: [cron]
+      summary: 取消下單超過 30 分鐘還沒付款的訂單、加回庫存（004-orders R8）；Vercel Cron 每分鐘呼叫，不給前端用
+      description: |
+        Header `Authorization: Bearer <CRON_SECRET>`（Vercel Cron 會自動帶上）。不看登入 cookie。
+        一次最多處理 200 張，舊的先；剩下的下一分鐘繼續。重複呼叫是安全的（同一張訂單只會取消一次）。
+      security:
+        - cronSecret: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      data:
+                        type: object
+                        required: [cancelled]
+                        additionalProperties: false
+                        properties:
+                          cancelled: { type: integer, minimum: 0, description: 這次取消了幾張 }
+              example: { code: 200, message: OK, data: { cancelled: 2 } }
+        '401':
+          description: 沒帶密鑰或密鑰不符；不執行
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      code: { const: 401 }
+                      message: { const: 沒有權限 }
+                      data: { type: 'null' }
+              example: { code: 401, message: 沒有權限, data: null }
+        '500':
+          description: 伺服器沒有設定 CRON_SECRET（或太短）；不執行
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AppResponse'
+                  - properties:
+                      code: { const: 500 }
+                      data: { type: 'null' }
+              example: { code: 500, message: 系統發生錯誤，請稍後再試, data: null }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+    cronSecret: { type: http, scheme: bearer, description: 環境變數 CRON_SECRET 的值（不是 JWT），只給排程用 }
+
+  responses:
+    CheckoutClosed:
+      description: 正式網站（production 部署）還沒確定接上綠界正式環境，不開放結帳（004-orders R14、005-ecpay R15）。只有付款網址是 https、沒有埠號、主機（去掉結尾的點）剛好是 payment.ecpay.com.tw，而且商店代號有設、不是測試商店 3002607 才開放；其他情況（沒設、不是網址、綠界測試環境或別的主機、不是 https、帶埠號、商店代號沒設或是 3002607）一律回 503
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  code: { const: 503 }
+                  message: { const: 線上購物即將開放 }
+                  data: { type: 'null' }
+          example: { code: 503, message: 線上購物即將開放, data: null }
+    Error:
+      description: 錯誤；message 可以直接顯示
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AppResponse' }
+          example: { code: 400, message: 每個規格最多 10 件, data: null }
+    Unauthorized:
+      description: 沒有登入，或 token 過期、被改過、帳號不存在（001-auth R7、R8）；訊息一律「請先登入」
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  code: { const: 401 }
+                  message: { const: 請先登入 }
+                  data: { type: 'null' }
+          example: { code: 401, message: 請先登入, data: null }
+    Forbidden:
+      description: 沒有權限（001-auth R8）。例如用 cookie 登入、但請求不是從本站發出的（Origin 不符，ADR-002）
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  code: { const: 403 }
+                  message: { const: 沒有權限 }
+                  data: { type: 'null' }
+          example: { code: 403, message: 沒有權限, data: null }
+    Login:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  data: { $ref: '#/components/schemas/Login' }
+    Cart:
+      description: OK，回傳整個購物車
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  data: { $ref: '#/components/schemas/Cart' }
+    OrderDetail:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/AppResponse'
+              - properties:
+                  data: { $ref: '#/components/schemas/OrderDetail' }
+
+  schemas:
+    AppResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code: { type: integer, description: 同 HTTP 狀態碼 }
+        message: { type: string }
+        data: { description: 成功時的資料；錯誤時是 null }
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      additionalProperties: false
+      description: 伺服器的檢查以 001-auth R1 為準；長度以「字」計算（一個中文字、一個 emoji 都算 1）
+      properties:
+        name: { type: string, maxLength: 20, description: 去掉前後空白後 1～20 字；存去掉空白後的值 }
+        email: { type: string, description: 去掉前後空白、轉小寫後要是正確的 Email 格式；存整理後的值 }
+        password: { type: string, minLength: 8, maxLength: 50, description: 8～50 個字元，不去空白 }
+        phone: { type: [string, 'null'], pattern: '^(09\d{8})?$', description: 選填；null 或空字串都當作沒填 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, description: 去掉前後空白、轉小寫後比對（001-auth R4a） }
+        password: { type: string }
+    Login:
+      type: object
+      required: [token, name, role]
+      properties:
+        token: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [USER, ADMIN] }
+
+    Category:
+      type: object
+      required: [id, name, sortOrder]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sortOrder: { type: integer }
+    ProductListItem:
+      type: object
+      required: [id, categoryId, categoryName, name, price, imageUrl, status, soldOut]
+      properties:
+        id: { type: integer }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        price: { type: integer, description: 起始價 = 沒被刪除的規格裡最便宜的，不管庫存（002-products R4） }
+        imageUrl: { type: [string, 'null'] }
+        status: { type: string, enum: [ON_SALE, OFF_SHELF] }
+        soldOut: { type: boolean }
+    ProductPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ProductListItem' }
+        page: { type: integer, description: 從 0 開始 }
+        size: { type: integer }
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+    Variant:
+      type: object
+      required: [id, name, sku, price, stock]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sku: { type: string }
+        price: { type: integer }
+        stock: { type: integer }
+    ProductDetail:
+      type: object
+      required: [id, categoryId, categoryName, name, price, imageUrl, status, sortOrder, variants]
+      properties:
+        id: { type: integer }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        price: { type: integer }
+        imageUrl: { type: [string, 'null'] }
+        status: { type: string, enum: [ON_SALE, OFF_SHELF] }
+        sortOrder: { type: integer }
+        variants:
+          type: array
+          items: { $ref: '#/components/schemas/Variant' }
+
+    CartItemRequest:
+      type: object
+      required: [variantId, quantity]
+      properties:
+        variantId: { type: integer }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+    CartItem:
+      type: object
+      required: [variantId, productId, productName, variantName, price, stock, quantity, subtotal, available]
+      properties:
+        variantId: { type: integer }
+        productId: { type: integer }
+        productName: { type: string }
+        variantName: { type: string }
+        imageUrl: { type: [string, 'null'] }
+        price: { type: integer, description: 目前售價（不是加入時的價格） }
+        stock: { type: integer }
+        quantity: { type: integer }
+        subtotal: { type: integer, description: price × quantity；available 是 false 時不算進 Cart 的金額 }
+        available:
+          type: boolean
+          description: 可購買 = 商品上架、規格沒被刪除、庫存大於 0、數量不超過庫存（003-cart R11）；false 的行照樣列出，但不算金額
+    Cart:
+      type: object
+      required: [items, itemsAmount, shippingFee, totalAmount, freeShippingGap]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CartItem' }
+        itemsAmount: { type: integer, description: 只加總 available 是 true 的行（003-cart R11） }
+        shippingFee: { type: integer, enum: [0, 80], description: 宅配的運費（003-cart R5）；購物車不知道取貨方式，一律照宅配算。到店自取不收運費，下單時才算（004-orders R2） }
+        totalAmount: { type: integer }
+        freeShippingGap: { type: integer, description: 再買多少元免運；已免運是 0 }
+      example:
+        items:
+          - { variantId: 11, productId: 6, productName: 衣索比亞 耶加雪菲, variantName: 半磅 / 淺焙, imageUrl: /uploads/product-6.jpg, price: 333, stock: 20, quantity: 3, subtotal: 999, available: true }
+        itemsAmount: 999
+        shippingFee: 80
+        totalAmount: 1079
+        freeShippingGap: 1
+
+    CheckoutRequest:
+      type: object
+      required: [receiverName, receiverPhone]
+      additionalProperties: false
+      description: |
+        伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1）。
+        先檢查 fulfillmentMethod，再照姓名、手機、地址、備註的順序，一次只回第一個錯誤。
+        receiverAddress：fulfillmentMethod 是 DELIVERY 或沒帶時必填（1～200 字）；PICKUP 時不用填，有送的話只要是字串就好（空白、長度、NUL 字元都不檢查），不儲存（訂單的地址是空字串）；PICKUP 時送了不是字串的值（數字、null、物件）→ 400「資料格式不正確」（1.7.1）。
+      properties:
+        fulfillmentMethod:
+          $ref: '#/components/schemas/FulfillmentMethod'
+          description: 選填，沒帶就是 DELIVERY（1.7.0；004-orders R15）。有帶但不是 DELIVERY、PICKUP（含 null、小寫）→ 400「資料格式不正確」
+        receiverName: { type: string, maxLength: 20, description: 去掉前後空白後 1～20 字 }
+        receiverPhone: { type: string, pattern: '^09\d{8}$', description: 去掉前後空白後檢查 }
+        receiverAddress: { type: string, description: 宅配時去掉前後空白後 1～200 字；到店自取時只檢查是不是字串，內容忽略 }
+        note: { type: [string, 'null'], maxLength: 200, description: 選填；去掉空白後是空字串就存 null }
+      if:
+        required: [fulfillmentMethod]
+        properties: { fulfillmentMethod: { const: PICKUP } }
+      else:
+        required: [receiverAddress]
+        properties: { receiverAddress: { maxLength: 200 } }
+    FulfillmentMethod:
+      type: string
+      enum: [DELIVERY, PICKUP]
+      description: 取貨方式（1.7.0；004-orders R15）：DELIVERY 宅配、PICKUP 到店自取
+    OrderStatus:
+      type: string
+      enum: [PENDING_PAYMENT, PAID, SHIPPED, COMPLETED, CANCELLED]
+    OrderSummary:
+      type: object
+      required: [orderNo, status, statusLabel, totalAmount, itemCount, receiverName, createdAt, fulfillmentMethod]
+      properties:
+        orderNo: { type: string, example: CS261214004217 }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消, 可取貨, 已取貨], description: 004-orders §4；到店自取的 SHIPPED 是「可取貨」、COMPLETED 是「已取貨」（1.7.0） }
+        fulfillmentMethod: { $ref: '#/components/schemas/FulfillmentMethod' }
+        totalAmount: { type: integer }
+        itemCount: { type: integer, description: 件數 = 所有明細的數量加總（004-orders R11） }
+        receiverName: { type: string }
+        createdAt: { type: string, description: 'ISO 本地時間，例如 2026-12-14T15:30:00' }
+    OrderItem:
+      type: object
+      required: [productId, variantId, productName, variantName, unitPrice, quantity, subtotal]
+      properties:
+        productId: { type: integer }
+        variantId: { type: integer }
+        productName: { type: string, description: 下單當時的快照 }
+        variantName: { type: string }
+        unitPrice: { type: integer }
+        quantity: { type: integer }
+        subtotal: { type: integer }
+    OrderDetail:
+      type: object
+      required: [orderNo, status, statusLabel, itemsAmount, shippingFee, totalAmount, receiverName, receiverPhone, receiverAddress, createdAt, items, lastPaymentStatus, fulfillmentMethod]
+      properties:
+        orderNo: { type: string }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消, 可取貨, 已取貨], description: 004-orders §4；到店自取的 SHIPPED 是「可取貨」、COMPLETED 是「已取貨」（1.7.0） }
+        fulfillmentMethod: { $ref: '#/components/schemas/FulfillmentMethod' }
+        itemsAmount: { type: integer }
+        shippingFee: { type: integer, description: 宅配照 003-cart R5；到店自取一律 0（004-orders R2） }
+        totalAmount: { type: integer }
+        receiverName: { type: string }
+        receiverPhone: { type: string }
+        receiverAddress: { type: string, description: 到店自取是空字串（1.7.0） }
+        note: { type: [string, 'null'] }
+        trackingNo: { type: [string, 'null'], description: 到店自取一律 null }
+        createdAt: { type: string }
+        paidAt: { type: [string, 'null'] }
+        shippedAt: { type: [string, 'null'], description: 宅配是出貨時間；到店自取是店裡按「可以取貨了」的時間（ADR-003） }
+        completedAt: { type: [string, 'null'], description: 宅配是完成時間；到店自取是取貨時間（ADR-003） }
+        cancelledAt: { type: [string, 'null'] }
+        cancelReason: { type: [string, 'null'] }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OrderItem' }
+        lastPaymentStatus:
+          type: [string, 'null']
+          enum: [PENDING, PAID, FAILED, null]
+          description: 最新一筆付款（建立時間最晚的）的狀態；沒有付款紀錄是 null。客人的結果頁用它分辨「確認中」和「付款沒有成功」（005-ecpay R11）
+        payments: { type: ['array', 'null'], description: 只有後台會填 }
+        warning: { type: [string, 'null'], description: 只有後台會填 }

@@ -44,6 +44,48 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
+// 跑完印一行總數，例如 Tests: 42 total, 42 passed, 0 failed
+class TestSummary implements TestListener {
+	void beforeSuite(TestDescriptor suite) {}
+	void beforeTest(TestDescriptor test) {}
+	void afterTest(TestDescriptor test, TestResult result) {}
+	void afterSuite(TestDescriptor suite, TestResult result) {
+		if (suite.parent == null) {
+			println "Tests: ${result.testCount} total, ${result.successfulTestCount} passed, ${result.failedTestCount} failed"
+		}
+	}
+}
+
+// ./gradlew test：單元測試與切片測試，不需要資料庫
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform {
+		excludeTags 'integration'
+	}
+	// 契約測試讀的 openapi.yaml（工作區裡在 ../specs；放別的地方就用 -PcontractFile=路徑）
+	def contract = file(findProperty('contractFile') ?: '../specs/contracts/openapi.yaml')
+	systemProperty 'contract.file', contract.absolutePath
+	if (contract.exists()) {
+		inputs.file(contract)   // 契約改了，測試就要重跑
+	}
+	testLogging {
+		events = ['failed']
+		exceptionFormat = 'full'
+	}
+	addTestListener(new TestSummary())
+}
+
+// ./gradlew integrationTest：要連真的 MySQL（資料庫 cafe_shop_it，見 README），例如兩人搶最後一件
+tasks.register('integrationTest', Test) {
+	description = 'Runs tests tagged integration against a real MySQL database.'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform {
+		includeTags 'integration'
+	}
+	testLogging {
+		events = ['passed', 'failed']
+		exceptionFormat = 'full'
+	}
+	addTestListener(new TestSummary())
 }

@@ -1,0 +1,150 @@
+7a681ac Initial commit from Create Next App
+6aafd42 chore: Next.js 16 骨架 + 規格（沿用 SHOP-SPEC）+ CLAUDE.md
+6105cf8 spec: 002/004/005/006 v1.1 寫入林店長 2026-12-14 的決定
+8dc883e feat(db): Prisma 7 資料模型、第一個 migration、種子資料
+b154a83 spec(001-auth, 006-admin): 後台權限改成 /admin 頁面 + Server Actions
+a5861fc chore: .env.example 讓 AI 讀得到（只擋 .env、.env.local、.env.production）
+b3bab25 spec: constitution v1.1、001-auth v1.2、ADR-002（登入憑證 cookie + Bearer）
+c73d272 docs(002-products): plan.md、tasks.md
+e80a3cb feat(002-products): next-task run 1（人工檢查後 commit）
+327e27f feat(002-products): next-task run 2（人工檢查後 commit）
+4e57343 feat(002-products): next-task run 3（人工檢查後 commit）
+e8bb698 feat(002-products): next-task run 4（人工檢查後 commit）
+1d03866 feat(002-products): next-task run 5（人工檢查後 commit）
+7a90ad2 test(002-products): T6 公開 API 冒煙測試 [AC-07]
+dd4ddd9 feat(002-products): next-task run 1（人工檢查後 commit）
+2626d3c feat(002-products): T8 商品明細頁
+dbe48e0 spec(001-auth): v1.3 寫入林店長 2026-12-14 的決定
+cbf8c6e spec(001-auth): v1.4 格式錯誤訊息、登入後去哪裡定案
+63d37b8 docs(001-auth): plan.md、tasks.md（對應規格 v1.4）
+50ec2a5 feat(001-auth): next-task run 1（人工檢查後 commit）
+587c23a feat(001-auth): next-task run 2（人工檢查後 commit）
+547248a feat(001-auth): next-task run 3（人工檢查後 commit）
+aef573f feat(001-auth): next-task run 4（人工檢查後 commit）
+a613b78 feat(001-auth): next-task run 5（人工檢查後 commit）
+708cb70 feat(001-auth): next-task run 6（人工檢查後 commit）
+1ee6b1c feat(001-auth): next-task run 7（人工檢查後 commit）
+2cb7c21 feat(001-auth): next-task run 8（人工檢查後 commit）
+d19b743 feat(001-auth): next-task run 9（人工檢查後 commit）
+b4ce803 feat(001-auth): next-task run 1（人工檢查後 commit）
+7ca9cb0 feat(001-auth): T8 驗證完成、改正 instant 註解（人工檢查後 commit）
+ee393e3 docs(001-auth): T9 安全審查與驗收紀錄（人工檢查後 commit）
+745398e spec(001-auth): v1.5、ADR-002 修訂（T9 安全審查後的決定）
+8fc29c6 feat(001-auth): next-task run 1（人工檢查後 commit）
+ce7889d feat(001-auth): next-task run 2（人工檢查後 commit）
+1d1a82a feat(001-auth): next-task run 3（人工檢查後 commit）
+931f127 feat(001-auth): T13 NUL 字元與 log（規格 v1.6；人工檢查後 commit）
+7832f2d feat(001-auth): T14 seed 密碼檢查（人工檢查後 commit）
+696dc7f spec(003-cart): v1.4 寫入林店長 2026-12-15 的決定
+060d14f docs(003-cart): plan.md、tasks.md（對應規格 v1.4）
+962fe9e docs(003-cart): tasks.md 寫入 plan 之後的決定
+ca7f4e0 feat(003-cart): T1 共用規則（人工檢查後 commit）
+6a85f1c feat(003-cart): next-task run 1（人工檢查後 commit）
+678d7c0 feat(003-cart): T2 契約型別與請求檢查（人工檢查後 commit）
+c12a544 feat(003-cart): next-task run 1（人工檢查後 commit）
+82aa241 feat(003-cart): next-task run 2（人工檢查後 commit）
+6f617b0 feat(003-cart): next-task run 3（人工檢查後 commit）
+ba414db feat(003-cart): next-task run 4（人工檢查後 commit）
+5caa59c feat(003-cart): next-task run 5（人工檢查後 commit）
+7527750 feat(003-cart): next-task run 6（人工檢查後 commit）
+ff86d9e feat(003-cart): next-task run 7（人工檢查後 commit）
+ce4ebfe feat(003-cart): next-task run 8（人工檢查後 commit）
+a91f270 feat(003-cart): next-task run 9（人工檢查後 commit）
+de0eff9 docs(003-cart): T12～T15 的決定（人工檢查後 commit）
+6ce5694 feat(003-cart): next-task run 1（人工檢查後 commit）
+ecdd84d docs(003-cart): T14 已經涵蓋（人工檢查後 commit）
+1687a54 feat(003-cart): next-task run 1（人工檢查後 commit）
+e7dff5a spec(004-orders,005-ecpay): v1.2 寫入林店長 2026-12-15 的決定
+71521cc docs(004-orders): plan.md、tasks.md（對應規格 v1.2）
+b3cbc89 feat(004-orders): next-task run 1（人工檢查後 commit）
+d5c3ce4 feat(004-orders): next-task run 2（人工檢查後 commit）
+87e9f17 feat(004-orders): next-task run 3（人工檢查後 commit）
+89073c7 feat(004-orders): next-task run 4（人工檢查後 commit）
+c769493 feat(004-orders): next-task run 5（人工檢查後 commit）
+14c5902 feat(004-orders): next-task run 6（人工檢查後 commit）
+a53d24c feat(004-orders): next-task run 7（人工檢查後 commit）
+d1c6fdb feat(004-orders): next-task run 8（人工檢查後 commit）
+3e69628 feat(004-orders): next-task run 9（人工檢查後 commit）
+7193d50 feat(004-orders): next-task run 10（人工檢查後 commit）
+4dbf675 spec(004-orders): v1.3 NUL 字元、N2 記入待釐清
+4e87c31 feat(004-orders): next-task run 1（人工檢查後 commit）
+08f3c94 spec(004-orders,005-ecpay,006-admin): 005 v1.3、004 v1.4、006 v1.3、契約 1.6.0
+2567fcb plan(005-ecpay): plan 定稿、tasks T1～T17
+e635814 feat(005-ecpay): next-task run 1（人工檢查後 commit）
+21cc53e feat(005-ecpay): next-task run 2（人工檢查後 commit）
+9ae548c feat(005-ecpay): next-task run 3（人工檢查後 commit）
+3183b03 feat(005-ecpay): next-task run 4（人工檢查後 commit）
+243e37b feat(005-ecpay): next-task run 5（人工檢查後 commit）
+e8ef2c9 feat(005-ecpay): next-task run 1（人工檢查後 commit）
+0a7aceb feat(005-ecpay): next-task run 2（人工檢查後 commit）
+1363373 feat(005-ecpay): next-task run 3（人工檢查後 commit）
+4ff7ea4 feat(005-ecpay): next-task run 4（人工檢查後 commit）
+47eb9c4 feat(005-ecpay): next-task run 5（人工檢查後 commit）
+f6c5ea4 feat(005-ecpay): next-task run 6（人工檢查後 commit）
+597f5ef feat(005-ecpay): next-task run 7（人工檢查後 commit）
+77aa836 spec(006-admin,002-products): 006 v2.0、002 v1.2 處理規格審查與林店長的回答
+5604ab2 plan(006-admin): plan 定稿、tasks.md
+9dcbb44 docs: deploy.md 第一次部署清單（AI 撰寫，查閱日期 2026-12-15）
+98b070e Merge branch 'main' of ../review-clone
+463feda feat(005-ecpay): next-task run 1（人工檢查後 commit）
+62174d0 feat(005-ecpay): next-task run 2（人工檢查後 commit）
+96a2ac5 feat(005-ecpay): next-task run 3（人工檢查後 commit）
+baeccb0 feat(005-ecpay): next-task run 4（人工檢查後 commit）
+de60f92 feat(006-admin): next-task run 1（人工檢查後 commit）
+63cda5d feat(006-admin): next-task run 2（人工檢查後 commit）
+55e3187 feat(006-admin): next-task run 3（人工檢查後 commit）
+77a6e6e docs(005-ecpay): T15 審查後的決定（spec v1.4、004 v1.5、S5 例外）（子代理重跑）
+599fc19 feat(005-ecpay): T18 notify、result 限制 body 16KB [AC-14, AC-17]（子代理重跑，人工檢查後 commit）
+ff1bf75 feat(005-ecpay): T19 結帳開關改成確定接上綠界正式環境才開、契約 1.6.1 [AC-20, R15, 004 R14]（子代理重跑，人工檢查後 commit）
+17e080b feat(005-ecpay): T20 表單解析擋 __proto__ [R3]（子代理重跑，人工檢查後 commit）
+308a7ed feat(005-ecpay): T21 result 也核對 MerchantID [AC-17]（子代理重跑，人工檢查後 commit）
+9bbc882 feat(005-ecpay): T22 模擬通知指令不跟著轉址 [R14, AC-21]（子代理重跑，人工檢查後 commit）
+bc64536 feat(005-ecpay): T23 S5 已知例外補上公開測試金鑰的文件 [S5]（子代理重跑，人工檢查後 commit）
+482ae4d feat(006-admin): T3 驗收後台版面與分類管理、修 001 tamper 偶發失敗、縮短超過欄位上限的 e2e 測試資料 [AC-07, AC-15, AC-33, R2c, 002 AC-08]（子代理重跑，人工檢查後 commit）
+eda7e8e feat(006-admin): T4 商品與規格 [AC-01, AC-07, AC-11, AC-12, AC-32, AC-34, R1, R2, R2a]（子代理重跑，人工檢查後 commit）
+e6ce22f feat(006-admin): T5 改庫存（不跟下單互相蓋掉） [AC-07, AC-13, AC-34, R2b]（子代理重跑，人工檢查後 commit）
+3f07a48 feat(006-admin): T8 訂單：出貨、改物流單號、完成、取消 [AC-03..AC-05, AC-07, AC-16..AC-20, AC-31, AC-34, R4, R5]（子代理重跑，人工檢查後 commit）
+5b0d87c feat(006-admin): T9 訂單列表、訂單明細（付款紀錄、警告）、會員列表 [AC-08, AC-22, AC-35, AC-36, R6, R10]（子代理重跑，人工檢查後 commit）
+135f18a feat(006-admin): T10 報表與營運摘要 [AC-06, AC-23..AC-25, AC-37, R7, R8]（子代理重跑，人工檢查後 commit）
+01088da feat(006-admin): T11 向綠界查詢、照查詢結果更新 [AC-07, AC-09, AC-10, AC-21, AC-26..AC-30, R9]（子代理重跑，人工檢查後 commit）
+043c8f9 spec(006-admin): v2.1 會員列表只列 USER、綠界查詢失敗回 502、報表日期錯誤在頁面顯示
+4908a80 fix(006-admin): 照規格 v2.1 改會員列表、綠界查詢失敗回 502
+d7183e4 test(006-admin): 驗收補跑完整 e2e（54 過）；分類快取 e2e 排除 Next.js 空的 role=alert；002 T9 打勾
+4c925a9 docs(006-admin): /acceptance 006-admin 與 T5 突變的 claude -p 實錄
+6214f1c docs(006-admin): 已決定 2026-12-19：T6 可以裝 @vercel/blob
+dc7a494 feat(006-admin): next-task run 1（人工檢查後 commit）
+68e399c feat(006-admin): next-task run 2（人工檢查後 commit）
+b2f7656 feat(006-admin): next-task run 3（人工檢查後 commit）
+2e71874 feat(006-admin): next-task run 1（人工檢查後 commit）
+134beee spec(006-admin): v2.2 補上驗收找到的 10 項行為、規格清單最多 50 個、搜尋字最多 100 字；記下 Samson 2026-12-19 的決定
+f2d1153 fix(006-admin): T15–T18 formToObject 不受 prototype 影響、規格最多 50 個、搜尋字最多 100 字、圖片空間的錯誤只留 name 與 message、更新過時註解（手動，沒有 claude -p）
+181e43a test(006-admin): 2026-12-20 驗收：完整 e2e 62 全過（規格 v2.2 與 T15～T18）
+2edcc87 spec(004-orders, 006-admin, 003-cart): v2.0／v3.0／v1.5 到店自取；openapi 1.7.0、ADR-003
+bbea45f spec(004-orders, 006-admin): v2.1／v3.1 處理規格審查裡跟到店自取有關的項目；openapi 1.7.1、待辦清單
+1ed2612 docs(004-orders, 006-admin): plan 與 tasks 加到店自取（上線後變更；規格 v2.1／v3.1）
+53371f9 spec(004-orders): v2.2 林店長回答 Q-A～Q-C；tasks T18、T21 不用再等
+a893c9f feat(004-orders): next-task run 1（人工檢查後 commit）
+0f954b7 docs(004-orders): 已決定：T12～T15 期間契約欄位造成的 test:db／build 失敗是已知狀態，T16 要全綠（T12 run 1 停下來問的）
+6825bfd feat(004-orders): next-task run 1（人工檢查後 commit）
+c33d37c feat(004-orders): next-task run 2（人工檢查後 commit）
+304d359 docs(004-orders): 已決定：T13 的 deadlock 我確認過跟 T13 無關；T14 用做法 B（舊的 checkoutRequest 不動）
+9e299ea feat(004-orders): next-task run 1（人工檢查後 commit）
+494217e feat(004-orders): next-task run 2（人工檢查後 commit）
+45f3103 docs(004-orders, 006-admin): 已決定：舊測試整個物件比對、只因為多了 fulfillmentMethod 失敗時，可以只補這個欄位（T15 停下來問的）
+38d07a5 feat(004-orders): next-task run 1（人工檢查後 commit）
+d9c9ded feat(004-orders): next-task run 2（人工檢查後 commit）
+603469b feat(004-orders): next-task run 3（人工檢查後 commit）
+3efbc7a docs(004-orders): 已決定：T18 用資料庫確認取貨方式，畫面檢查留給 T19（通則）
+07ce20a feat(004-orders): next-task run 1（人工檢查後 commit）
+16b2452 feat(004-orders): next-task run 2（人工檢查後 commit）
+4daf5fb feat(004-orders): next-task run 3（人工檢查後 commit）
+3ba5326 feat(004-orders): next-task run 4（人工檢查後 commit）
+8213f6b feat(006-admin): next-task run 1（人工檢查後 commit）
+4ced339 feat(006-admin): next-task run 2（人工檢查後 commit）
+217304d feat(006-admin): next-task run 3（人工檢查後 commit）
+4218ed5 feat(006-admin): next-task run 4（人工檢查後 commit）
+ae546fe feat(006-admin): T23 訂單列表與明細的取貨方式、報表與摘要的自取測試 [AC-44, AC-46, AC-48, AC-49]（手動，沒有 claude -p）
+20a5ee3 feat(006-admin): T24 後台的自取按鈕、列表、明細與 e2e [AC-46, AC-47]（手動，沒有 claude -p；e2e 待驗收時跑）
+8232581 docs(004-orders): T22 到店自取安全審查（子代理，只讀）：沒有高、中；低 1 項列成 T23
+bb93008 fix(004-orders): T23 結帳的 zod 錯誤不帶整份請求內容 [S12]（手動，沒有 claude -p）
+d1d346f test(006-admin): T24 驗收：完整 e2e 75 個全過、補看紅燈，打勾

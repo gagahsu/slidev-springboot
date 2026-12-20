@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository holds **teaching slides for one or more courses**, rendered by a self-built Vue/Vite site (`site/`). There are seven courses: Spring Boot (57 chapters, `courses/springboot/`), MySQL (11, `courses/mysql/`), Angular (61, `courses/angular/`), Git (20, `courses/git/`), Java (28, `courses/java/`), Java 進階 (23, `courses/java-adv/`) and Docker (8, `courses/docker/`, deploys the online shop); more can be added as sibling folders. Two learning tracks (`tracks/`) order them for teaching. It is **not** a Spring Boot Java application — the content is about Spring Boot, but the repository itself is a Node.js project. The original Slidev setup in the repo root still works for the Spring Boot course.
+This repository holds **teaching slides for one or more courses**, rendered by a self-built Vue/Vite site (`site/`). There are ten courses: Spring Boot (57 chapters, `courses/springboot/`), MySQL (11, `courses/mysql/`), Angular (61, `courses/angular/`), Git (20, `courses/git/`), Java (28, `courses/java/`), Java 進階 (23, `courses/java-adv/`) Docker (8, `courses/docker/`, deploys the online shop), SDD 規格驅動開發入門 (9, `courses/sdd/`, the free YouTube intro course: Next.js + SQLite with opencode + Groq; ch09 is a bonus that redoes the same spec in Spring Boot with Claude Code, the entry to the B line) SDD × Claude Code (18, `courses/sdd-spring/`, the follow-up course on the online shop: Spring Boot + Angular with Claude Code, the B line) and SDD × Claude Code：一個人加 AI 做出線上商城 (16, `courses/sdd-next/`, the A line: the same shop built alone in Next.js with Claude Code); more can be added as sibling folders. Two learning tracks (`tracks/`) order them for teaching. It is **not** a Spring Boot Java application — the content is about Spring Boot, but the repository itself is a Node.js project. The original Slidev setup in the repo root still works for the Spring Boot course.
 
 ## Commands
 
@@ -49,6 +49,25 @@ courses/
   docker/                ← copied from gagahsu/slidev-docker; the running project was switched from TaskBoard to the online shop
                             (commands match projects/cafe-shop-*: DB_URL/DB_USERNAME/DB_PASSWORD, `--network-alias api`,
                             volumes db-data + uploads, `--default-character-set=utf8mb4` for Chinese in the container's mysql CLI)
+  sdd/                   ← free intro course 〈AI 寫程式不亂套：SDD 規格驅動開發入門〉, written here from the plan doc「SDD 規格驅動開發
+                            課程規劃」(basic course part). Story: 林店長 + the fast, forgetful, guessing part-timer 小艾 = AI; 工作說明書 = spec,
+                            驗收清單 = acceptance criteria, 老店長 = spec review, 工作單 = tasks, 自動試喝機 = tests, 店規 = AGENTS.md.
+                            Tools: opencode (`npm i -g @opencode/cli`, `/connect` → Groq, `/models` openai/gpt-oss-120b, Shift+Tab Plan/Build,
+                            `.opencode/commands/*.md` where `@path` is NOT expanded) — checked against opencode.ai docs 2026-12-14.
+                            `kit/` = spec / plan / tasks / AGENTS templates, review checklist, prompts.md (copied to public/downloads/sdd/).
+                            Not checked: an actual opencode + Groq run (the Groq key did not work from the build container); see TODO.md
+  sdd-spring/            ← advanced course 〈SDD × Claude Code：企業級線上商城的 AI 協作開發〉 (plan doc units B1–B9, 2 chapters each).
+                            Same café: 林店長 = PO, 阿哲 = backend, 小芸 = frontend, 小艾 = AI. Works on the course workspace cafe-shop
+                            (projects/cafe-shop-sdd + cafe-shop-api + cafe-shop-web, see below). EVERY AI output quoted in the slides comes from
+                            a real `claude -p` run in that workspace (do not invent outputs; when the code changes, re-run and update the quote).
+                            `kit/` = CLAUDE-template, prompts.md, homework.md (007-coupon); pack-downloads adds the workspace's specs/_template
+                            and docs/ checklists to public/downloads/sdd-spring/ (+ sdd-spring-kit.zip, cafe-shop-sdd.zip)
+  sdd-next/              ← A-line course 〈SDD × Claude Code：一個人加 AI 做出線上商城〉 (plan doc units A1–A8, 16 chapters). Story: freelancer
+                            阿凱 + 小艾 = AI build 林店長's shop alone; specs reuse SHOP-SPEC (001–006 + openapi.yaml), constitution and CLAUDE.md
+                            rewritten for one person and Next.js. Works on projects/cafe-shop-next (see below). Same rule as sdd-spring: EVERY AI
+                            output quoted in the slides comes from a real `claude -p` run, logged in projects/cafe-shop-next/docs/ai-runs.md.
+                            `kit/` = CLAUDE-template, prompts.md, homework.md; pack-downloads puts them, sdd-next-kit.zip,
+                            cafe-shop-next-starter.zip (ch02) and cafe-shop-next.zip in public/downloads/sdd-next/
 tracks/basic.yaml        ← learning tracks (學程): ordered stages of chapters across courses
 tracks/advanced.yaml
 specs/CAFE-SPEC.md       ← basic-track project (Corner Café one-page site); shared by all courses
@@ -64,16 +83,39 @@ projects/                ← reference solutions the chapters quote (not part of
   cafe-shop-deploy/      ← compose.yaml (db mysql:9.7 / api / web nginx:1.31-alpine) + .env.example; Docker ch05–08.
                             api and web Dockerfiles live in their own folders (web builds with `--configuration docker`,
                             which swaps in config.docker.ts so the API is same-origin behind nginx). Verified with Docker 29.10.
+  cafe-shop-sdd/         ← sdd-spring course workspace overlay: specs/ (constitution, README, _template/, 001–006 specs, contracts/openapi.yaml,
+                            decisions/ADR-*), CLAUDE.md (+ api/CLAUDE.md, web/CLAUDE.md), docs/ checklists, .claude/ (skills spec-review /
+                            next-task / acceptance / contract-check, agents spec-reviewer / security-reviewer, hooks protect-files / compile-java /
+                            tests-before-stop, rules angular / flyway, settings.json permissions). `bash scripts/assemble-cafe-shop-sdd.sh <out>`
+                            builds the student workspace <out>/cafe-shop = this + cafe-shop-api as api/ + cafe-shop-web as web/. cafe-shop-api's
+                            ContractTest reads ../specs/contracts/openapi.yaml (in the repo: `./gradlew test -PcontractFile=../cafe-shop-sdd/specs/contracts/openapi.yaml`;
+                            54 tests). web: 10 Vitest tests
+  sdd-cafe-spring/       ← intro ch09 result: the SAME specs/001-reservation/spec.md (v1.1) + a Spring Boot plan.md / tasks.md (T1–T3, API only) +
+                            CLAUDE.md; Spring Boot 4.1.2 / Java 21 / H2 / Bean Validation; built by `claude -p`, one task per fresh conversation
+                            (T1 first stopped to ask for the 12 menu items the spec never lists). `./gradlew test` = 66 tests; curl checked.
+                            README lists the questions the AI raised that the spec does not answer. Zipped as public/downloads/sdd/sdd-cafe-spring.zip
+  sdd-cafe/              ← SDD course result: Next.js 16 + better-sqlite3 + Vitest; specs/001-reservation/{spec,plan,tasks}.md (spec v1.1
+                            = v1.0 + 週一公休 from ch07; AC-01–AC-14), AGENTS.md (keeps create-next-app's nextjs-agent-rules block on top),
+                            .opencode/commands/{review-spec,next-task,acceptance}.md. `npm test` (29 tests), build, curl and Playwright verified.
+                            Test counts quoted in ch06/ch07 come from running it (27 before v1.1, 29 after). Screenshots in public/sdd/
+  cafe-shop-next/        ← sdd-next course result: Next.js 16 + Prisma 7 + PostgreSQL 18 + Vitest (unit / db projects) + Playwright + ECPay sandbox;
+                            specs/ (constitution, 001–006, contracts/openapi.yaml, decisions/), .claude/ (skills spec-review / next-task / acceptance,
+                            agents spec-reviewer / security-reviewer, hook protect-files), docs/ai-runs.md (every `claude -p` run: cost, where it
+                            stopped, what the human check found), docs/git-log.txt. README says how to run it and where each spec stands.
+                            Copied in from the course workspace (its git history is not in this repo), so do not edit it by hand
+  cafe-shop-next-starter/ ← the same workspace at the commit before any feature (skeleton + specs + CLAUDE.md): the ch02 download
 public/downloads/        ← files students download from the slides (`<a href="/downloads/…" download>`): corner_cafe / cafe_shop
                             schema.sql + seed.sql, cafe-static.zip (Angular ch08–11), cafe-web-starter.zip (Angular ch58: menu
-                            images + every .scss of projects/cafe-web). Generated by `bash scripts/pack-downloads.sh`: rerun it after
-                            changing courses/mysql/sql/, projects/cafe-static or the styles/images of projects/cafe-web. Slides must not
+                            images + every .scss of projects/cafe-web), sdd/ (SDD kit files, sdd-kit.zip, sdd-cafe.zip = projects/sdd-cafe
+                            without node_modules). Generated by `bash scripts/pack-downloads.sh`: rerun it after changing
+                            courses/mysql/sql/, courses/sdd/kit/, courses/sdd-spring/kit/, courses/sdd-next/kit/, projects/cafe-shop-next(-starter), projects/cafe-static, projects/sdd-cafe, projects/cafe-shop-sdd / -api / -web or the styles/images of projects/cafe-web. Slides must not
                             point students to repo paths (`sql/…`, `projects/…`, `specs/…`): the site has no way to open them
 public/screenshots/…     ← Spring Boot images (`/screenshots/...` in the Markdown)
 public/images/<NN-topic>/… ← Angular images (`/images/...`)
 public/beginner/…        ← Git beginner screenshots (used by `<Shot file="…">`)
 public/img/…             ← Java images (`/img/...`)
 public/docker/…          ← Docker install screenshots (`/docker/...`; the paths in the Markdown were changed from `/…`)
+public/sdd/…             ← SDD course screenshots of projects/sdd-cafe (`/sdd/...`)
 index.md                 ← Slidev entry for the Spring Boot course only
 ```
 

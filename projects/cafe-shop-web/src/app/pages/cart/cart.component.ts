@@ -19,6 +19,7 @@ import { CartItem } from '../../core/models';
 export class CartComponent {
   cartService = inject(CartService);
   private auth = inject(AuthService);
+  readonly loggedIn = this.auth.isLoggedIn;
   private router = inject(Router);
   private snack = inject(MatSnackBar);
   cart = this.cartService.cart;
@@ -29,7 +30,11 @@ export class CartComponent {
   }
 
   change(item: CartItem, value: string): void {
-    this.cartService.update(item.variantId, Number(value)).subscribe({ error: (e) => this.toast(e) });
+    try {
+      this.cartService.update(item.variantId, Number(value)).subscribe({ error: (e) => this.toast(e) });
+    } catch (e) {
+      this.snack.open((e as Error).message, '關閉', { duration: 3000 }); // 訪客購物車的檢查（同商品頁）
+    }
   }
 
   remove(item: CartItem): void {

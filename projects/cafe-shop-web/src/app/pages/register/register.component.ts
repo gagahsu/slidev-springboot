@@ -23,7 +23,7 @@ export class RegisterComponent {
   form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(20)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(50)]],
     phone: ['', Validators.pattern(/^09\d{8}$/)],
   });
   error = signal('');

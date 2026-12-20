@@ -1,0 +1,31 @@
+# 課程設定。SDD 免費入門課（YouTube 8 集，約 2 小時），依「SDD 規格驅動開發課程規劃」文件的「基礎課」製作。
+# 專題：轉角咖啡　菜單與線上訂位（Next.js + SQLite），參考解答 projects/sdd-cafe（含 spec / plan / tasks、AGENTS.md）。
+# 範本與提示詞：courses/sdd/kit/，由 scripts/pack-downloads.sh 複製到 public/downloads/sdd/。
+# 貫穿故事：林店長請了手很快、記性很差的工讀生「小艾」（= AI），從口頭交代改成寫工作說明書（= 規格）。
+
+title: AI 寫程式不亂套：SDD 規格驅動開發入門
+short: SDD 入門
+description: 用免費的 opencode + Groq，先寫規格、再審規格、拆任務、寫測試，一步一步讓 AI 做出轉角咖啡的菜單與線上訂位（Next.js + SQLite）。
+logo: SD
+color: pink
+order: 8
+searchHint: "規格、驗收條件、AGENTS.md"
+pdfName: sdd-intro
+
+units:
+  - { title: 為什麼需要規格, desc: 對話式寫程式的問題、準備工具, from: 1, to: 2, color: pink }
+  - { title: 規格, desc: 寫規格、審規格, from: 3, to: 4, color: blue }
+  - { title: 從規格到程式, desc: 拆任務、寫測試、完整走一遍, from: 5, to: 7, color: green }
+  - { title: 收尾, desc: 常見失誤與下一步, from: 8, to: 8, color: orange }
+  - { title: 加映, desc: 同一份規格換成 Spring Boot + Claude Code（B 線入口）, from: 9, to: 9, color: purple }
+
+chapters:
+  ch01: { title: "為什麼 AI 會越寫越亂", subtitle: "對話式寫程式的問題 / SDD 是什麼" }
+  ch02: { title: "環境準備", subtitle: "Node.js / opencode / Groq / Next.js 專案" }
+  ch03: { title: "把需求寫成規格", subtitle: "規格的結構 / 可驗證的驗收條件" }
+  ch04: { title: "審規格", subtitle: "讓 AI 找漏洞 / 檢查清單" }
+  ch05: { title: "規格變任務", subtitle: "計畫 / 拆任務 / 一次做一個" }
+  ch06: { title: "AI 寫測試與重構", subtitle: "驗收條件變測試 / 安全地重構" }
+  ch07: { title: "完整走一遍", subtitle: "驗收 / 需求變更：週一公休" }
+  ch08: { title: "收尾與下一步", subtitle: "常見失誤 / 規格維護 / 換更強的模型" }
+  ch09: { title: "加映：換成 Spring Boot", subtitle: "同一份規格 / Claude Code / 有規格 vs 沒規格" }
