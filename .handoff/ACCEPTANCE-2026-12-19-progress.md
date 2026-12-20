@@ -57,3 +57,4 @@ Samson 回「照建議做」（四件事），T16 先前已選「Use suggested l
 
 ## 2026-12-20（Claude Code 接手，照上面五步）
 - 第 1 步完成：還原 bundle、完整 `npm run e2e` **62 全過**；npm test 515、test:db 516、tsc、eslint、build 過。cafe-shop `181e43a`。
+- 第 2 步完成：ch11 `ADMIN_RESULTS` 換成 5 頁（T5 突變 rm006-t5、白話解釋、T7 rd006d-2、T12 rd006d-3、T14 rd006e-1），引用都來自 runs.tar.gz 原文。
