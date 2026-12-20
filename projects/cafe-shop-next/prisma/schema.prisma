@@ -32,6 +32,12 @@ enum OrderStatus {
   CANCELLED
 }
 
+/// 取貨方式（004 R15、ADR-003）
+enum FulfillmentMethod {
+  DELIVERY
+  PICKUP
+}
+
 /// 005-ecpay：PENDING = 還沒收到有效結果（模擬通知也維持 PENDING，R9）
 enum PaymentStatus {
   PENDING
@@ -174,6 +180,8 @@ model Order {
   cancelReason    String?     @map("cancel_reason") @db.VarChar(150)
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// 宅配或到店自取（004 v2.0）；舊訂單是 DELIVERY。宅配一定要有地址（CHECK orders_pickup_address_check，手寫在 pickup migration）
+  fulfillmentMethod FulfillmentMethod @default(DELIVERY) @map("fulfillment_method")
 
   user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   items    OrderItem[]

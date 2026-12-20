@@ -5,6 +5,8 @@
 //   B = 這裡建的已下架商品，600 元、庫存 10（下架的不會出現在列表，不影響 002 的冒煙測試）；
 //   C = 在 seed 的「招牌綜合 濾掛」底下多加一個 300 元、庫存 2 的規格（不多一個上架商品，列表的張數不變；
 //       300 比原本的 250 貴，起始價也不變）。
+// - 003 AC-21（004 T20）：再在「招牌綜合 濾掛」底下多加兩個規格 D = 999 元、E = 1000 元，庫存 10（比 250 貴，起始價不變），
+//   各買 1 件湊出小計 999、1,000。跑完刪掉。
 // - 用 pg 直接寫資料庫：Playwright 把測試轉成 CommonJS，載不進 Prisma 產生的 ESM client（002 T8 的做法）。
 // 預期文字直接寫規格的字串，不引用常數。
 import 'dotenv/config';
@@ -18,8 +20,10 @@ const PASSWORD = 'password123';
 const NAME = 'E2E 購物車';
 const OFF_SHELF_PRODUCT = `E2E 已下架 ${RUN}`;
 const SHORT_VARIANT = `E2E 庫存 2 ${RUN}`;
+const VARIANT_999 = `E2E 999 ${RUN}`;
+const VARIANT_1000 = `E2E 1000 ${RUN}`;
 
-type Ids = { userId: number; a: number; b: number; c: number; offShelfProductId: number };
+type Ids = { userId: number; a: number; b: number; c: number; d: number; e: number; offShelfProductId: number };
 let ids: Ids;
 
 async function withDb<T>(fn: (db: Client) => Promise<T>): Promise<T> {
@@ -59,11 +63,21 @@ test.beforeAll(async ({ playwright, baseURL }) => {
       `INSERT INTO product_variants (product_id, name, sku, price, stock, sort_order, updated_at) VALUES ($1, $2, $3, 300, 2, 99, now()) RETURNING id`,
       [house.rows[0].id, SHORT_VARIANT, `E2E-CC-${RUN}`],
     );
+    const d = await db.query<{ id: number }>(
+      `INSERT INTO product_variants (product_id, name, sku, price, stock, sort_order, updated_at) VALUES ($1, $2, $3, 999, 10, 99, now()) RETURNING id`,
+      [house.rows[0].id, VARIANT_999, `E2E-CD-${RUN}`],
+    );
+    const e = await db.query<{ id: number }>(
+      `INSERT INTO product_variants (product_id, name, sku, price, stock, sort_order, updated_at) VALUES ($1, $2, $3, 1000, 10, 99, now()) RETURNING id`,
+      [house.rows[0].id, VARIANT_1000, `E2E-CE-${RUN}`],
+    );
     return {
       userId: user.rows[0].id,
       a: a.rows[0].id,
       b: b.rows[0].id,
       c: c.rows[0].id,
+      d: d.rows[0].id,
+      e: e.rows[0].id,
       offShelfProductId: product.rows[0].id,
     };
   });
@@ -73,7 +87,7 @@ test.afterAll(async () => {
   if (!ids) return;
   await withDb(async (db) => {
     await db.query('DELETE FROM users WHERE id = $1', [ids.userId]); // cart_items 跟著刪（Cascade）
-    await db.query('DELETE FROM product_variants WHERE id = ANY($1)', [[ids.b, ids.c]]);
+    await db.query('DELETE FROM product_variants WHERE id = ANY($1)', [[ids.b, ids.c, ids.d, ids.e]]);
     await db.query('DELETE FROM products WHERE id = $1', [ids.offShelfProductId]);
   });
 });
@@ -216,4 +230,34 @@ test('smoke: 登入過期時顯示請先登入', async ({ page, context }) => {
   // 不改存到瀏覽器、資料庫的購物車沒被刪
   expect(await dbCart()).toEqual([{ variantId: ids.a, quantity: 2 }]);
   expect(await page.evaluate(() => window.localStorage.getItem('cafe-shop.guest-cart.v1'))).toBeNull();
+});
+
+test('003 AC-21 到店自取的提示：小計 999、1,000 都顯示，空購物車不顯示', async ({ page, context }) => {
+  const hint = page.getByText('到店自取不用運費', { exact: true });
+  await login(context);
+
+  // 小計 999：運費 80、還差 1 元免運（跟 AC-06 一樣），另外顯示這一行
+  await setCart([{ variantId: ids.d, quantity: 1 }]);
+  await page.goto('/cart');
+  await expect(lines(page)).toHaveCount(1);
+  await expect(page.getByTestId('items-amount')).toHaveText('NT$ 999');
+  await expect(page.getByTestId('shipping-fee')).toHaveText('NT$ 80');
+  await expect(page.getByTestId('total-amount')).toHaveText('NT$ 1,079');
+  await expect(page.getByTestId('free-shipping-gap')).toHaveText('再買 NT$ 1 就免運');
+  await expect(hint).toBeVisible();
+
+  // 小計 1,000：運費 0，照樣顯示
+  await setCart([{ variantId: ids.e, quantity: 1 }]);
+  await page.reload();
+  await expect(page.getByTestId('items-amount')).toHaveText('NT$ 1,000');
+  await expect(page.getByTestId('shipping-fee')).toHaveText('NT$ 0');
+  await expect(page.getByTestId('total-amount')).toHaveText('NT$ 1,000');
+  await expect(page.getByTestId('free-shipping-gap')).toHaveCount(0);
+  await expect(hint).toBeVisible();
+
+  // 空購物車：不顯示
+  await setCart([]);
+  await page.reload();
+  await expect(page.getByText('購物車是空的', { exact: false })).toBeVisible();
+  await expect(hint).toHaveCount(0);
 });

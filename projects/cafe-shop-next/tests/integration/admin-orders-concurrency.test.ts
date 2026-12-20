@@ -11,7 +11,15 @@ import { createTestOrder, stockOf } from './helpers/order-fixtures';
 
 vi.mock('next/cache', () => ({ refresh: () => {}, updateTag: () => {}, cacheTag: () => {}, cacheLife: () => {} }));
 
-import { cancelByAdmin, completeOrder, shipOrder, updateTrackingNo } from '@/lib/services/admin-orders';
+import {
+  cancelByAdmin,
+  completeOrder,
+  getAdminOrder,
+  markPickedUp,
+  markReadyForPickup,
+  shipOrder,
+  updateTrackingNo,
+} from '@/lib/services/admin-orders';
 import { expireOverdueOrders } from '@/lib/services/orders';
 import { BizError } from '@/lib/http';
 import type { OrderStatus } from '@/lib/generated/prisma/enums';
@@ -221,5 +229,145 @@ describe('改物流單號和完成同時', () => {
 
     expect(tracking).toEqual(TRACKING_NOT_SHIPPED);
     expect([o.status, o.trackingNo, o.trackingNoUpdatedAt]).toEqual(['COMPLETED', 'OLD-0001', null]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 006 T22 自取訂單的同時操作（規格 v3.1 R4a、R5；AC-41、AC-51、AC-52；plan §12.2）。
+// 「可以取貨了」「已取貨」是一句條件式更新；取消先 FOR UPDATE 鎖訂單。做法同上：重複 20 輪、輪流讓一邊晚 0～9 毫秒。
+// 規格的例子：明細 450 元 × 2、規格庫存 8（建單不扣庫存）。
+
+const READY_NOT_PAID = { status: 409, message: '只有已付款的訂單可以通知取貨' };
+const PICKED_UP_NOT_READY = { status: 409, message: '只有可取貨的訂單可以標記已取貨' };
+const PICKUP_CANCEL_NOT_ALLOWED = { status: 409, message: '只有待付款、已付款或可取貨的訂單可以取消' };
+
+/** 自取訂單：450 × 2，規格庫存 8；SHIPPED（可取貨）補上可取貨時間、沒有物流單號 */
+async function seedPickupOrder(status: OrderStatus) {
+  const { variants } = await createCartProduct({ name: '耶加雪菲', variants: [{ name: '半磅', price: 450, stock: 8 }] });
+  const customer = await createUser();
+  const o = await createTestOrder({
+    userId: customer.id,
+    items: [{ variantId: variants[0].id, quantity: 2 }],
+    status,
+    fulfillmentMethod: 'PICKUP',
+  });
+  if (status === 'SHIPPED') {
+    await prisma.order.update({ where: { id: o.id }, data: { shippedAt: new Date('2026-12-14T02:00:00Z') } });
+  }
+  return { orderNo: o.orderNo, variantId: variants[0].id };
+}
+
+type Settled<T> = { ok: true; value: T } | { ok: false; error: { status: number; message: string } };
+
+/** 跟 outcome() 一樣，成功時另外留下 service 的回傳值 */
+async function settle<T>(p: Promise<T>): Promise<Settled<T>> {
+  try {
+    return { ok: true, value: await p };
+  } catch (e) {
+    if (e instanceof BizError) return { ok: false, error: { status: e.status, message: e.message } };
+    throw e;
+  }
+}
+
+describe('AC-41 兩個管理員同時對同一張自取 PAID 訂單按「可以取貨了」', () => {
+  it(`AC-41 重複 ${ROUNDS} 次 → 一個成功、一個 409 只有已付款的訂單可以通知取貨；可取貨時間只寫一次`, async () => {
+    const seen = { first: 0, second: 0 };
+    for (let round = 0; round < ROUNDS; round++) {
+      await resetDb();
+      const { orderNo, variantId } = await seedPickupOrder('PAID');
+
+      const results = await Promise.all([
+        settle(later(round % 2 ? round % 10 : 0, () => markReadyForPickup({ orderNo }))),
+        settle(later(round % 2 ? 0 : round % 10, () => markReadyForPickup({ orderNo }))),
+      ]);
+      const winners = results.flatMap((r) => (r.ok ? [r.value] : []));
+      const errors = results.flatMap((r) => (r.ok ? [] : [r.error]));
+
+      expect(winners, `第 ${round + 1} 輪`).toHaveLength(1);
+      expect(errors, `第 ${round + 1} 輪`).toEqual([READY_NOT_PAID]);
+      seen[results[0].ok ? 'first' : 'second']++;
+
+      const o = await readOrder(orderNo);
+      expect([o.status, o.trackingNo, o.shippedAt === null]).toEqual(['SHIPPED', null, false]);
+      // 可取貨時間只寫一次：資料庫裡的就是成功那一個寫的（失敗那一個沒有蓋掉）
+      expect((await getAdminOrder(orderNo)).shippedAt, `第 ${round + 1} 輪：可取貨時間是成功那一個的`).toBe(winners[0].shippedAt);
+      expect(await stockOf(variantId)).toBe(8);
+    }
+    console.info(`AC-41 兩個「可以取貨了」同時 ${ROUNDS} 輪：第一個成功 ×${seen.first}、第二個成功 ×${seen.second}`);
+  });
+});
+
+describe('AC-51 自取可取貨的訂單：取消和「已取貨」同時', () => {
+  it(`AC-51 重複 ${ROUNDS} 次 → 只會是規格的兩種結果之一；庫存 10 或 8，不會是 12、也不會「已取貨但庫存 10」`, async () => {
+    const seen = { cancel: 0, pickedUp: 0 };
+    for (let round = 0; round < ROUNDS; round++) {
+      await resetDb();
+      const { orderNo, variantId } = await seedPickupOrder('SHIPPED');
+
+      const [cancel, pickedUp] = await Promise.all([
+        outcome(later(round % 2 ? round % 10 : 0, () => cancelByAdmin({ orderNo, reason: '客人不要了' }))),
+        outcome(later(round % 2 ? 0 : round % 10, () => markPickedUp({ orderNo }))),
+      ]);
+      const o = await readOrder(orderNo);
+      const stock = await stockOf(variantId);
+
+      if (cancel === 'ok') {
+        expect(pickedUp, `第 ${round + 1} 輪：取消先`).toEqual(PICKED_UP_NOT_READY);
+        expect([o.status, o.cancelReason, o.completedAt, stock]).toEqual(['CANCELLED', `客人不要了${PAID_SUFFIX}`, null, 10]);
+        seen.cancel++;
+      } else {
+        expect([cancel, pickedUp], `第 ${round + 1} 輪：已取貨先`).toEqual([PICKUP_CANCEL_NOT_ALLOWED, 'ok']);
+        expect([o.status, o.cancelReason, o.completedAt === null, stock]).toEqual(['COMPLETED', null, false, 8]);
+        seen.pickedUp++;
+      }
+    }
+    console.info(`AC-51 取消和已取貨同時 ${ROUNDS} 輪：取消先 ×${seen.cancel}、已取貨先 ×${seen.pickedUp}`);
+  });
+});
+
+describe('AC-52 自取已付款的訂單：取消和「可以取貨了」同時', () => {
+  it(`AC-52 重複 ${ROUNDS} 次 → 一定是 CANCELLED、原因有後綴、庫存 10（只加回一次）；「可以取貨了」是成功或 409`, async () => {
+    const seen = { readyFirst: 0, cancelFirst: 0 };
+    for (let round = 0; round < ROUNDS; round++) {
+      await resetDb();
+      const { orderNo, variantId } = await seedPickupOrder('PAID');
+
+      const [cancel, ready] = await Promise.all([
+        outcome(later(round % 2 ? round % 10 : 0, () => cancelByAdmin({ orderNo, reason: '缺貨' }))),
+        outcome(later(round % 2 ? 0 : round % 10, () => markReadyForPickup({ orderNo }))),
+      ]);
+      const o = await readOrder(orderNo);
+
+      expect(cancel, `第 ${round + 1} 輪：取消一定成功`).toBe('ok');
+      expect([o.status, o.cancelReason], `第 ${round + 1} 輪`).toEqual(['CANCELLED', `缺貨${PAID_SUFFIX}`]);
+      expect(await stockOf(variantId), `第 ${round + 1} 輪：庫存只加回一次`).toBe(10);
+      if (ready === 'ok') {
+        seen.readyFirst++;
+      } else {
+        expect(ready, `第 ${round + 1} 輪：取消先`).toEqual(READY_NOT_PAID);
+        seen.cancelFirst++;
+      }
+    }
+    console.info(`AC-52 取消和可以取貨了同時 ${ROUNDS} 輪：可以取貨了先 ×${seen.readyFirst}、取消先 ×${seen.cancelFirst}`);
+  });
+});
+
+describe('兩個管理員同時對同一張自取可取貨的訂單按「已取貨」', () => {
+  it(`R4a 重複 ${ROUNDS} 次 → 一個成功、一個 409 只有可取貨的訂單可以標記已取貨`, async () => {
+    for (let round = 0; round < ROUNDS; round++) {
+      await resetDb();
+      const { orderNo, variantId } = await seedPickupOrder('SHIPPED');
+
+      const results = await Promise.all([
+        outcome(later(round % 2 ? round % 10 : 0, () => markPickedUp({ orderNo }))),
+        outcome(later(round % 2 ? 0 : round % 10, () => markPickedUp({ orderNo }))),
+      ]);
+      const o = await readOrder(orderNo);
+
+      expect(results.filter((r) => r === 'ok'), `第 ${round + 1} 輪`).toHaveLength(1);
+      expect(results.filter((r) => r !== 'ok'), `第 ${round + 1} 輪`).toEqual([PICKED_UP_NOT_READY]);
+      expect([o.status, o.completedAt === null]).toEqual(['COMPLETED', false]);
+      expect(await stockOf(variantId)).toBe(8);
+    }
   });
 });

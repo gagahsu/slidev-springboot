@@ -1,7 +1,7 @@
 'use client';
 // 共用的購物車畫面（003 plan §3.2）：訪客、會員都交給這裡，畫面只認 CartStore（Cart + 改數量／刪除）。
 // - 明細：不能買的行（R11、AC-19）標原因、小計畫成灰色、不算金額；已下架的行數量不能改、只能刪除（R4）。
-// - 金額：小計／運費／總額／「再買 X 免運」（R5）；訪客在金額下方顯示估算提示（AC-15）。
+// - 金額：小計／運費／總額／「再買 X 免運」（R5）、「到店自取不用運費」（R12）；訪客在金額下方顯示估算提示（AC-15）。
 // - 改數量的錯誤訊息直接顯示規則或 API 給的 message（R9：訊息跟伺服器一樣）。
 // - 會員收到 401：顯示「請先登入」和登入連結（帶 next = 目前頁面；plan §6 Q10）。
 import Link from 'next/link';
@@ -216,6 +216,12 @@ function Totals({ cart }: { cart: Cart }) {
       {cart.freeShippingGap > 0 && (
         <p data-testid="free-shipping-gap" className="text-right text-amber-700 dark:text-amber-400">
           再買 {money(cart.freeShippingGap)} 就免運
+        </p>
+      )}
+      {/* R12（v1.5）：有可購買的行才顯示（訪客的行都是 available），已經免運也照樣顯示 */}
+      {cart.items.some((item) => item.available) && (
+        <p data-testid="pickup-hint" className="text-right text-zinc-600 dark:text-zinc-400">
+          {CART_MESSAGES.pickupNoShipping}
         </p>
       )}
     </div>

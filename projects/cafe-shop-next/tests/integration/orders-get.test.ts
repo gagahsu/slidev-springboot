@@ -127,6 +127,7 @@ describe('GET /api/orders 我的訂單', () => {
         orderNo: o.orderNo,
         status: 'PENDING_PAYMENT',
         statusLabel: '待付款',
+        fulfillmentMethod: 'DELIVERY',
         totalAmount: 980,
         itemCount: 2,
         receiverName: '王小明',
@@ -189,6 +190,7 @@ describe('GET /api/orders/{orderNo} 訂單明細', () => {
       orderNo: o.orderNo,
       status: 'PENDING_PAYMENT',
       statusLabel: '待付款',
+      fulfillmentMethod: 'DELIVERY',
       itemsAmount: 1600,
       shippingFee: 0,
       totalAmount: 1600,
@@ -299,5 +301,129 @@ describe('GET /api/orders/{orderNo} 訂單明細', () => {
     const o = await createTestOrder({ userId: user.id, items: [{ variantId: variantA, quantity: 1 }] });
     const json = await expectContract(await detail(o.orderNo, {}), 'get', DETAIL_PATH, 401);
     expect(json).toEqual({ code: 401, message: '請先登入', data: null });
+  });
+});
+
+// 004 v2.0 到店自取（AC-26、AC-30；plan §8.3、§8.5）
+describe('到店自取：取貨方式與狀態中文', () => {
+  it('AC-26 自取的 SHIPPED／COMPLETED → 可取貨／已取貨，其他三個跟宅配一樣（列表、明細）', async () => {
+    const statuses = ['PENDING_PAYMENT', 'PAID', 'SHIPPED', 'COMPLETED', 'CANCELLED'] as const;
+    const base = Date.UTC(2026, 11, 14, 6, 0, 0);
+    const orders = [];
+    for (const [i, status] of statuses.entries()) {
+      orders.push(
+        await createTestOrder({
+          userId: user.id,
+          status,
+          fulfillmentMethod: 'PICKUP',
+          items: [{ variantId: variantA, quantity: 1 }],
+          createdAt: new Date(base + i * 60_000),
+        }),
+      );
+    }
+
+    const rows = await listOk(user);
+    expect(rows.map((r) => [r.status, r.fulfillmentMethod, r.statusLabel])).toEqual([
+      ['CANCELLED', 'PICKUP', '已取消'],
+      ['COMPLETED', 'PICKUP', '已取貨'],
+      ['SHIPPED', 'PICKUP', '可取貨'],
+      ['PAID', 'PICKUP', '已付款'],
+      ['PENDING_PAYMENT', 'PICKUP', '待付款'],
+    ]);
+
+    const details = [];
+    for (const o of orders) details.push(await detailOk(user, o.orderNo));
+    expect(details.map((d) => [d.status, d.fulfillmentMethod, d.statusLabel])).toEqual([
+      ['PENDING_PAYMENT', 'PICKUP', '待付款'],
+      ['PAID', 'PICKUP', '已付款'],
+      ['SHIPPED', 'PICKUP', '可取貨'],
+      ['COMPLETED', 'PICKUP', '已取貨'],
+      ['CANCELLED', 'PICKUP', '已取消'],
+    ]);
+  });
+
+  it('AC-26 宅配的 SHIPPED／COMPLETED 照舊是 已出貨／已完成（列表、明細）', async () => {
+    const base = Date.UTC(2026, 11, 14, 6, 0, 0);
+    const shipped = await createTestOrder({
+      userId: user.id,
+      status: 'SHIPPED',
+      fulfillmentMethod: 'DELIVERY',
+      items: [{ variantId: variantA, quantity: 1 }],
+      createdAt: new Date(base),
+    });
+    const completed = await createTestOrder({
+      userId: user.id,
+      status: 'COMPLETED',
+      items: [{ variantId: variantA, quantity: 1 }],
+      createdAt: new Date(base + 60_000),
+    });
+
+    const rows = await listOk(user);
+    expect(rows.map((r) => [r.status, r.fulfillmentMethod, r.statusLabel])).toEqual([
+      ['COMPLETED', 'DELIVERY', '已完成'],
+      ['SHIPPED', 'DELIVERY', '已出貨'],
+    ]);
+    const s = await detailOk(user, shipped.orderNo);
+    expect([s.fulfillmentMethod, s.statusLabel]).toEqual(['DELIVERY', '已出貨']);
+    const c = await detailOk(user, completed.orderNo);
+    expect([c.fulfillmentMethod, c.statusLabel]).toEqual(['DELIVERY', '已完成']);
+  });
+
+  it('AC-30 用 SQL 建的舊訂單（不指定取貨方式）→ 列表、明細都是 DELIVERY，地址、運費、狀態文字跟以前一樣', async () => {
+    // 模擬 v2.0 上線前就有的訂單：已出貨、小計 900 + 運費 80；台北 2026-12-14 14:05 建立
+    await prisma.$executeRaw`
+      INSERT INTO "orders" ("order_no", "user_id", "status", "items_amount", "shipping_fee", "total_amount",
+        "receiver_name", "receiver_phone", "receiver_address", "tracking_no",
+        "paid_at", "shipped_at", "created_at", "updated_at")
+      VALUES ('CS261214000001', ${user.id}, 'SHIPPED', 900, 80, 980,
+        '王小明', '0912345678', '台北市中正區忠孝西路一段 1 號', 'TW-123',
+        '2026-12-14T06:10:00Z', '2026-12-15T02:00:00Z', '2026-12-14T06:05:00Z', now())`;
+    const order = await prisma.order.findUniqueOrThrow({ where: { orderNo: 'CS261214000001' } });
+    const v = await prisma.productVariant.findUniqueOrThrow({ where: { id: variantA } });
+    await prisma.orderItem.create({
+      data: {
+        orderId: order.id,
+        productId: v.productId,
+        variantId: variantA,
+        productName: '耶加雪菲',
+        variantName: '半磅',
+        unitPrice: 450,
+        quantity: 2,
+        subtotal: 900,
+      },
+    });
+
+    expect(await listOk(user)).toEqual([
+      {
+        orderNo: 'CS261214000001',
+        status: 'SHIPPED',
+        statusLabel: '已出貨',
+        fulfillmentMethod: 'DELIVERY',
+        totalAmount: 980,
+        itemCount: 2,
+        receiverName: '王小明',
+        createdAt: '2026-12-14T14:05:00',
+      },
+    ]);
+
+    const d = await detailOk(user, 'CS261214000001');
+    expect(d).toMatchObject({
+      orderNo: 'CS261214000001',
+      status: 'SHIPPED',
+      statusLabel: '已出貨',
+      fulfillmentMethod: 'DELIVERY',
+      itemsAmount: 900,
+      shippingFee: 80,
+      totalAmount: 980,
+      receiverName: '王小明',
+      receiverPhone: '0912345678',
+      receiverAddress: '台北市中正區忠孝西路一段 1 號',
+      trackingNo: 'TW-123',
+      createdAt: '2026-12-14T14:05:00',
+      paidAt: '2026-12-14T14:10:00',
+      shippedAt: '2026-12-15T10:00:00',
+      completedAt: null,
+      cancelledAt: null,
+    });
   });
 });

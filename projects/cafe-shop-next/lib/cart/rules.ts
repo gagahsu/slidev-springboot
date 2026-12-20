@@ -19,6 +19,8 @@ export const CART_MESSAGES = {
   notInCart: '購物車裡沒有這個商品',
   badRequest: COMMON_MESSAGES.badRequest,
   guestEstimate: '訪客的金額是用加入購物車時的價格估算的，登入後會用最新價格重新計算。',
+  /** R12（v1.5）：購物車頁的到店自取提示，只是文字、金額照宅配算 */
+  pickupNoShipping: '到店自取不用運費',
 } as const;
 
 export type RuleError = { status: 400 | 404 | 409; message: string };

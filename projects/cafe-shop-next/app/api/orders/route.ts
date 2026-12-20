@@ -2,14 +2,14 @@
 // 正式網站在確定接上綠界正式環境之前不開放結帳（004 R14、005 R15）：requireUser 之後、讀 body 之前呼叫 assertCheckoutOpen()。
 // 只做 requireUser → 讀 JSON → zod → service → 包成 AppResponse（constitution §2）；
 // 只用登入者自己的 user.id（constitution §4）；cookie 登入的 CSRF 檢查在 requireUser 裡（ADR-002）。
-// body 只收收件資料，多送的商品、金額被 zod 丟掉（R1、constitution §3）。
+// body 只收取貨方式和收件資料，多送的商品、金額被 zod 丟掉（R1、constitution §3）；先檢查取貨方式（v2.0，T14 的 checkoutBody）。
 import type { NextRequest } from 'next/server';
 import { requireUser } from '@/lib/auth';
 import { assertCheckoutOpen } from '@/lib/ecpay/checkout-gate';
 import { BizError, handle, ok } from '@/lib/http';
 import { ORDER_MESSAGES } from '@/lib/orders/messages';
 import { createOrder, listOrders } from '@/lib/services/orders';
-import { checkoutRequest } from '@/lib/validation/orders';
+import { checkoutBody } from '@/lib/validation/orders';
 
 export async function POST(req: NextRequest) {
   return handle(async () => {
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const body: unknown = await req.json().catch(() => {
       throw new BizError(400, ORDER_MESSAGES.badRequest);
     });
-    return ok(await createOrder(user.id, checkoutRequest.parse(body)));
+    return ok(await createOrder(user.id, checkoutBody.parse(body)));
   });
 }
 

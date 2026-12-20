@@ -123,3 +123,23 @@ f2d1153 fix(006-admin): T15–T18 formToObject 不受 prototype 影響、規格�
 bbea45f spec(004-orders, 006-admin): v2.1／v3.1 處理規格審查裡跟到店自取有關的項目；openapi 1.7.1、待辦清單
 1ed2612 docs(004-orders, 006-admin): plan 與 tasks 加到店自取（上線後變更；規格 v2.1／v3.1）
 53371f9 spec(004-orders): v2.2 林店長回答 Q-A～Q-C；tasks T18、T21 不用再等
+a893c9f feat(004-orders): next-task run 1（人工檢查後 commit）
+0f954b7 docs(004-orders): 已決定：T12～T15 期間契約欄位造成的 test:db／build 失敗是已知狀態，T16 要全綠（T12 run 1 停下來問的）
+6825bfd feat(004-orders): next-task run 1（人工檢查後 commit）
+c33d37c feat(004-orders): next-task run 2（人工檢查後 commit）
+304d359 docs(004-orders): 已決定：T13 的 deadlock 我確認過跟 T13 無關；T14 用做法 B（舊的 checkoutRequest 不動）
+9e299ea feat(004-orders): next-task run 1（人工檢查後 commit）
+494217e feat(004-orders): next-task run 2（人工檢查後 commit）
+45f3103 docs(004-orders, 006-admin): 已決定：舊測試整個物件比對、只因為多了 fulfillmentMethod 失敗時，可以只補這個欄位（T15 停下來問的）
+38d07a5 feat(004-orders): next-task run 1（人工檢查後 commit）
+d9c9ded feat(004-orders): next-task run 2（人工檢查後 commit）
+603469b feat(004-orders): next-task run 3（人工檢查後 commit）
+3efbc7a docs(004-orders): 已決定：T18 用資料庫確認取貨方式，畫面檢查留給 T19（通則）
+07ce20a feat(004-orders): next-task run 1（人工檢查後 commit）
+16b2452 feat(004-orders): next-task run 2（人工檢查後 commit）
+4daf5fb feat(004-orders): next-task run 3（人工檢查後 commit）
+3ba5326 feat(004-orders): next-task run 4（人工檢查後 commit）
+8213f6b feat(006-admin): next-task run 1（人工檢查後 commit）
+4ced339 feat(006-admin): next-task run 2（人工檢查後 commit）
+217304d feat(006-admin): next-task run 3（人工檢查後 commit）
+4218ed5 feat(006-admin): next-task run 4（人工檢查後 commit）

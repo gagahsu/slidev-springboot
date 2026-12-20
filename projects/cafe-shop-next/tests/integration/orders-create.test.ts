@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/orders/route';
 import { signToken } from '@/lib/auth/token';
 import { createOrder } from '@/lib/services/orders';
+import { createPayment } from '@/lib/services/payment';
 import { expectContract } from '../helpers/contract';
 import { prisma, resetDb } from './helpers/db';
 import { bearer } from './helpers/auth-fixtures';
@@ -467,5 +468,127 @@ describe('登入與 CSRF', () => {
     const res = await post(RECEIVER, { cookie: await signToken(user), origin: SITE });
     await expectContract(res, 'post', PATH, 200);
     expect(await orderCount(user.id)).toBe(1);
+  });
+});
+
+// ── v2.0 到店自取（004 v2.2 R2、R15、收件資料；AC-21～AC-25、AC-32；plan §8.5；tasks T15）──
+// 預期值直接寫規格的值。宅配的舊測試照舊不帶 fulfillmentMethod（上面的 describe 都不動）。
+describe('到店自取：下單（v2.0）', () => {
+  const PICKUP = { receiverName: '王小明', receiverPhone: '0912345678', note: '請先磨好', fulfillmentMethod: 'PICKUP' };
+
+  async function withCart(price = 450, quantity = 2) {
+    const { variants } = await createCartProduct({ variants: [{ price, stock: 10 }] });
+    await createCartItem({ userId: user.id, variantId: variants[0].id, quantity });
+    return variants[0].id;
+  }
+
+  async function expectRejected(body: unknown, message: string) {
+    const variantId = await withCart();
+    await expectError(body, 400, message);
+    expect(await orderCount()).toBe(0);
+    expect(await stockOf(variantId)).toBe(10);
+    expect(await cartRows(user.id)).toEqual([{ variantId, quantity: 2 }]);
+  }
+
+  it('AC-21 自取 450 × 2 → 小計 900、運費 0、總額 900，PENDING_PAYMENT，fulfillmentMethod PICKUP、receiverAddress ""', async () => {
+    const variantId = await withCart();
+
+    const detail = await order(PICKUP);
+
+    expect(detail).toMatchObject({
+      status: 'PENDING_PAYMENT',
+      itemsAmount: 900,
+      shippingFee: 0,
+      totalAmount: 900,
+      fulfillmentMethod: 'PICKUP',
+      receiverAddress: '',
+      receiverName: '王小明',
+      receiverPhone: '0912345678',
+      note: '請先磨好',
+    });
+    const saved = await findOrder(detail.orderNo);
+    expect(saved).toMatchObject({ fulfillmentMethod: 'PICKUP', receiverAddress: '', itemsAmount: 900, shippingFee: 0, totalAmount: 900 });
+    // 庫存照樣扣、購物車照樣清空（R4、R6 跟宅配一樣）
+    expect(await stockOf(variantId)).toBe(8);
+    expect(await cartRows(user.id)).toEqual([]);
+  });
+
+  it('AC-21 自取小計 999 → 運費 0、總額 999（宅配這個金額要 80）', async () => {
+    await withCart(999, 1);
+    const detail = await order(PICKUP);
+    expect(detail).toMatchObject({ itemsAmount: 999, shippingFee: 0, totalAmount: 999, fulfillmentMethod: 'PICKUP' });
+  });
+
+  it.each([
+    ['不帶 fulfillmentMethod', RECEIVER],
+    ['帶 DELIVERY', { ...RECEIVER, fulfillmentMethod: 'DELIVERY' }],
+  ])('AC-22 %s，450 × 2 → 小計 900、運費 80、總額 980，fulfillmentMethod DELIVERY', async (_, body) => {
+    await withCart();
+    const detail = await order(body);
+    expect(detail).toMatchObject({
+      itemsAmount: 900,
+      shippingFee: 80,
+      totalAmount: 980,
+      fulfillmentMethod: 'DELIVERY',
+      receiverAddress: '台北市中正區忠孝西路一段 1 號',
+    });
+    expect(await findOrder(detail.orderNo)).toMatchObject({ fulfillmentMethod: 'DELIVERY', receiverAddress: '台北市中正區忠孝西路一段 1 號' });
+  });
+
+  it.each([
+    ['不帶地址', {}],
+    ['地址空字串', { receiverAddress: '' }],
+    ['一般地址', { receiverAddress: '台北市中正區某路 1 號' }],
+    ['地址 201 字', { receiverAddress: '路'.repeat(201) }],
+  ])('AC-23 自取、%s → 成功，明細和資料庫的地址都是 ""', async (_, patch) => {
+    await withCart();
+    const detail = await order({ ...PICKUP, ...patch });
+    expect(detail.receiverAddress).toBe('');
+    expect(await findOrder(detail.orderNo)).toMatchObject({ fulfillmentMethod: 'PICKUP', receiverAddress: '' });
+  });
+
+  it('AC-32 自取、地址 "a\\u0000b" → 成功，地址存 ""（不是 500）', async () => {
+    await withCart();
+    const detail = await order({ ...PICKUP, receiverAddress: 'a\u0000b' });
+    expect(detail.receiverAddress).toBe('');
+    expect(await findOrder(detail.orderNo)).toMatchObject({ fulfillmentMethod: 'PICKUP', receiverAddress: '' });
+  });
+
+  it.each([
+    ['地址沒帶', { receiverName: '王小明', receiverPhone: '0912345678', fulfillmentMethod: 'DELIVERY' }],
+    ['地址只有空白', { ...RECEIVER, receiverAddress: '   ', fulfillmentMethod: 'DELIVERY' }],
+  ])('AC-24 DELIVERY、%s → 400 請填寫收件地址；沒有訂單、庫存與購物車不變', async (_, body) => {
+    await expectRejected(body, '請填寫收件地址');
+  });
+
+  it.each([['STORE'], ['pickup'], [null], [1]])(
+    'AC-25 fulfillmentMethod %j → 400 資料格式不正確；沒有訂單、庫存與購物車不變',
+    async (method) => {
+      await expectRejected({ ...RECEIVER, fulfillmentMethod: method }, '資料格式不正確');
+    },
+  );
+
+  it.each([
+    ['123', 123],
+    ['null', null],
+    ['{}', {}],
+  ])('AC-32 自取、地址是 %s → 400 資料格式不正確；沒有訂單、庫存與購物車不變', async (_, address) => {
+    await expectRejected({ ...PICKUP, receiverAddress: address }, '資料格式不正確');
+  });
+
+  it('AC-32 自取、姓名沒填、地址 123 → 400 請填寫收件人姓名（姓名在地址前面檢查）', async () => {
+    await expectRejected({ receiverPhone: '0912345678', receiverAddress: 123, fulfillmentMethod: 'PICKUP' }, '請填寫收件人姓名');
+  });
+
+  it('AC-21 自取下單後用 005 的 createPayment 建付款 → 付款金額 900（ADR-003：005 不用改）', async () => {
+    await withCart();
+    const detail = await order(PICKUP);
+
+    const data = await createPayment(user.id, detail.orderNo, new Date());
+
+    expect(data.fields.TotalAmount).toBe('900');
+    const saved = await findOrder(detail.orderNo);
+    const payments = await prisma.payment.findMany({ where: { orderId: saved!.id } });
+    expect(payments.map((p) => p.amount)).toEqual([900]);
   });
 });

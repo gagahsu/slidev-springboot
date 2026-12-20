@@ -1,4 +1,4 @@
-// 後台的訊息（規格 006 v2.0 錯誤訊息表與 R9；plan §2）。一字不差，不要改字。
+// 後台的訊息（規格 006 v2.0 錯誤訊息表與 R9；v3.0／v3.1 到店自取；plan §2、§12.5）。一字不差，不要改字。
 // 沒有權限、找不到這張訂單、資料格式不正確引用既有的常數，免得兩邊寫的不一樣。
 // 只 import 純字串的訊息檔（不 import lib/auth）：畫面（client component，例如 T7 的圖片上傳）也能引用。
 import { COMMON_MESSAGES } from '@/lib/messages';
@@ -50,6 +50,24 @@ export const ADMIN_MESSAGES = {
   cancelNotAllowed: '只有待付款或已付款的訂單可以取消',
   /** R5：已付款的訂單取消原因後面加這句（客人看得到） */
   paidCancelSuffix: '（已付款，我們會盡快退款給您）',
+
+  // ── 到店自取（R4a、R5；規格 v3.0 的 6 句、v3.1 的 2 句；plan §12.2、§12.5） ──
+  /** 409，自取訂單按出貨 */
+  shipIsPickup: '到店自取的訂單不用出貨',
+  /** 409，自取訂單改物流單號 */
+  trackingIsPickup: '到店自取的訂單沒有物流單號',
+  /** 409，宅配訂單按「可以取貨了」 */
+  readyNotPickup: '只有到店自取的訂單可以通知取貨',
+  /** 409，不是 PAID 的自取訂單按「可以取貨了」 */
+  readyNotPaid: '只有已付款的訂單可以通知取貨',
+  /** 409，不是 SHIPPED 的自取訂單按「已取貨」 */
+  pickedUpNotReady: '只有可取貨的訂單可以標記已取貨',
+  /** 409，不是 PENDING_PAYMENT、PAID、SHIPPED 的自取訂單按取消（宅配用 cancelNotAllowed） */
+  cancelNotAllowedPickup: '只有待付款、已付款或可取貨的訂單可以取消',
+  /** 409，自取訂單按宅配的「完成」（v3.1） */
+  completeIsPickup: '到店自取的訂單請按「已取貨」',
+  /** 409，宅配訂單按「已取貨」（v3.1） */
+  pickedUpNotPickup: '只有到店自取的訂單可以標記已取貨',
 
   // ── 列表（R6、R10） ──
   needsManualHandling: '需人工處理',

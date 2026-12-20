@@ -59,3 +59,4 @@ Samson 回「照建議做」（四件事），T16 先前已選「Use suggested l
 - 第 1 步完成：還原 bundle、完整 `npm run e2e` **62 全過**；npm test 515、test:db 516、tsc、eslint、build 過。cafe-shop `181e43a`。
 - 第 2 步完成：ch11 `ADMIN_RESULTS` 換成 5 頁（T5 突變 rm006-t5、白話解釋、T7 rd006d-2、T12 rd006d-3、T14 rd006e-1），引用都來自 runs.tar.gz 原文。
 - 第 3 步（ch15）進行中：rc15-1～5 跑完（影響分析、規格 v2.0→v2.2、審查、plan/tasks），cafe-shop `53371f9`；接著 `bash ch15-loop.sh`（004 T12–T21 → 006 T19–T24 → 004 T22），前綴 rd015a/b/c。原始輸出 rc15-* 已加進 runs.tar.gz。
+- 2026-12-20 晚：ch15 loop 撞用量上限，停在 006 T22 之後。**接手看 `HANDOFF-2026-12-20.md`**。

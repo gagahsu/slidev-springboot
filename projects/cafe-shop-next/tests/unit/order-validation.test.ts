@@ -3,7 +3,7 @@
 // 只回第一個錯誤：handle() 取 issues[0]。
 import { describe, expect, it } from 'vitest';
 import type { ZodType } from 'zod';
-import { checkoutRequest, orderNoParam } from '@/lib/validation/orders';
+import { checkoutBody, checkoutRequest, orderNoParam } from '@/lib/validation/orders';
 
 function firstError(schema: ZodType, input: unknown): string | undefined {
   const r = schema.safeParse(input);
@@ -137,6 +137,92 @@ describe('收件資料（checkoutRequest，POST /api/orders）', () => {
     expect(firstError(checkoutRequest, null)).toBe('資料格式不正確');
     expect(firstError(checkoutRequest, [])).toBe('資料格式不正確');
     expect(firstError(checkoutRequest, 'x')).toBe('資料格式不正確');
+  });
+});
+
+// 004 T14（規格 v2.2 收件資料、錯誤訊息表；plan §8.6；tasks「已決定」做法 B）：
+// 外層的 checkoutBody 先看 fulfillmentMethod，再交給宅配（checkoutRequest，原封不動）或自取的檢查。
+describe('收件資料含取貨方式（checkoutBody，POST /api/orders，v2.0）', () => {
+  const pickup = { ...valid, fulfillmentMethod: 'PICKUP' };
+
+  it('AC-25 不帶取貨方式 → DELIVERY，其他欄位跟 checkoutRequest 一樣', () => {
+    const out = parseOk(checkoutBody, valid);
+    expect(out).toEqual({
+      fulfillmentMethod: 'DELIVERY',
+      receiverName: '王小明',
+      receiverPhone: '0912345678',
+      receiverAddress: '台北市中正區忠孝西路一段 1 號',
+      note: '請放管理室',
+    });
+  });
+
+  it('AC-25 帶 DELIVERY、PICKUP → 照用', () => {
+    expect(parseOk(checkoutBody, { ...valid, fulfillmentMethod: 'DELIVERY' }).fulfillmentMethod).toBe('DELIVERY');
+    expect(parseOk(checkoutBody, pickup).fulfillmentMethod).toBe('PICKUP');
+  });
+
+  it('AC-25 取貨方式是 "STORE"、"pickup"、null、1 → 資料格式不正確', () => {
+    for (const bad of ['STORE', 'pickup', null, 1]) {
+      expect(firstError(checkoutBody, { ...valid, fulfillmentMethod: bad }), String(bad)).toBe('資料格式不正確');
+    }
+  });
+
+  it('AC-23 自取時地址不帶、""、一般地址、201 字 → 都通過，輸出 ""', () => {
+    const noAddress: Record<string, unknown> = { ...pickup };
+    delete noAddress.receiverAddress;
+    for (const input of [
+      noAddress,
+      { ...pickup, receiverAddress: '' },
+      { ...pickup, receiverAddress: '台北市中正區某路 1 號' },
+      { ...pickup, receiverAddress: '路'.repeat(201) },
+    ]) {
+      const out = parseOk(checkoutBody, input);
+      expect(out.fulfillmentMethod).toBe('PICKUP');
+      expect(out.receiverAddress).toBe('');
+    }
+  });
+
+  it('AC-24 DELIVERY + 地址沒帶或只有空白 → 請填寫收件地址', () => {
+    const noAddress: Record<string, unknown> = { ...valid, fulfillmentMethod: 'DELIVERY' };
+    delete noAddress.receiverAddress;
+    expect(firstError(checkoutBody, noAddress)).toBe('請填寫收件地址');
+    expect(firstError(checkoutBody, { ...valid, fulfillmentMethod: 'DELIVERY', receiverAddress: '   ' })).toBe('請填寫收件地址');
+  });
+
+  it('AC-32 自取地址 "a\\u0000b" → 通過、輸出 ""', () => {
+    expect(parseOk(checkoutBody, { ...pickup, receiverAddress: 'a\u0000b' }).receiverAddress).toBe('');
+  });
+
+  it('AC-32 自取地址 123、null、{} → 資料格式不正確', () => {
+    for (const bad of [123, null, {}]) {
+      expect(firstError(checkoutBody, { ...pickup, receiverAddress: bad }), JSON.stringify(bad)).toBe('資料格式不正確');
+    }
+  });
+
+  it('AC-32 自取 + 姓名沒填 + 地址 123 → 請填寫收件人姓名（姓名在地址前面檢查）', () => {
+    expect(firstError(checkoutBody, { ...pickup, receiverName: '', receiverAddress: 123 })).toBe('請填寫收件人姓名');
+  });
+
+  it('AC-25 取貨方式錯 + 姓名沒填 → 資料格式不正確（取貨方式先檢查）', () => {
+    expect(firstError(checkoutBody, { ...valid, fulfillmentMethod: 'STORE', receiverName: '' })).toBe('資料格式不正確');
+  });
+
+  it('AC-23 自取的姓名、手機、備註規則跟宅配一樣', () => {
+    expect(firstError(checkoutBody, { ...pickup, receiverName: '   ' })).toBe('請填寫收件人姓名');
+    expect(firstError(checkoutBody, { ...pickup, receiverPhone: '0212345678' })).toBe('手機格式不正確');
+    expect(firstError(checkoutBody, { ...pickup, note: '備'.repeat(201) })).toBe('備註最多 200 字');
+  });
+
+  it('AC-25 body 不是物件 → 資料格式不正確', () => {
+    expect(firstError(checkoutBody, null)).toBe('資料格式不正確');
+    expect(firstError(checkoutBody, [])).toBe('資料格式不正確');
+    expect(firstError(checkoutBody, 'x')).toBe('資料格式不正確');
+  });
+
+  it('AC-15 多送的欄位被丟掉，不報錯（R1，含取貨方式時）', () => {
+    const out = parseOk(checkoutBody, { ...pickup, totalAmount: 1, shippingFee: 0 });
+    expect(out).not.toHaveProperty('totalAmount');
+    expect(out).not.toHaveProperty('shippingFee');
   });
 });
 

@@ -1,7 +1,7 @@
 // 訂單測試資料（004 plan §2）：直接寫資料庫，不經過下單 API。
 // 用在查訂單、取消、逾時取消的測試：可以指定狀態、createdAt（測 30 分鐘）、明細。
 // 不會扣庫存：要測「庫存加回」時，用 stockOf() 記下建單前後的庫存自己比。
-import type { OrderStatus } from '@/lib/generated/prisma/enums';
+import type { FulfillmentMethod, OrderStatus } from '@/lib/generated/prisma/enums';
 import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '@/lib/cart/rules';
 import { prisma } from './db';
 
@@ -31,9 +31,14 @@ export type OrderInput = {
   cancelReason?: string | null;
   cancelledAt?: Date | null;
   paidAt?: Date | null;
+  /**
+   * 取貨方式（004 v2.0）；沒給是 DELIVERY，既有的呼叫照舊是宅配。
+   * PICKUP：運費 0（004 R2）、地址沒給就是 ''（ADR-003）。
+   */
+  fulfillmentMethod?: FulfillmentMethod;
 };
 
-/** 建一張訂單與明細；金額照 003 R5 算（滿 1000 免運） */
+/** 建一張訂單與明細；宅配的金額照 003 R5 算（滿 1000 免運），自取運費 0 */
 export async function createTestOrder(input: OrderInput) {
   const n = ++seq;
   const items = await Promise.all(
@@ -55,7 +60,9 @@ export async function createTestOrder(input: OrderInput) {
     }),
   );
   const itemsAmount = items.reduce((sum, it) => sum + it.subtotal, 0);
-  const shippingFee = itemsAmount >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+  const fulfillmentMethod = input.fulfillmentMethod ?? 'DELIVERY';
+  const isPickup = fulfillmentMethod === 'PICKUP';
+  const shippingFee = isPickup || itemsAmount >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
   const status = input.status ?? 'PENDING_PAYMENT';
   return prisma.order.create({
     data: {
@@ -67,7 +74,8 @@ export async function createTestOrder(input: OrderInput) {
       totalAmount: itemsAmount + shippingFee,
       receiverName: input.receiverName ?? '王小明',
       receiverPhone: input.receiverPhone ?? '0912345678',
-      receiverAddress: input.receiverAddress ?? '台北市中正區忠孝西路一段 1 號',
+      receiverAddress: input.receiverAddress ?? (isPickup ? '' : '台北市中正區忠孝西路一段 1 號'),
+      fulfillmentMethod,
       note: input.note ?? null,
       cancelReason: input.cancelReason ?? null,
       cancelledAt: input.cancelledAt ?? (status === 'CANCELLED' ? new Date() : null),

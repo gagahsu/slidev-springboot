@@ -6,8 +6,9 @@ import { Prisma } from '@/lib/generated/prisma/client';
 import { BizError } from '@/lib/http';
 import { ORDER_MESSAGES } from '@/lib/orders/messages';
 import { newOrderNo } from '@/lib/orders/order-no';
-import type { OrderStatus } from '@/lib/generated/prisma/enums';
-import { CANCEL_REASONS, canChangeTo, PAYMENT_TIMEOUT_MINUTES, STATUS_LABELS } from '@/lib/orders/status';
+import { totalsFor } from '@/lib/orders/pickup';
+import type { FulfillmentMethod, OrderStatus } from '@/lib/generated/prisma/enums';
+import { CANCEL_REASONS, canChangeTo, PAYMENT_TIMEOUT_MINUTES, statusLabel } from '@/lib/orders/status';
 import { toTaipeiLocalIso, toTaipeiLocalIsoOrNull } from '@/lib/orders/time';
 import { lockCart } from '@/lib/services/locks';
 import type { ExpireOrdersResult, OrderDetail, OrderSummary } from '@/lib/types';
@@ -19,6 +20,7 @@ const ORDER_NO_ATTEMPTS = 3;
 const orderDetailSelect = {
   orderNo: true,
   status: true,
+  fulfillmentMethod: true,
   itemsAmount: true,
   shippingFee: true,
   totalAmount: true,
@@ -63,7 +65,9 @@ function toOrderDetail(row: OrderDetailRow): OrderDetail {
   return {
     orderNo: row.orderNo,
     status: row.status,
-    statusLabel: STATUS_LABELS[row.status],
+    // 自取的 SHIPPED／COMPLETED 是「可取貨」「已取貨」（004 §4 v2.0、AC-26）
+    statusLabel: statusLabel(row.status, row.fulfillmentMethod),
+    fulfillmentMethod: row.fulfillmentMethod,
     itemsAmount: row.itemsAmount,
     shippingFee: row.shippingFee,
     totalAmount: row.totalAmount,
@@ -101,7 +105,8 @@ export type CreateOrderDeps = {
 };
 
 /**
- * 下單（R1～R6、R10；AC-01～AC-06、AC-13、AC-14；plan §3.1、§3.2）。
+ * 下單（R1～R6、R10、R15；AC-01～AC-06、AC-13、AC-14、AC-21～AC-23；plan §3.1、§3.2、§8.5）。
+ * 到店自取：運費 0、總額 = 小計、地址存 ''；宅配照 calcTotals（v1.x 行為不變）。
  * 撞號時整個交易已經 rollback，在交易外重跑，最多 3 次；第三次還撞就丟出去（500）。
  */
 export async function createOrder(userId: number, input: CheckoutInput, deps: CreateOrderDeps = {}): Promise<OrderDetail> {
@@ -116,6 +121,8 @@ export async function createOrder(userId: number, input: CheckoutInput, deps: Cr
 }
 
 async function createOrderOnce(userId: number, input: CheckoutInput, makeOrderNo: (now: Date) => string): Promise<OrderDetail> {
+  // R15：沒帶取貨方式就是宅配（v1.x 的呼叫方式行為不變）
+  const fulfillmentMethod = input.fulfillmentMethod ?? 'DELIVERY';
   const row = await prisma.$transaction(async (tx) => {
     // 跟 003 的購物車寫入同一把鎖：同一位會員重複送出、結帳途中改購物車，都會排隊（plan §3.1）
     await lockCart(tx, userId);
@@ -166,22 +173,25 @@ async function createOrderOnce(userId: number, input: CheckoutInput, makeOrderNo
         subtotal: v.price * line.quantity,
       };
     });
-    // 運費規則只有一份（003 R5）
-    const { itemsAmount, shippingFee, totalAmount } = calcTotals(
-      items.map((i) => ({ price: i.unitPrice, quantity: i.quantity, available: true })),
-    );
+    // 運費規則只有一份（003 R5）；宅配照 calcTotals 不變
+    const delivery = calcTotals(items.map((i) => ({ price: i.unitPrice, quantity: i.quantity, available: true })));
+    // R2 v2.0：到店自取運費一律 0、總額 = 小計；地址不儲存，存 ''（ADR-003、plan §8.5）
+    // 結帳頁顯示的金額也用同一個 totalsFor（T18）
+    const isPickup = fulfillmentMethod === 'PICKUP';
+    const { itemsAmount, shippingFee, totalAmount } = totalsFor(delivery, fulfillmentMethod);
 
     const order = await tx.order.create({
       data: {
         orderNo: makeOrderNo(new Date()),
         userId,
         status: 'PENDING_PAYMENT',
+        fulfillmentMethod,
         itemsAmount,
         shippingFee,
         totalAmount,
         receiverName: input.receiverName,
         receiverPhone: input.receiverPhone,
-        receiverAddress: input.receiverAddress,
+        receiverAddress: isPickup ? '' : input.receiverAddress,
         note: input.note,
         items: { create: items },
       },
@@ -207,6 +217,7 @@ export async function listOrders(userId: number): Promise<OrderSummary[]> {
     select: {
       orderNo: true,
       status: true,
+      fulfillmentMethod: true,
       totalAmount: true,
       receiverName: true,
       createdAt: true,
@@ -216,7 +227,8 @@ export async function listOrders(userId: number): Promise<OrderSummary[]> {
   return rows.map((row) => ({
     orderNo: row.orderNo,
     status: row.status,
-    statusLabel: STATUS_LABELS[row.status],
+    statusLabel: statusLabel(row.status, row.fulfillmentMethod),
+    fulfillmentMethod: row.fulfillmentMethod,
     totalAmount: row.totalAmount,
     itemCount: row.items.reduce((sum, i) => sum + i.quantity, 0),
     receiverName: row.receiverName,
@@ -237,6 +249,10 @@ export async function getOrder(userId: number, orderNo: string): Promise<OrderDe
  * 2. 改到了才依 variantId 由小到大把數量加回庫存（跟扣庫存同一個順序，避免死結；plan §3.1）。
  *    規格已軟刪除、商品已下架也照樣加回（plan §3.4.3）。
  * 回傳是否真的取消了這張訂單。要在呼叫端的交易裡跑（改 orders 和 product_variants 兩張表，constitution §3）。
+ *
+ * method（004 v2.0、plan §8.5）：
+ * - 沒給：照宅配的圖檢查 fromStatuses、where 不加取貨方式（客人取消、逾時只動 PENDING_PAYMENT，兩種圖都允許，呼叫端不用改）。
+ * - 有給：照那個取貨方式的圖檢查、where 多 fulfillmentMethod。006 取消可取貨的自取訂單用（SHIPPED → CANCELLED 只有自取的圖有，R18）。
  */
 export async function cancelOrderTx(
   tx: Prisma.TransactionClient,
@@ -245,13 +261,20 @@ export async function cancelOrderTx(
   reason: string,
   /** 取消時間（逾時取消用排程的 now；plan §3.4.2）；沒給就是現在 */
   now: Date = new Date(),
+  /** 取貨方式（plan §8.5）；沒給就照宅配的圖、不限定訂單的取貨方式 */
+  method?: FulfillmentMethod,
 ): Promise<boolean> {
-  // 狀態圖只允許待付款、已付款 → 已取消（規格 §4、constitution §3）；傳錯是程式 bug
-  const invalid = fromStatuses.filter((s) => !canChangeTo(s, 'CANCELLED'));
+  // 照狀態圖檢查（規格 §4、constitution §3）：宅配只允許待付款、已付款 → 已取消，自取多可取貨；傳錯是程式 bug
+  const invalid = fromStatuses.filter((s) => !canChangeTo(s, 'CANCELLED', method));
   if (invalid.length > 0) throw new Error(`不能從 ${invalid.join(', ')} 取消訂單`);
 
   const { count } = await tx.order.updateMany({
-    where: { id: orderId, status: { in: [...fromStatuses] } },
+    where: {
+      id: orderId,
+      status: { in: [...fromStatuses] },
+      // 有給取貨方式時，訂單不是這個取貨方式 → count = 0，回 false
+      ...(method === undefined ? {} : { fulfillmentMethod: method }),
+    },
     data: { status: 'CANCELLED', cancelledAt: now, cancelReason: reason },
   });
   if (count === 0) return false;

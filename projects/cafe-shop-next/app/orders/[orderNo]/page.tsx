@@ -1,4 +1,5 @@
-// 訂單明細頁 /orders/[orderNo]（004 R3、R7、R9、R13；AC-02、AC-07、AC-16、AC-18；plan §3.7）。
+// 訂單明細頁 /orders/[orderNo]（004 R3、R7、R9、R13、R17～R19；AC-02、AC-07、AC-16、AC-18、AC-26、AC-29；plan §3.7、§8.5）。
+// 狀態中文一律用 API 的 statusLabel（自取的 SHIPPED／COMPLETED 是「可取貨」「已取貨」），不在畫面上另外寫。
 // Server Component 直接呼叫 getOrder(user.id, orderNo)（不打自己的 API、不直接用 Prisma，constitution §2）。
 // cacheComponents：params 和 cookies() 都是請求時才知道的資料，在 <Suspense> 裡讀
 // （docs: app/api-reference/file-conventions/dynamic-routes.md、app/guides/authentication-with-cache-components.md）。
@@ -19,7 +20,8 @@ import { orderHref } from '@/components/orders/start-payment';
 import { getSession } from '@/lib/auth';
 import { checkoutOpenAtRequest } from '@/lib/ecpay/checkout-gate';
 import { BizError } from '@/lib/http';
-import { paymentDeadline } from '@/lib/orders/status';
+import { FULFILLMENT_LABELS, PICKUP_INFO } from '@/lib/orders/pickup';
+import { paymentDeadline, pickupHoldUntil } from '@/lib/orders/status';
 import { fromTaipeiLocalIso } from '@/lib/orders/time';
 import { getOrder } from '@/lib/services/orders';
 import { orderNoParam } from '@/lib/validation/orders';
@@ -123,17 +125,53 @@ function Items({ order }: { order: OrderDetail }) {
   );
 }
 
+/**
+ * 收件資料（規格 §5 自取訂單的明細頁、R17～R19、AC-29）。
+ * - 取貨方式：宅配／到店自取。
+ * - 自取：不顯示地址（存的是 ''）和物流單號（明細頁本來就不顯示），顯示取貨資訊（PICKUP_INFO）；
+ *   有 shippedAt 就顯示「可取貨時間」、有 completedAt 就顯示「取貨時間」。
+ *   「可取貨」時另外顯示 `保留到 M/D（星期）`（R18 v2.2、AC-33）：用 shippedAt 算（跟伺服器共用 pickupHoldUntil），
+ *   不跟現在時間比較，過了保留日期照樣顯示；已付款、已取貨、已取消和宅配都不顯示（列表頁也不顯示）。
+ * - 宅配：照舊。
+ */
 function Receiver({ order }: { order: OrderDetail }) {
+  const pickup = order.fulfillmentMethod === 'PICKUP';
   return (
     <section className="flex flex-col gap-2 text-sm">
       <h2 className="text-lg font-semibold">收件資料</h2>
       <dl className="grid grid-cols-[6rem_1fr] gap-y-1">
+        <dt className="text-zinc-500">取貨方式</dt>
+        <dd data-testid="fulfillment-method">{FULFILLMENT_LABELS[order.fulfillmentMethod]}</dd>
+        {pickup && order.shippedAt && (
+          <div data-testid="pickup-ready-at" className="contents">
+            <dt className="text-zinc-500">可取貨時間</dt>
+            <dd>{displayTime(order.shippedAt)}</dd>
+          </div>
+        )}
+        {pickup && order.status === 'SHIPPED' && order.shippedAt && (
+          <>
+            <dt className="text-zinc-500">保留期限</dt>
+            <dd data-testid="pickup-hold-until" className="font-medium">
+              {pickupHoldUntil(fromTaipeiLocalIso(order.shippedAt))}
+            </dd>
+          </>
+        )}
+        {pickup && order.completedAt && (
+          <div data-testid="picked-up-at" className="contents">
+            <dt className="text-zinc-500">取貨時間</dt>
+            <dd>{displayTime(order.completedAt)}</dd>
+          </div>
+        )}
         <dt className="text-zinc-500">收件人</dt>
         <dd>{order.receiverName}</dd>
         <dt className="text-zinc-500">手機</dt>
         <dd>{order.receiverPhone}</dd>
-        <dt className="text-zinc-500">地址</dt>
-        <dd>{order.receiverAddress}</dd>
+        {!pickup && (
+          <>
+            <dt className="text-zinc-500">地址</dt>
+            <dd>{order.receiverAddress}</dd>
+          </>
+        )}
         {order.note && (
           <>
             <dt className="text-zinc-500">備註</dt>
@@ -141,6 +179,13 @@ function Receiver({ order }: { order: OrderDetail }) {
           </>
         )}
       </dl>
+      {pickup && (
+        <ul data-testid="pickup-info" className="flex flex-col gap-1 rounded bg-zinc-50 px-3 py-2 dark:bg-zinc-900">
+          {PICKUP_INFO.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

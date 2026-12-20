@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { ADMIN_MESSAGES as M } from '@/lib/admin/messages';
 import { addDaysToDateKey, taipeiDateKey } from '@/lib/orders/time';
+import { FULFILLMENT_METHODS } from '@/lib/validation/orders';
 
 export const PRODUCT_NAME_MAX = 50;
 export const PRODUCT_DESCRIPTION_MAX = 2000;
@@ -380,11 +381,16 @@ export const shipOrderInput = z.object({ orderNo: adminOrderNo, trackingNo });
 export const updateTrackingNoInput = z.object({ orderNo: adminOrderNo, trackingNo });
 export const completeOrderInput = z.object({ orderNo: adminOrderNo });
 export const cancelOrderInput = z.object({ orderNo: adminOrderNo, reason: cancelReason });
+/** 到店自取的「可以取貨了」「已取貨」（R4a；plan §12.2）：只收訂單編號，不用填任何東西 */
+export const markReadyForPickupInput = z.object({ orderNo: adminOrderNo });
+export const markPickedUpInput = z.object({ orderNo: adminOrderNo });
 
 export type ShipOrderInput = z.output<typeof shipOrderInput>;
 export type UpdateTrackingNoInput = z.output<typeof updateTrackingNoInput>;
 export type CompleteOrderInput = z.output<typeof completeOrderInput>;
 export type CancelOrderInput = z.output<typeof cancelOrderInput>;
+export type MarkReadyForPickupInput = z.output<typeof markReadyForPickupInput>;
+export type MarkPickedUpInput = z.output<typeof markPickedUpInput>;
 
 // ───────────── 向綠界查詢、照查詢結果更新（R9；006 T11；plan §3.4.5、§3.7.2） ─────────────
 // 兩個 action 都**只收付款編號**（隱藏欄位 paymentId）：畫面上的查詢結果不送回來，「照查詢結果更新」由伺服器重新查一次。
@@ -402,7 +408,13 @@ export const ADMIN_PAGE_SIZE = 20;
 
 const ORDER_STATUSES = ['PENDING_PAYMENT', 'PAID', 'SHIPPED', 'COMPLETED', 'CANCELLED'] as const;
 
-export type AdminOrderListQuery = { page: number; status?: (typeof ORDER_STATUSES)[number]; q?: string };
+export type AdminOrderListQuery = {
+  page: number;
+  status?: (typeof ORDER_STATUSES)[number];
+  /** 取貨方式（規格 v3.0 R10、plan §12.3）；沒有 = 全部 */
+  method?: (typeof FULFILLMENT_METHODS)[number];
+  q?: string;
+};
 export type AdminUserListQuery = { page: number; q?: string };
 type RawListParams = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -428,6 +440,8 @@ const listPage = z
 const adminOrderListQuery = z.object({
   page: listPage,
   status: z.enum(ORDER_STATUSES).optional().catch(undefined),
+  // 跟 status 一樣給錯不報錯（AC-46：abc、小寫 pickup、空的 → 不篩選）
+  method: z.enum(FULFILLMENT_METHODS).optional().catch(undefined),
   q: listKeyword,
 });
 
@@ -442,10 +456,18 @@ function pickParams(input: RawListParams, keys: readonly string[]): Record<strin
   return raw;
 }
 
-/** 訂單列表的網址參數：page、status（五種狀態之一，否則不篩選）、q（訂單編號或收件人的一段）；永遠不丟錯誤 */
+/**
+ * 訂單列表的網址參數：page、status（五種狀態之一，否則不篩選）、method（DELIVERY／PICKUP，否則不篩選）、
+ * q（訂單編號或收件人的一段）；永遠不丟錯誤
+ */
 export function parseAdminOrderListQuery(input: RawListParams): AdminOrderListQuery {
-  const { page, status, q } = adminOrderListQuery.parse(pickParams(input, ['page', 'status', 'q']));
-  return { page, ...(status !== undefined && { status }), ...(q !== undefined && { q }) };
+  const { page, status, method, q } = adminOrderListQuery.parse(pickParams(input, ['page', 'status', 'method', 'q']));
+  return {
+    page,
+    ...(status !== undefined && { status }),
+    ...(method !== undefined && { method }),
+    ...(q !== undefined && { q }),
+  };
 }
 
 /** 會員列表的網址參數：page、q（姓名或 Email 的一段）；永遠不丟錯誤 */

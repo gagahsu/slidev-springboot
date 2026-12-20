@@ -111,6 +111,12 @@ test('AC-15 訪客看購物車頁：金額下方顯示估算提示', async ({ pa
   await expect(page.getByTestId('free-shipping-gap')).toHaveText('再買 NT$ 550 就免運');
 });
 
+test('003 AC-21 訪客購物車有 1 項商品 → 顯示到店自取的提示', async ({ page }) => {
+  await openGuestCart(page, [YIRG]);
+  await expect(page.getByTestId('cart-line')).toHaveCount(1);
+  await expect(page.getByText('到店自取不用運費', { exact: true })).toBeVisible();
+});
+
 // ---- T9：明細頁加入購物車 ----
 
 async function withDb<T>(fn: (db: Client) => Promise<T>): Promise<T> {

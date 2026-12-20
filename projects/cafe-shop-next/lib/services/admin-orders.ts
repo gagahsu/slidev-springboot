@@ -1,4 +1,4 @@
-// 後台的訂單（規格 006 R4、R5；plan §3.4）。Server Action（app/admin/_actions/orders.ts）和後台頁面呼叫這裡（constitution §2）。
+// 後台的訂單（規格 006 R4、R4a、R5；plan §3.4、§12.2）。Server Action（app/admin/_actions/orders.ts）和後台頁面呼叫這裡（constitution §2）。
 // - 輸入已經過 lib/validation/admin.ts（訂單編號格式、物流單號、取消原因的上限）。
 // - 出貨、改物流單號、完成：「狀態還是 X 才改」的條件式更新（plan §3.4.1、§3.4.2）。兩個管理員同時按、跟取消或付款通知同時，
 //   只有一方改得到；count = 0 時重新讀：找不到 → 404，狀態不對 → 409。不先查再改。
@@ -13,9 +13,9 @@ import { prisma } from '@/lib/db';
 import { ADMIN_MESSAGES as M } from '@/lib/admin/messages';
 import { paymentWarnings } from '@/lib/ecpay/warnings';
 import { Prisma } from '@/lib/generated/prisma/client';
-import type { OrderStatus, PaymentStatus } from '@/lib/generated/prisma/enums';
+import type { FulfillmentMethod, OrderStatus, PaymentStatus } from '@/lib/generated/prisma/enums';
 import { BizError } from '@/lib/http';
-import { canChangeTo, STATUS_LABELS } from '@/lib/orders/status';
+import { canChangeTo, STATUS_LABELS, statusLabel } from '@/lib/orders/status';
 import { toTaipeiLocalIso, toTaipeiLocalIsoOrNull } from '@/lib/orders/time';
 import { cancelOrderTx } from '@/lib/services/orders';
 import { QUERY_MESSAGES } from '@/lib/ecpay/messages';
@@ -26,6 +26,8 @@ import {
   type AdminOrderListQuery,
   type CancelOrderInput,
   type CompleteOrderInput,
+  type MarkPickedUpInput,
+  type MarkReadyForPickupInput,
   type PaymentQueryInput,
   type ShipOrderInput,
   type UpdateTrackingNoInput,
@@ -33,12 +35,23 @@ import {
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
-/** 管理員可以從這兩個狀態取消（R5：004 狀態圖的兩個「→ CANCELLED」箭頭） */
-const ADMIN_CANCELLABLE: readonly OrderStatus[] = ['PENDING_PAYMENT', 'PAID'];
+/**
+ * 管理員可以從哪些狀態取消（R5：004 狀態圖的「→ CANCELLED」箭頭）。
+ * 宅配：待付款、已付款；到店自取多「可取貨」（SHIPPED，v3.0、plan §12.2）。
+ */
+const ADMIN_CANCELLABLE: Readonly<Record<FulfillmentMethod, readonly OrderStatus[]>> = {
+  DELIVERY: ['PENDING_PAYMENT', 'PAID'],
+  PICKUP: ['PENDING_PAYMENT', 'PAID', 'SHIPPED'],
+};
+const CANCEL_NOT_ALLOWED: Readonly<Record<FulfillmentMethod, string>> = {
+  DELIVERY: M.cancelNotAllowed,
+  PICKUP: M.cancelNotAllowedPickup,
+};
 
 const adminOrderSelect = {
   orderNo: true,
   status: true,
+  fulfillmentMethod: true,
   itemsAmount: true,
   shippingFee: true,
   totalAmount: true,
@@ -89,7 +102,8 @@ function toAdminOrderDetail(row: AdminOrderRow): AdminOrderDetail {
   return {
     orderNo: row.orderNo,
     status: row.status,
-    statusLabel: STATUS_LABELS[row.status],
+    // 自取的 SHIPPED／COMPLETED 是「可取貨」「已取貨」（R4a、AC-39、AC-42；004 的 statusLabel）
+    statusLabel: statusLabel(row.status, row.fulfillmentMethod),
     itemsAmount: row.itemsAmount,
     shippingFee: row.shippingFee,
     totalAmount: row.totalAmount,
@@ -132,63 +146,104 @@ export function getAdminOrder(orderNo: string): Promise<AdminOrderDetail> {
   return readAdminOrder(prisma, orderNo);
 }
 
+/** 條件式更新改到 0 筆時要用的訊息：這個操作只給哪一種取貨方式、取貨方式不對／狀態不對各回哪一句 */
+type FailRule = { method: FulfillmentMethod; wrongMethod: string; wrongStatus: string };
+
 /**
- * 條件式更新改到 0 筆時決定回哪一句（資料已經沒有被改）：訂單不存在 → 404；否則狀態不對 → 409 conflictMessage。
+ * 條件式更新改到 0 筆時決定回哪一句（資料已經沒有被改；plan §12.2）：
+ * 訂單不存在 → 404；取貨方式不對 → 409 wrongMethod；否則狀態不對 → 409 wrongStatus（規格 v3.1 R4a 的檢查順序）。
+ * 取貨方式下單後不會變（004 R15），所以這裡讀到的一定準；狀態可能又變了，但反正是「狀態不對」那句。
  */
-async function failUnchanged(orderNo: string, conflictMessage: string): Promise<never> {
-  const exists = await prisma.order.findUnique({ where: { orderNo }, select: { id: true } });
-  if (!exists) throw new BizError(404, M.orderNotFound);
-  throw new BizError(409, conflictMessage);
+async function failUnchanged(orderNo: string, rule: FailRule): Promise<never> {
+  const row = await prisma.order.findUnique({ where: { orderNo }, select: { fulfillmentMethod: true } });
+  if (!row) throw new BizError(404, M.orderNotFound);
+  if (row.fulfillmentMethod !== rule.method) throw new BizError(409, rule.wrongMethod);
+  throw new BizError(409, rule.wrongStatus);
 }
 
-/** 出貨（R4、AC-03、AC-04、AC-20）：PAID → SHIPPED，記物流單號與出貨時間 */
+/** 出貨（R4、AC-03、AC-04、AC-20；R4a AC-43）：宅配 PAID → SHIPPED，記物流單號與出貨時間 */
 export async function shipOrder(input: ShipOrderInput): Promise<AdminOrderDetail> {
-  if (!canChangeTo('PAID', 'SHIPPED')) throw new Error('狀態圖不允許 PAID → SHIPPED');
+  if (!canChangeTo('PAID', 'SHIPPED', 'DELIVERY')) throw new Error('狀態圖不允許 PAID → SHIPPED');
   const { count } = await prisma.order.updateMany({
-    where: { orderNo: input.orderNo, status: 'PAID' },
+    where: { orderNo: input.orderNo, status: 'PAID', fulfillmentMethod: 'DELIVERY' },
     data: { status: 'SHIPPED', trackingNo: input.trackingNo, shippedAt: new Date() },
   });
-  if (count === 0) await failUnchanged(input.orderNo, M.shipNotPaid);
+  if (count === 0) {
+    await failUnchanged(input.orderNo, { method: 'DELIVERY', wrongMethod: M.shipIsPickup, wrongStatus: M.shipNotPaid });
+  }
   return readAdminOrder(prisma, input.orderNo);
 }
 
-/** 修改物流單號（R4 v2.0、AC-31）：只有 SHIPPED（還沒完成）；記最後修改時間，出貨時間不變 */
+/** 修改物流單號（R4 v2.0、AC-31；R4a AC-43）：只有宅配 SHIPPED（還沒完成）；記最後修改時間，出貨時間不變 */
 export async function updateTrackingNo(input: UpdateTrackingNoInput): Promise<AdminOrderDetail> {
   const { count } = await prisma.order.updateMany({
-    where: { orderNo: input.orderNo, status: 'SHIPPED' },
+    where: { orderNo: input.orderNo, status: 'SHIPPED', fulfillmentMethod: 'DELIVERY' },
     data: { trackingNo: input.trackingNo, trackingNoUpdatedAt: new Date() },
   });
-  if (count === 0) await failUnchanged(input.orderNo, M.trackingNotShipped);
+  if (count === 0) {
+    await failUnchanged(input.orderNo, { method: 'DELIVERY', wrongMethod: M.trackingIsPickup, wrongStatus: M.trackingNotShipped });
+  }
   return readAdminOrder(prisma, input.orderNo);
 }
 
-/** 完成（R4、AC-16）：SHIPPED → COMPLETED，記完成時間 */
+/** 完成（R4、AC-16；R4a v3.1 AC-50）：宅配 SHIPPED → COMPLETED，記完成時間 */
 export async function completeOrder(input: CompleteOrderInput): Promise<AdminOrderDetail> {
-  if (!canChangeTo('SHIPPED', 'COMPLETED')) throw new Error('狀態圖不允許 SHIPPED → COMPLETED');
+  if (!canChangeTo('SHIPPED', 'COMPLETED', 'DELIVERY')) throw new Error('狀態圖不允許 SHIPPED → COMPLETED');
   const { count } = await prisma.order.updateMany({
-    where: { orderNo: input.orderNo, status: 'SHIPPED' },
+    where: { orderNo: input.orderNo, status: 'SHIPPED', fulfillmentMethod: 'DELIVERY' },
     data: { status: 'COMPLETED', completedAt: new Date() },
   });
-  if (count === 0) await failUnchanged(input.orderNo, M.completeNotShipped);
+  if (count === 0) {
+    await failUnchanged(input.orderNo, { method: 'DELIVERY', wrongMethod: M.completeIsPickup, wrongStatus: M.completeNotShipped });
+  }
+  return readAdminOrder(prisma, input.orderNo);
+}
+
+/** 可以取貨了（R4a、AC-39、AC-40）：自取 PAID → SHIPPED，記可取貨時間（shippedAt）；不寫物流單號 */
+export async function markReadyForPickup(input: MarkReadyForPickupInput): Promise<AdminOrderDetail> {
+  if (!canChangeTo('PAID', 'SHIPPED', 'PICKUP')) throw new Error('狀態圖不允許 PAID → SHIPPED');
+  const { count } = await prisma.order.updateMany({
+    where: { orderNo: input.orderNo, status: 'PAID', fulfillmentMethod: 'PICKUP' },
+    data: { status: 'SHIPPED', shippedAt: new Date() },
+  });
+  if (count === 0) {
+    await failUnchanged(input.orderNo, { method: 'PICKUP', wrongMethod: M.readyNotPickup, wrongStatus: M.readyNotPaid });
+  }
+  return readAdminOrder(prisma, input.orderNo);
+}
+
+/** 已取貨（R4a、AC-42、AC-50）：自取 SHIPPED → COMPLETED，記取貨時間（completedAt） */
+export async function markPickedUp(input: MarkPickedUpInput): Promise<AdminOrderDetail> {
+  if (!canChangeTo('SHIPPED', 'COMPLETED', 'PICKUP')) throw new Error('狀態圖不允許 SHIPPED → COMPLETED');
+  const { count } = await prisma.order.updateMany({
+    where: { orderNo: input.orderNo, status: 'SHIPPED', fulfillmentMethod: 'PICKUP' },
+    data: { status: 'COMPLETED', completedAt: new Date() },
+  });
+  if (count === 0) {
+    await failUnchanged(input.orderNo, { method: 'PICKUP', wrongMethod: M.pickedUpNotPickup, wrongStatus: M.pickedUpNotReady });
+  }
   return readAdminOrder(prisma, input.orderNo);
 }
 
 /**
- * 管理員取消（R5、AC-05、AC-18、AC-19；plan §3.4.3）。
+ * 管理員取消（R5、AC-05、AC-18、AC-19、AC-44、AC-45；plan §3.4.3、§12.2）。
  * 先鎖訂單列：付款通知、逾時排程、另一個管理員同時改的話在這裡排隊，鎖到之後看到的狀態就是取消那一刻的狀態。
- * 已付款的原因加「（已付款，我們會盡快退款給您）」（客人看得到）。
+ * 可以取消的狀態、不能取消時的訊息依取貨方式（取貨方式下單後不會變，004 R15）。
+ * 已付款的（PAID，或可取貨的自取訂單）原因加「（已付款，我們會盡快退款給您）」（客人看得到）。
  */
 export async function cancelByAdmin(input: CancelOrderInput): Promise<AdminOrderDetail> {
   return prisma.$transaction(async (tx) => {
-    const [locked] = await tx.$queryRaw<{ id: number; status: OrderStatus }[]>`
-      SELECT id, status FROM orders WHERE order_no = ${input.orderNo} FOR UPDATE`;
+    const [locked] = await tx.$queryRaw<{ id: number; status: OrderStatus; fulfillment_method: FulfillmentMethod }[]>`
+      SELECT id, status, fulfillment_method FROM orders WHERE order_no = ${input.orderNo} FOR UPDATE`;
     if (!locked) throw new BizError(404, M.orderNotFound);
-    if (!ADMIN_CANCELLABLE.includes(locked.status)) throw new BizError(409, M.cancelNotAllowed);
+    const method = locked.fulfillment_method;
+    if (!ADMIN_CANCELLABLE[method].includes(locked.status)) throw new BizError(409, CANCEL_NOT_ALLOWED[method]);
 
-    const reason = locked.status === 'PAID' ? `${input.reason}${M.paidCancelSuffix}` : input.reason;
+    const paid = locked.status === 'PAID' || (method === 'PICKUP' && locked.status === 'SHIPPED');
+    const reason = paid ? `${input.reason}${M.paidCancelSuffix}` : input.reason;
     // 訂單列已經鎖住，狀態不會再變；count = 0 只會是程式寫錯，照樣回 409，不會改到資料
-    const cancelled = await cancelOrderTx(tx, locked.id, [locked.status], reason);
-    if (!cancelled) throw new BizError(409, M.cancelNotAllowed);
+    const cancelled = await cancelOrderTx(tx, locked.id, [locked.status], reason, new Date(), method);
+    if (!cancelled) throw new BizError(409, CANCEL_NOT_ALLOWED[method]);
 
     return readAdminOrder(tx, input.orderNo);
   });

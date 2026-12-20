@@ -281,3 +281,28 @@ describe('列表的搜尋字（規格 v2.2 R10、AC-35）', () => {
     expect(parseAdminUserListQuery({ q: '   ' }).q).toBeUndefined();
   });
 });
+
+describe('訂單列表的取貨方式篩選（規格 v3.0 R10、AC-46；006 T19）', () => {
+  it('AC-46 method=PICKUP、DELIVERY 照用', () => {
+    expect(parseAdminOrderListQuery({ method: 'PICKUP' })).toEqual({ page: 0, method: 'PICKUP' });
+    expect(parseAdminOrderListQuery({ method: 'DELIVERY' })).toEqual({ page: 0, method: 'DELIVERY' });
+    expect(parseAdminOrderListQuery(new URLSearchParams('method=PICKUP')).method).toBe('PICKUP');
+  });
+
+  it('AC-46 abc、小寫 pickup、空的、沒給 → 不報錯、不篩選', () => {
+    for (const method of ['abc', 'pickup', '', undefined]) {
+      expect(parseAdminOrderListQuery({ method })).toEqual({ page: 0 });
+    }
+    expect(parseAdminOrderListQuery(new URLSearchParams('method=abc'))).toEqual({ page: 0 });
+  });
+
+  it('AC-46 可以跟狀態篩選、搜尋、頁碼一起用；陣列取第一個', () => {
+    expect(parseAdminOrderListQuery({ page: '1', status: 'SHIPPED', method: 'PICKUP', q: '王' })).toEqual({
+      page: 1,
+      status: 'SHIPPED',
+      method: 'PICKUP',
+      q: '王',
+    });
+    expect(parseAdminOrderListQuery({ method: ['PICKUP', 'DELIVERY'] }).method).toBe('PICKUP');
+  });
+});

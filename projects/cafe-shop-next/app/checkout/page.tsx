@@ -4,6 +4,8 @@
 // - 購物車：呼叫 getCart(user.id)（資料庫的購物車，跟購物車頁同一份），顯示頁面當下的價格；
 //   下單用按下「前往付款」那一刻的價格（R2），不另外比對。
 // - 收件資料：姓名、手機帶入會員資料（getCheckoutProfile，只回姓名、手機），地址空白（R12、AC-17）。
+// - 取貨方式（v2.2 R12、AC-28）：選項、小計／運費／總額都在 CheckoutForm（金額跟著取貨方式變）；
+//   這裡傳購物車照 003 R5 算好的宅配金額，自取的金額由 CheckoutForm 用 totalsFor 換算。
 // - 沒登入：轉到登入頁，登入後回到這裡（001 R11 的 next）。
 // - 結帳開關（005 R15、004 R14；005 plan §3.6）：還沒確定接上綠界正式環境的正式網站只顯示「線上購物即將開放」。
 //   checkoutOpenAtRequest() 先 await connection() 才讀環境變數，在 <Suspense> 裡、不會在 build 時固定。
@@ -63,8 +65,12 @@ async function CheckoutContent() {
     <div className="flex flex-col gap-8">
       <CartSummary cart={cart} />
       <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">收件資料</h2>
-        <CheckoutForm defaultName={profile.name} defaultPhone={profile.phone ?? ''} />
+        <h2 className="text-lg font-semibold">取貨方式與收件資料</h2>
+        <CheckoutForm
+          defaultName={profile.name}
+          defaultPhone={profile.phone ?? ''}
+          deliveryTotals={{ itemsAmount: cart.itemsAmount, shippingFee: cart.shippingFee, totalAmount: cart.totalAmount }}
+        />
       </section>
     </div>
   );
@@ -89,14 +95,6 @@ function CartSummary({ cart }: { cart: Cart }) {
           );
         })}
       </ul>
-      <dl className="ml-auto grid w-full max-w-xs grid-cols-2 gap-y-1 text-sm">
-        <dt>小計</dt>
-        <dd className="text-right">{money(cart.itemsAmount)}</dd>
-        <dt>運費</dt>
-        <dd className="text-right">{money(cart.shippingFee)}</dd>
-        <dt className="font-semibold">總額</dt>
-        <dd className="text-right font-semibold">{money(cart.totalAmount)}</dd>
-      </dl>
       {blocked && (
         <p role="note" className="text-sm text-amber-700 dark:text-amber-400">
           購物車裡有不能購買的商品，請先
