@@ -238,3 +238,19 @@ describe('網址的訂單編號（orderNoParam）', () => {
     expect(firstError(orderNoParam, 123)).toBe('找不到這張訂單');
   });
 });
+
+// 004 T23（T22 #1，security-checklist S12）：錯誤裡不帶整份請求內容（姓名、手機、地址），以後有人把 ZodError 寫進 log 也不會洩漏。
+// Zod 4 預設不在 issue 留 input；用 reportInput: true（有人為了除錯打開時的樣子）才看得到 forward() 放進去的內容。
+describe('checkoutBody 的錯誤不帶請求內容', () => {
+  it.each([
+    ['宅配', { receiverName: '', receiverPhone: '0912345678', receiverAddress: '台北市大安區復興南路一段 1 號' }],
+    ['自取', { fulfillmentMethod: 'PICKUP', receiverName: '', receiverPhone: '0912345678', receiverAddress: '台北市大安區復興南路一段 1 號' }],
+  ])('T23 %s：姓名沒填 → 訊息照舊，issues 裡沒有手機和地址', (_label, body) => {
+    const r = checkoutBody.safeParse(body, { reportInput: true });
+    expect(r.success).toBe(false);
+    const issues = JSON.stringify(r.error!.issues);
+    expect(r.error!.issues[0]?.message).toBe('請填寫收件人姓名');
+    expect(issues).not.toContain('0912345678');
+    expect(issues).not.toContain('復興南路');
+  });
+});

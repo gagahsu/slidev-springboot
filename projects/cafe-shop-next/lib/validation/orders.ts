@@ -86,23 +86,27 @@ const pickupRequest = checkoutRequest.extend({
     .transform((): string => ''),
 });
 
-/** 把內層 schema 的錯誤照順序搬到外層（handle() 只取 issues[0]） */
-function forward(ctx: z.RefinementCtx, error: z.ZodError, input: unknown) {
+/**
+ * 把內層 schema 的錯誤照順序搬到外層（handle() 只取 issues[0]）。
+ * input 用內層 issue 自己的（那一個欄位的值），不放整份請求：以後有人打開 reportInput 或把 ZodError 寫進 log，
+ * 也不會帶出姓名、手機、地址（004 T23，security-checklist S12）。
+ */
+function forward(ctx: z.RefinementCtx, error: z.ZodError) {
   for (const issue of error.issues) {
-    ctx.issues.push({ code: 'custom', message: issue.message, path: issue.path, input });
+    ctx.issues.push({ code: 'custom', message: issue.message, path: issue.path, input: issue.input });
   }
 }
 
 export const checkoutBody = z.unknown().transform((body, ctx) => {
   const head = fulfillmentMethodOnly.safeParse(body);
   if (!head.success) {
-    forward(ctx, head.error, body);
+    forward(ctx, head.error);
     return z.NEVER;
   }
   const fulfillmentMethod = head.data.fulfillmentMethod;
   const fields = (fulfillmentMethod === 'PICKUP' ? pickupRequest : checkoutRequest).safeParse(body);
   if (!fields.success) {
-    forward(ctx, fields.error, body);
+    forward(ctx, fields.error);
     return z.NEVER;
   }
   return { fulfillmentMethod, ...fields.data };

@@ -239,3 +239,5 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - 006 T24（20a5ee3）：畫面和 tests/e2e/admin-pickup.spec.ts 寫好，build 過；這個環境沒有瀏覽器，e2e 沒跑，T24 還沒打勾。
 - 004 T22（8232581）：子代理只讀審查，7 點都通過，沒有高、中；低 1 項列成 004 T23。
 - 這三項都沒有 AI 執行紀錄，不能當投影片的實錄。
+- 004 T23（bb93008，手動）：照任務寫的測試一開始直接綠燈，因為 Zod 4 預設不在 issue 留 input；改用 reportInput: true 看到 2 個紅燈，forward() 改成用內層 issue 自己的 input。npm test 561、test:db 580 通過。
+- ch15 Part 4（4 頁）只引用 rd015a-1、rd015d-2、rd015d-3、rd015e-2、rd015g-4、rd015b-4 的原文；手動做的三項只寫「沒有實錄」。
