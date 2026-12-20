@@ -164,7 +164,7 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 
 
 ## 2026-12-16 交接對話的執行紀錄（2026-12-18 從對話紀錄補回）
-- 這一段的 cafe-shop commit（8788aef 005 決定、005 T18–T23 實作、006 T3 驗收）和 rd005d／rd005e／rd006b 原始輸出只留在那個對話的容器裡，沒有打包回 repo，已遺失。下面的紀錄是當時寫進 facts-a.md 的內容，從對話紀錄原文補回；程式要照 `.handoff/replay-2026-12-16.md` 重跑。
+- 這一段的 cafe-shop commit（8788aef 005 決定、005 T18–T23 實作、006 T3 驗收）和 rd005d／rd005e／rd006b 原始輸出只留在那個對話的容器裡，沒有打包回 repo，已遺失。下面的紀錄是當時寫進 facts-a.md 的內容，從對話紀錄原文補回；程式要照 `.handoff/replay-2026-12-16.md` 重跑（`.handoff/` 已在 2026-12-20 收尾時刪除，檔案留在 git 歷史，例如 commit `95caa35`）。
 - rd006c（006 T4 起的 loop）跑到一半撞 5 小時上限，沒有任何結果留下。
 
 ## 005 T18–T23 的決定（rd005d，新對話，2026-12-15）
@@ -196,7 +196,7 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - 006 T9 5b0d87c（訂單列表、明細付款紀錄與警告、會員列表；20 個測試）。T10 135f18a（報表、營運摘要；13 個測試，突變 `paid_at < end` 改 `<=` → 2 失敗）。npm test 484、test:db 479、build 過。
 - 待決定（子代理列出，寫在 006 驗收紀錄）：會員列表含不含 ADMIN（R10 沒寫）；報表頁區間錯誤要不要回 HTTP 400（現在頁面 200＋訊息）；首頁 h1 維持「後台」（001 e2e 依賴）。
 - 006 T11 01088da（向綠界查詢、照查詢結果更新；20 個測試，假 fetch。突變：拿掉「已經是 PAID」檢查 → AC-09「expected [ …(2) ] to have a length of 1 but got 2」；拿掉 005 applyPaymentResult 的 status 條件 → 「第 1 輪: expected [ 200, 200 ] to deeply equal [ 200, 409 ]」）。npm test 486、test:db 499、build 過。
-- 驗收交接：`.handoff/ACCEPTANCE-2026-12-18.md`。
+- 驗收交接：`.handoff/ACCEPTANCE-2026-12-18.md`（已刪除，見 git 歷史 `95caa35`）。
 
 ### 2026-12-18 規格 006 v2.1（三個小決定，手動，沒有 claude -p）
 - Samson 回「依照常見的網站設計去實作」。定案：會員列表只列 USER；向綠界查詢失敗回 502（原本 200 加 kind: 'error'）；報表日期錯誤維持頁面顯示、網頁回 200。
@@ -237,6 +237,7 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 - Claude Code 對話撞用量上限，Samson 選「在這裡開任務」接手剩下三項。
 - 006 T23（ae546fe）：先寫測試看到 5 個紅燈，報表、摘要的 3 個直接綠，用暫時改壞 SQL 確認抓得到；改完 npm test 559、test:db 580 通過。
 - 006 T24（20a5ee3）：畫面和 tests/e2e/admin-pickup.spec.ts 寫好，build 過；這個環境沒有瀏覽器，e2e 沒跑，T24 還沒打勾。
+  - 驗收（2026-12-20，下一個 Claude Code 對話，手動，d1d346f）：還原後完整 e2e **75 個全過**（72 + admin-pickup 3 個）；畫面三個檔換回 T24 之前的版本 → admin-pickup 3 個都失敗（AC-47、AC-46 找不到元素，smoke 等不到「可以取貨了」逾時），換回來全綠。T24 打勾。
 - 004 T22（8232581）：子代理只讀審查，7 點都通過，沒有高、中；低 1 項列成 004 T23。
 - 這三項都沒有 AI 執行紀錄，不能當投影片的實錄。
 - 004 T23（bb93008，手動）：照任務寫的測試一開始直接綠燈，因為 Zod 4 預設不在 issue 留 input；改用 reportInput: true 看到 2 個紅燈，forward() 改成用內層 issue 自己的 input。npm test 561、test:db 580 通過。
