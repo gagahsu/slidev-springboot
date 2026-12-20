@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 轉角咖啡線上商店 API
-  version: 1.6.1
+  version: 1.7.1
   description: |
     畫面與 API 共同的契約。改這份檔案要寫原因（specs/README.md）。
     除了綠界的兩個回呼網址，所有回應都包在 AppResponse：{ code, message, data }，code 同時也是 HTTP 狀態碼。
@@ -13,6 +13,8 @@ info:
     1.5.0（2026-12-15，004-orders v1.2、005-ecpay v1.2）：新增 GET /api/cron/expire-orders（Vercel Cron 每分鐘呼叫，用 CRON_SECRET 驗證，tag cron）；CheckoutRequest 補收件資料的檢查說明；statusLabel 列出五個中文；建立付款表單的 409 補「下單超過 30 分鐘」。
     1.6.0（2026-12-15，005-ecpay v1.3、004-orders v1.4、006-admin v1.3）：建立付款表單補 404（不是自己的訂單）和 409 的三句訊息；POST /api/orders 與建立付款表單補 503「線上購物即將開放」（接綠界測試環境的正式網站不開放結帳，004 R14、005 R15）；付款通知補各種 0|… 回應與 500；OrderDetail 加 lastPaymentStatus（客人看得到最新一筆付款的狀態，005 R11）。
     1.6.1（2026-12-15，005-ecpay v1.4、004-orders v1.5；005 tasks T19）：503 CheckoutClosed 的描述改成跟 005 R15 新的說法一致（正式網站只有確定接上綠界正式環境才開放結帳）；只改描述，schema 不變。
+    1.7.0（2026-12-20，004-orders v2.0、003-cart v1.5）：到店自取，只新增、不改既有欄位的型別。新增 FulfillmentMethod（DELIVERY／PICKUP）；CheckoutRequest 加選填的 fulfillmentMethod（沒帶就是 DELIVERY），receiverAddress 改成只有宅配才必填；OrderSummary、OrderDetail 加 fulfillmentMethod；statusLabel 加「可取貨」「已取貨」（自取的 SHIPPED、COMPLETED）；receiverAddress 型別不變，自取是空字串；Cart.shippingFee 只改說明（是宅配的運費）。
+    1.7.1（2026-12-20，004-orders v2.1）：CheckoutRequest 的 receiverAddress 只改描述：到店自取時有送就要是字串（不是字串回 400「資料格式不正確」），內容不檢查；schema 不變。
     這份契約涵蓋 001-auth、002-products、003-cart、004-orders、005-ecpay；後台（006-admin）用 Server Actions，不在這份契約，見 specs/006-admin/plan.md。
 servers:
   - url: http://localhost:3000
@@ -201,7 +203,7 @@ paths:
   /api/orders:
     post:
       tags: [orders]
-      summary: 用購物車建立訂單（004-orders）；請求只有收件資料
+      summary: 用購物車建立訂單（004-orders）；請求只有取貨方式與收件資料
       requestBody:
         required: true
         content:
@@ -580,7 +582,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/CartItem' }
         itemsAmount: { type: integer, description: 只加總 available 是 true 的行（003-cart R11） }
-        shippingFee: { type: integer, enum: [0, 80] }
+        shippingFee: { type: integer, enum: [0, 80], description: 宅配的運費（003-cart R5）；購物車不知道取貨方式，一律照宅配算。到店自取不收運費，下單時才算（004-orders R2） }
         totalAmount: { type: integer }
         freeShippingGap: { type: integer, description: 再買多少元免運；已免運是 0 }
       example:
@@ -593,24 +595,41 @@ components:
 
     CheckoutRequest:
       type: object
-      required: [receiverName, receiverPhone, receiverAddress]
+      required: [receiverName, receiverPhone]
       additionalProperties: false
-      description: 伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1）
+      description: |
+        伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1）。
+        先檢查 fulfillmentMethod，再照姓名、手機、地址、備註的順序，一次只回第一個錯誤。
+        receiverAddress：fulfillmentMethod 是 DELIVERY 或沒帶時必填（1～200 字）；PICKUP 時不用填，有送的話只要是字串就好（空白、長度、NUL 字元都不檢查），不儲存（訂單的地址是空字串）；PICKUP 時送了不是字串的值（數字、null、物件）→ 400「資料格式不正確」（1.7.1）。
       properties:
+        fulfillmentMethod:
+          $ref: '#/components/schemas/FulfillmentMethod'
+          description: 選填，沒帶就是 DELIVERY（1.7.0；004-orders R15）。有帶但不是 DELIVERY、PICKUP（含 null、小寫）→ 400「資料格式不正確」
         receiverName: { type: string, maxLength: 20, description: 去掉前後空白後 1～20 字 }
         receiverPhone: { type: string, pattern: '^09\d{8}$', description: 去掉前後空白後檢查 }
-        receiverAddress: { type: string, maxLength: 200, description: 去掉前後空白後 1～200 字 }
+        receiverAddress: { type: string, description: 宅配時去掉前後空白後 1～200 字；到店自取時只檢查是不是字串，內容忽略 }
         note: { type: [string, 'null'], maxLength: 200, description: 選填；去掉空白後是空字串就存 null }
+      if:
+        required: [fulfillmentMethod]
+        properties: { fulfillmentMethod: { const: PICKUP } }
+      else:
+        required: [receiverAddress]
+        properties: { receiverAddress: { maxLength: 200 } }
+    FulfillmentMethod:
+      type: string
+      enum: [DELIVERY, PICKUP]
+      description: 取貨方式（1.7.0；004-orders R15）：DELIVERY 宅配、PICKUP 到店自取
     OrderStatus:
       type: string
       enum: [PENDING_PAYMENT, PAID, SHIPPED, COMPLETED, CANCELLED]
     OrderSummary:
       type: object
-      required: [orderNo, status, statusLabel, totalAmount, itemCount, receiverName, createdAt]
+      required: [orderNo, status, statusLabel, totalAmount, itemCount, receiverName, createdAt, fulfillmentMethod]
       properties:
         orderNo: { type: string, example: CS261214004217 }
         status: { $ref: '#/components/schemas/OrderStatus' }
-        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消], description: 004-orders §4 }
+        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消, 可取貨, 已取貨], description: 004-orders §4；到店自取的 SHIPPED 是「可取貨」、COMPLETED 是「已取貨」（1.7.0） }
+        fulfillmentMethod: { $ref: '#/components/schemas/FulfillmentMethod' }
         totalAmount: { type: integer }
         itemCount: { type: integer, description: 件數 = 所有明細的數量加總（004-orders R11） }
         receiverName: { type: string }
@@ -628,23 +647,24 @@ components:
         subtotal: { type: integer }
     OrderDetail:
       type: object
-      required: [orderNo, status, statusLabel, itemsAmount, shippingFee, totalAmount, receiverName, receiverPhone, receiverAddress, createdAt, items, lastPaymentStatus]
+      required: [orderNo, status, statusLabel, itemsAmount, shippingFee, totalAmount, receiverName, receiverPhone, receiverAddress, createdAt, items, lastPaymentStatus, fulfillmentMethod]
       properties:
         orderNo: { type: string }
         status: { $ref: '#/components/schemas/OrderStatus' }
-        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消], description: 004-orders §4 }
+        statusLabel: { type: string, enum: [待付款, 已付款, 已出貨, 已完成, 已取消, 可取貨, 已取貨], description: 004-orders §4；到店自取的 SHIPPED 是「可取貨」、COMPLETED 是「已取貨」（1.7.0） }
+        fulfillmentMethod: { $ref: '#/components/schemas/FulfillmentMethod' }
         itemsAmount: { type: integer }
-        shippingFee: { type: integer }
+        shippingFee: { type: integer, description: 宅配照 003-cart R5；到店自取一律 0（004-orders R2） }
         totalAmount: { type: integer }
         receiverName: { type: string }
         receiverPhone: { type: string }
-        receiverAddress: { type: string }
+        receiverAddress: { type: string, description: 到店自取是空字串（1.7.0） }
         note: { type: [string, 'null'] }
-        trackingNo: { type: [string, 'null'] }
+        trackingNo: { type: [string, 'null'], description: 到店自取一律 null }
         createdAt: { type: string }
         paidAt: { type: [string, 'null'] }
-        shippedAt: { type: [string, 'null'] }
-        completedAt: { type: [string, 'null'] }
+        shippedAt: { type: [string, 'null'], description: 宅配是出貨時間；到店自取是店裡按「可以取貨了」的時間（ADR-003） }
+        completedAt: { type: [string, 'null'], description: 宅配是完成時間；到店自取是取貨時間（ADR-003） }
         cancelledAt: { type: [string, 'null'] }
         cancelReason: { type: [string, 'null'] }
         items:

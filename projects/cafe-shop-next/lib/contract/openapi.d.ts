@@ -433,7 +433,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** 用購物車建立訂單（004-orders）；請求只有收件資料 */
+        /** 用購物車建立訂單（004-orders）；請求只有取貨方式與收件資料 */
         post: {
             parameters: {
                 query?: never;
@@ -930,23 +930,37 @@ export interface components {
             items: components["schemas"]["CartItem"][];
             /** @description 只加總 available 是 true 的行（003-cart R11） */
             itemsAmount: number;
-            /** @enum {integer} */
+            /**
+             * @description 宅配的運費（003-cart R5）；購物車不知道取貨方式，一律照宅配算。到店自取不收運費，下單時才算（004-orders R2）
+             * @enum {integer}
+             */
             shippingFee: 0 | 80;
             totalAmount: number;
             /** @description 再買多少元免運；已免運是 0 */
             freeShippingGap: number;
         };
-        /** @description 伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1） */
+        /**
+         * @description 伺服器的檢查以 004-orders 的收件資料與錯誤訊息表為準；去掉前後空白後檢查與儲存；長度以「字」計算（一個中文字、一個 emoji 都算 1）。
+         *     先檢查 fulfillmentMethod，再照姓名、手機、地址、備註的順序，一次只回第一個錯誤。
+         *     receiverAddress：fulfillmentMethod 是 DELIVERY 或沒帶時必填（1～200 字）；PICKUP 時不用填，有送的話只要是字串就好（空白、長度、NUL 字元都不檢查），不儲存（訂單的地址是空字串）；PICKUP 時送了不是字串的值（數字、null、物件）→ 400「資料格式不正確」（1.7.1）。
+         */
         CheckoutRequest: {
+            /** @description 選填，沒帶就是 DELIVERY（1.7.0；004-orders R15）。有帶但不是 DELIVERY、PICKUP（含 null、小寫）→ 400「資料格式不正確」 */
+            fulfillmentMethod?: components["schemas"]["FulfillmentMethod"];
             /** @description 去掉前後空白後 1～20 字 */
             receiverName: string;
             /** @description 去掉前後空白後檢查 */
             receiverPhone: string;
-            /** @description 去掉前後空白後 1～200 字 */
-            receiverAddress: string;
+            /** @description 宅配時去掉前後空白後 1～200 字；到店自取時只檢查是不是字串，內容忽略 */
+            receiverAddress?: string;
             /** @description 選填；去掉空白後是空字串就存 null */
             note?: string | null;
         };
+        /**
+         * @description 取貨方式（1.7.0；004-orders R15）：DELIVERY 宅配、PICKUP 到店自取
+         * @enum {string}
+         */
+        FulfillmentMethod: "DELIVERY" | "PICKUP";
         /** @enum {string} */
         OrderStatus: "PENDING_PAYMENT" | "PAID" | "SHIPPED" | "COMPLETED" | "CANCELLED";
         OrderSummary: {
@@ -954,10 +968,11 @@ export interface components {
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
             /**
-             * @description 004-orders §4
+             * @description 004-orders §4；到店自取的 SHIPPED 是「可取貨」、COMPLETED 是「已取貨」（1.7.0）
              * @enum {string}
              */
-            statusLabel: "待付款" | "已付款" | "已出貨" | "已完成" | "已取消";
+            statusLabel: "待付款" | "已付款" | "已出貨" | "已完成" | "已取消" | "可取貨" | "已取貨";
+            fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
             totalAmount: number;
             /** @description 件數 = 所有明細的數量加總（004-orders R11） */
             itemCount: number;
@@ -979,21 +994,27 @@ export interface components {
             orderNo: string;
             status: components["schemas"]["OrderStatus"];
             /**
-             * @description 004-orders §4
+             * @description 004-orders §4；到店自取的 SHIPPED 是「可取貨」、COMPLETED 是「已取貨」（1.7.0）
              * @enum {string}
              */
-            statusLabel: "待付款" | "已付款" | "已出貨" | "已完成" | "已取消";
+            statusLabel: "待付款" | "已付款" | "已出貨" | "已完成" | "已取消" | "可取貨" | "已取貨";
+            fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
             itemsAmount: number;
+            /** @description 宅配照 003-cart R5；到店自取一律 0（004-orders R2） */
             shippingFee: number;
             totalAmount: number;
             receiverName: string;
             receiverPhone: string;
+            /** @description 到店自取是空字串（1.7.0） */
             receiverAddress: string;
             note?: string | null;
+            /** @description 到店自取一律 null */
             trackingNo?: string | null;
             createdAt: string;
             paidAt?: string | null;
+            /** @description 宅配是出貨時間；到店自取是店裡按「可以取貨了」的時間（ADR-003） */
             shippedAt?: string | null;
+            /** @description 宅配是完成時間；到店自取是取貨時間（ADR-003） */
             completedAt?: string | null;
             cancelledAt?: string | null;
             cancelReason?: string | null;

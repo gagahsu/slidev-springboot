@@ -3,6 +3,7 @@
 > 對應規格 **v1.3**（005-ecpay v1.2）。規格寫「做什麼」，這份寫「怎麼做」。不可以違反 `specs/constitution.md`。
 > API 欄位以 `specs/contracts/openapi.yaml`（1.5.0）為準（`POST /api/orders`、`GET /api/orders`、`GET /api/orders/{orderNo}`、`POST /api/orders/{orderNo}/cancel`、`GET /api/cron/expire-orders`）。
 > 狀態：**定稿**（2026-12-15）。§7 的問題都已回答，決定見 §6。
+> **§8 是上線後的變更：到店自取**（規格 v2.2、006-admin v3.1、003-cart v1.5、契約 1.7.1、ADR-003；2026-12-20）。§1～§7 是 v1.x 的設計，除了 §8 寫明要改的地方，其他照舊。
 
 ## 1. 做法摘要
 下單是**一個交易**：先拿這位會員的購物車鎖（跟 003 同一把 advisory lock），讀資料庫的購物車，檢查下架，再**一項一項用條件式更新扣庫存**（`stock >= 數量` 才扣），扣完讀目前售價寫快照、建訂單、清購物車。任何一步失敗就整個交易復原（R4、AC-04）。
@@ -307,6 +308,141 @@ AC-05 的並行測試要確認測試用的 Prisma 連線池至少有測試的並
 - **T-Q5 preview 部署的資料庫**：preview 要接獨立的資料庫，不接正式的？另外 `CRON_SECRET` 只設在 production 環境？**建議都是**。
 - **T-Q6 SKU 要不要存快照？** 要看管理員能不能改 SKU（006 沒寫）。不能改 → 不用存（用 `variant_id` 查得到）；能改而且會計要當時的 SKU → 加欄位和 migration。**建議先不存**，006 的 plan 決定 SKU 不能改。
 - **T-Q7 一次最多取消 200 張**、每張各自一個交易：可以嗎？
+
+## 8. v2.0 到店自取（上線後變更）
+> 對應規格 **004 v2.2**（2026-12-20）、006-admin v3.1、003-cart v1.5、契約 **1.7.1**、ADR-003。網站已經上線，資料庫裡有真的訂單，所以這一節多寫了「資料表怎麼改、舊訂單怎麼辦、部署順序」（`specs/README.md` 變更流程第 5 點）。後台的部分見 `specs/006-admin/plan.md` §12。
+
+### 8.1 做法摘要
+- 訂單多一個欄位「取貨方式」`fulfillment_method`（`DELIVERY`／`PICKUP`），**NOT NULL DEFAULT 'DELIVERY'**；舊訂單不搬資料，自動是宅配（ADR-003、AC-30）。
+- `OrderStatus` **不新增值**：自取重用 `SHIPPED`（可取貨）、`COMPLETED`（已取貨），可取貨時間、取貨時間存在 `shipped_at`、`completed_at`。中文、狀態圖都改成「看狀態 + 取貨方式」。
+- 自取的運費一律 0（R2）、地址存空字串（資料庫加 CHECK 擋住「宅配卻沒有地址」）。
+- **宅配的行為一個字都不變**：請求不帶 `fulfillmentMethod` 就是宅配，`canChangeTo()`、`STATUS_LABELS`、`checkoutRequest` 在宅配的結果跟現在一樣，原本 AC-01～AC-31 的測試**一個預期值都不改**（§8.7）。
+- 005-ecpay 不用改（ADR-003「後果」）：付款金額是 `orders.total_amount`，自取就是小計。
+
+### 8.2 資料表：新增一個 migration（不改舊的）
+已經 commit 的 `20261214182312_init`、`20261215120000_admin_limits` **不能改**（constitution §6，`.claude/hooks/protect-files.mjs` 也會擋）。新增一個：
+
+`prisma/schema.prisma`：
+```prisma
+/// 取貨方式（004 R15、ADR-003）
+enum FulfillmentMethod {
+  DELIVERY
+  PICKUP
+}
+
+model Order {
+  // …原本的欄位不動…
+  /// 宅配或到店自取（004 v2.0）；舊訂單是 DELIVERY
+  fulfillmentMethod FulfillmentMethod @default(DELIVERY) @map("fulfillment_method")
+}
+```
+
+產生 migration：`npx prisma migrate dev --create-only --name pickup`（**只在本機資料庫**），打開產生的 `prisma/migrations/<時間>_pickup/migration.sql`，在最後**手動加 CHECK**（Prisma 的 schema 寫不出 CHECK，跟 init 的 `stock >= 0`、admin_limits 的 `price > 0` 一樣手動加）。人工確認整份 SQL 只有下面三句：
+```sql
+-- CreateEnum
+CREATE TYPE "FulfillmentMethod" AS ENUM ('DELIVERY', 'PICKUP');
+
+-- AlterTable
+ALTER TABLE "orders" ADD COLUMN "fulfillment_method" "FulfillmentMethod" NOT NULL DEFAULT 'DELIVERY';
+
+-- 宅配一定要有地址（ADR-003）；自取的地址存空字串
+ALTER TABLE "orders" ADD CONSTRAINT "orders_pickup_address_check"
+  CHECK ("fulfillment_method" = 'PICKUP' OR "receiver_address" <> '');
+```
+- **為什麼舊程式照樣能跑**：舊程式（還沒部署新版之前）建訂單時不帶這個欄位 → 用預設值 `DELIVERY`；舊程式的地址一律必填 1～200 字 → CHECK 一定過。所以 migration 可以在新程式上線**之前**先跑（§8.4）。
+- **跑多久、會不會鎖表**：PostgreSQL 11 以後，加「有常數預設值」的欄位只改資料表的定義，不重寫每一列；`ADD CONSTRAINT … CHECK` 要掃一次整張表確認舊資料都符合，期間會擋住寫入。上線一個月、一天十幾張單，`orders` 只有幾百列，一瞬間就完成，不另外用 `NOT VALID` 分兩步。
+- **舊資料會不會讓 CHECK 失敗**：舊訂單都是宅配，地址必填（去空白後至少 1 字），理論上沒有空字串。部署前照樣先查一次（§8.4 第 2 步），不是 0 就停下來，不要跑 migration。
+- **不加索引**：後台列表用取貨方式篩選（006 R10），資料量小，跟既有的條件一起查就夠。之後訂單多了再看。
+- **測試資料庫**：`npm run test:db:prepare` 照常套用全部 migration；套完跑一次全部的 `npm run test:db`，確認 001～006 都還是綠的。
+
+### 8.3 舊訂單怎麼辦
+- **不搬資料**：`ALTER TABLE … DEFAULT 'DELIVERY'` 會讓所有舊訂單都是宅配，跟上線前一樣（AC-30）。地址、運費、狀態、時間欄位都不動。
+- 舊訂單的中文、狀態圖、後台按鈕都照宅配，所以已經出貨的舊訂單照常可以完成、改物流單號。
+- 部署後確認（§8.4 第 6 步）：`SELECT fulfillment_method, count(*) FROM orders GROUP BY 1;` 只有 `DELIVERY` 一列，張數跟部署前查的總數一樣。
+
+### 8.4 部署順序
+照 `docs/deploy.md` §2.3（只用 `prisma migrate deploy`、用直連網址、不放進 build）。一個人操作，選客人少的時間：
+
+1. **備份**：確認正式資料庫的自動備份有開，**另外手動做一次**（供應商的快照，或 `pg_dump -Fc "$PROD_DIRECT_URL" > cafe-before-pickup.dump`），確認檔案大小合理、知道怎麼還原。沒有備份就不往下做。
+2. **事前檢查**（直連網址，唯讀）：
+   - `DATABASE_URL="$PROD_DIRECT_URL" npx prisma migrate status` → 只差 `<時間>_pickup` 這一個。
+   - `SELECT count(*) FROM orders WHERE receiver_address = '';` → 必須是 0（否則 CHECK 會失敗，停下來）。
+   - `SELECT count(*) FROM orders;` 記下總數（第 6 步對照）。
+3. **`DATABASE_URL="$PROD_DIRECT_URL" npx prisma migrate deploy`**，再跑一次 `migrate status` 確認 up to date。這時線上還是舊程式，照常運作（§8.2）。
+4. **部署新程式**：merge 到 main，讓 Vercel 部署 production。Vercel 是整個部署一起切換，不會有「新畫面 + 舊 API」同時在線上的情況。
+5. **部署後冒煙**（production）：
+   - 舊訂單：我的訂單、後台列表、明細照常，取貨方式都顯示「宅配」。
+   - 結帳頁看得到「取貨方式」、預設宅配；選到店自取時地址欄不見、運費 0。
+   - R14 還沒開放結帳的話（`線上購物即將開放`），自取下單在 preview 測，production 不測下單。
+6. **資料確認**：`SELECT fulfillment_method, count(*) FROM orders GROUP BY 1;`（§8.3）。
+
+**出問題怎麼退**：
+- migration 失敗（第 3 步）：PostgreSQL 的 DDL 在交易裡，失敗就整個沒套用；看錯誤訊息修好後再跑。**不要**手動改 `_prisma_migrations`。
+- 新程式有問題（第 4 步之後）：用 Vercel 的 Instant Rollback 回到上一版程式，**資料庫不退**（新欄位對舊程式沒有影響，§8.2）。要注意：退回舊程式之後，這段時間建立的**自取訂單在舊程式眼裡是宅配**（地址是空的、後台會出現「出貨」按鈕），要記下這些訂單編號，人工處理，修好再部署。**不要**為了退版刪掉欄位（會失去取貨方式的資料）；真的要拿掉，另外寫一個新的 migration。
+- 資料壞了才用第 1 步的備份還原（會失去備份之後的新訂單，最後手段）。
+
+### 8.5 哪些程式要改
+| 層 | 檔案 | 改什麼 |
+| -- | ---- | ------ |
+| 資料庫 | `prisma/schema.prisma`、新的 `prisma/migrations/<時間>_pickup/` | §8.2；`npx prisma generate` 產生 `FulfillmentMethod` |
+| 契約 | `lib/contract/openapi.d.ts` | 1.7.1 已經在規格 commit 重新產生；`npm run contract:check` 要過 |
+| 型別 | `lib/types.ts` | `OrderSummary`、`OrderDetail`、`CheckoutRequest` 從契約取，多 `fulfillmentMethod` |
+| 狀態規則 | `lib/orders/status.ts` | `canChangeTo(from, to, method = 'DELIVERY')`：宅配用原本的 `TRANSITIONS`（**不動**），自取用 `PICKUP_TRANSITIONS`（多 `SHIPPED → CANCELLED`）；`statusLabel(status, method = 'DELIVERY')`：自取的 `SHIPPED`、`COMPLETED` 回「可取貨」「已取貨」，其他照 `STATUS_LABELS`（`STATUS_LABELS` 保留、內容不變，宅配和 005 照用）；`pickupHoldUntil(shippedAt)`：台北日期 + 天數，回 `保留到 M/D（星期）`（§8.6） |
+| 取貨資訊 | `lib/orders/pickup.ts`（新） | `PICKUP_INFO`：規格「取貨資訊」的 4 行文字，結帳頁和明細頁共用，一字不差 |
+| 請求檢查 | `lib/validation/orders.ts` | §8.6。原本的 `checkoutRequest` 的四個欄位定義**不改**，改名成宅配用的 `deliveryFields`，外面包一層先看 `fulfillmentMethod` |
+| service | `lib/services/orders.ts` | `createOrder`：存 `fulfillmentMethod`；自取 `receiverAddress = ''`、`shippingFee = 0`、`totalAmount = itemsAmount`（`calcTotals` 照舊算小計，運費依取貨方式；宅配照 `calcTotals` 不變）。`toSummary`／`toDetail`：多 `fulfillmentMethod`、`statusLabel` 改用 `statusLabel(status, method)`。`cancelOrderTx` 加第 6 個參數 `method?`：沒給時照宅配的圖檢查 `fromStatuses`、`where` 不加條件（客人取消、逾時只動 `PENDING_PAYMENT`，兩種圖都允許，**呼叫端不用改**）；有給時照那張圖檢查、`where` 多 `fulfillmentMethod: method`（006 取消可取貨的自取訂單用） |
+| API | `app/api/orders/route.ts` 等 | 不用改（照樣 zod → service）；確認 GET 的回應有 `fulfillmentMethod` |
+| 畫面 | `components/orders/CheckoutForm.tsx`、`app/checkout/page.tsx` | 「取貨方式」兩個選項（預設宅配）；自取時藏地址欄、顯示 `PICKUP_INFO`、運費 0、總額 = 小計（R12、AC-28）；送出時帶 `fulfillmentMethod`；**自取時不送 `receiverAddress`**。換回宅配時**剛剛填的地址留著**（R12 v2.2） |
+| 畫面 | `app/orders/page.tsx`、`app/orders/[orderNo]/page.tsx`、`components/orders/format.ts` | 列表、明細的狀態用 API 的 `statusLabel`；明細顯示「取貨方式」；自取：不顯示地址、物流單號，顯示 `PICKUP_INFO`、可取貨時間、取貨時間（R17～R19、AC-29）、`保留到 …`（只在明細頁、自取「可取貨」時；R18 v2.2） |
+| 畫面（005） | `app/orders/[orderNo]/result/page.tsx`、`components/orders/PaymentResult.tsx` | 有用 `STATUS_LABELS`：改用 `statusLabel(status, method)`（付款完通常是 `PAID`，兩種一樣，但不要留著只看狀態的寫法）；005 的測試不改 |
+| 畫面（003） | `components/cart/CartView.tsx`（和訪客購物車） | 003-cart v1.5 R12：`到店自取不用運費`（003 AC-21）。003 的 tasks.md 沒有這個任務，放在 004 tasks T20 一起做 |
+| 測試工具 | `tests/integration/helpers/order-fixtures.ts` | `createTestOrder` 多一個選填的 `fulfillmentMethod`（沒給是 `DELIVERY`，既有的測試不用改） |
+
+不用改：`lib/services/payment.ts` 的付款邏輯（金額、狀態判斷照舊；ADR-003）、`expireOverdueOrders`、`cancelByCustomer`、排程 API、`vercel.json`。
+
+### 8.6 關鍵設計
+**請求檢查（收件資料、AC-21～AC-25、AC-32）**：一次只回第一個錯誤，順序是取貨方式 → 姓名 → 手機 → 地址 → 備註。
+```ts
+// 1. body 不是物件 → 資料格式不正確（跟現在一樣）
+// 2. fulfillmentMethod：undefined → 'DELIVERY'；'DELIVERY' | 'PICKUP' → 照用；其他（null、'pickup'、1）→ 資料格式不正確
+// 3. 宅配：deliveryFields（就是現在的 checkoutRequest 四個欄位，原封不動）
+//    自取：同樣的 receiverName、receiverPhone、note；receiverAddress 換成
+//          z.string({ error: 資料格式不正確 }).optional()  → 不 trim、不檢查 NUL 和長度 → transform 成 ''
+// 4. 輸出 { fulfillmentMethod, receiverName, receiverPhone, receiverAddress, note }
+```
+- 用兩個 `z.object`（欄位順序一樣），依第 2 步的結果選一個 `parse`。不用 `discriminatedUnion`：`fulfillmentMethod` 可以不帶，而且錯誤要照欄位順序。
+- 自取的地址不檢查 NUL 也安全：不存進資料庫（存 `''`），PostgreSQL 不會碰到 NUL。
+- 舊程式的 `z.object` 會把不認識的 `fulfillmentMethod` 丟掉（當作宅配）。Vercel 是整個部署一起切換，不會有「新結帳頁送到舊 API」的情況（§8.4 第 4 步）。
+
+**狀態規則**：`canChangeTo` 第三個參數有預設值 `'DELIVERY'`，所以現有的呼叫（`admin-orders.ts`、`payment.ts`、`orders.ts`）不改也是宅配的結果；AC-10 的 25 種組合測試**不改**，另外加 AC-27 的自取 25 種。
+
+**保留期限（R18、AC-33）**：`pickupHoldUntil(shippedAt: Date)`：
+- 用 `taipeiDateKey(shippedAt)`（`lib/orders/time.ts`，006 已經有）取台北日期，再用 `addDaysToDateKey` 加天數。天數是 **6**（按的那天算第 1 天，R18 v2.2），寫成一個常數。
+- 星期用台北日期算（`日一二三四五六`），格式 `保留到 ${月}/${日}（${星期}）`；月、日**不補 0**（`1/3（日）`）。
+- 契約不加欄位：明細頁拿 `shippedAt`（台北本地時間字串）用 `fromTaipeiLocalIso` 轉回來算，跟付款期限（R13）一樣伺服器和畫面共用同一個函式。
+- 過了保留日期照樣顯示同一句（R18 v2.2）：函式只看 `shippedAt`，不拿現在時間比較。
+
+**取消時的庫存（R18 v2.1）**：照 `cancelOrderTx` 現在的做法，所有明細的數量依 `variantId` 加回；不分現磨、整豆（林店長 2026-12-20）。商品下架、規格刪除也照樣加回（§3.4.3，既有行為）。
+
+### 8.7 測試與規則
+- **原本的 AC 測試預期值都不能改**（constitution §5）：004 AC-01～AC-31、006 AC-01～AC-49、003、005 的測試。宅配的測試照舊不帶 `fulfillmentMethod`。如果哪個舊測試因為這次的改動失敗，代表宅配的行為被改到了，要改程式，不是改測試。唯一的例外比照 006 tasks「已決定」2026-12-18：e2e **測試資料**（不是預期值）因為新的資料表限制要調整時，只改測試資料、在回報裡列出來。
+- 改到資料表的任務（T12），打勾前要跑**完整的** `npm run e2e`，不只這個任務動到的。
+- 新的 AC 測試名稱照 AC 編號開頭；預期值以規格為準，不要自己猜。
+
+| AC | 測試檔 | 種類 |
+| -- | ------ | ---- |
+| AC-27、AC-26（中文） | `tests/unit/order-status.test.ts` | 單元：自取 25 種只有 6 個 true；宅配 25 種照 AC-10；`statusLabel` 10 種組合 |
+| AC-21～AC-25、AC-32 | `tests/unit/order-validation.test.ts` + `tests/integration/orders-create.test.ts` | 單元：取貨方式、地址的各種組合與錯誤順序；資料庫：金額、`fulfillmentMethod`、地址 `""`、400 時沒建訂單、庫存與購物車不變、`expectContract` |
+| AC-30 | `tests/integration/orders-get.test.ts` | 資料庫：用 SQL 建一張不指定 `fulfillment_method` 的訂單（模擬舊資料）→ `DELIVERY`、文字跟以前一樣 |
+| CHECK | `tests/integration/orders-pickup-db.test.ts`（新） | 資料庫：直接 `INSERT` 宅配、地址 `''` → 違反 `orders_pickup_address_check`；自取、地址 `''` → 可以 |
+| AC-26、AC-29、AC-31 | `orders-get.test.ts`、`orders-cancel.test.ts` | 資料庫：自取的 `statusLabel`；客人取消自取的待付款 → 成功，已付款、可取貨 → 409 |
+| AC-33 | `tests/unit/order-status.test.ts` | 單元：台北 23:59:59 和 00:00:00 的邊界、跨月、跨年、個位數月日（例子見 tasks T21）；e2e 在 `orders-pickup.spec.ts`：明細頁顯示、過期照樣顯示、列表不顯示 |
+| AC-28、AC-29、AC-26 畫面、003 AC-21 | `tests/e2e/orders-pickup.spec.ts`（新）、`tests/e2e/cart-member.spec.ts` | Playwright |
+
+### 8.8 風險
+- **退版時的自取訂單**（§8.4）：舊程式把它們當宅配，後台會出現「出貨」。退版後用 `SELECT order_no, status FROM orders WHERE fulfillment_method = 'PICKUP';`（直連網址，唯讀）找出來，人工處理。
+- **`SHIPPED` 有兩種意思**（ADR-003 的代價）：之後新增任何判斷 `SHIPPED`、`COMPLETED` 的程式都要想自取。`security-reviewer` 審查（T22）要特別看有沒有漏掉。
+- **後台和前台的中文不一致**：中文只從 `statusLabel(status, method)` 來，不要在畫面上自己寫 `'已出貨'`。T19 做完 `git grep "已出貨\|已完成"` 確認只剩 `status.ts` 和測試。
 
 ## 參考
 - Vercel Cron Jobs：https://vercel.com/docs/cron-jobs 、https://vercel.com/docs/cron-jobs/usage-and-pricing 、https://vercel.com/docs/cron-jobs/manage-cron-jobs

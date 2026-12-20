@@ -3,6 +3,7 @@
 > 對應規格 **006 v2.0**、**002 v1.2**（2026-12-15）。規格寫「做什麼」，這份寫「怎麼做」。不可以違反 `specs/constitution.md`。
 > 後台不進 `contracts/openapi.yaml`（規格開頭）：介面是 `/admin` 頁面 + Server Actions，回傳格式照 constitution §2 的 `AppResponse`。契約不用改（`imageUrl` 本來就是字串或 `null`）。
 > 狀態：**定稿**（2026-12-15）。§10 的問題林店長和接案工程師都回答了，決定見 §6。規格審查（`review-2026-12-15.md`，25 項）的分類見 §9。
+> **§12 是上線後的變更：到店自取**（規格 006 v3.1、004-orders v2.1、ADR-003；2026-12-20）。§1～§11 是 v2.x 的設計，除了 §12 寫明要改的地方，其他照舊。
 > §3.7（Server Actions）、§3.8（Cache Components）已對照 `node_modules/next/dist/docs/`（next 16.5.1，2026-12-15 讀）寫成，出處寫在各點後面；`docs/` 開頭的路徑都是 `node_modules/next/dist/docs/` 底下。
 
 ## 1. 做法摘要
@@ -551,3 +552,82 @@ store 的主機名在建立 Blob store 之後才知道，用環境變數帶入�
 - 2026-12-15：這個 clone 沒有 `node_modules`。試著把 lockfile 鎖定的 `next@16.5.1` 下載到專案外的暫存資料夾讀 `dist/docs/`，被權限擋下，沒有繞過。等接案工程師決定（§10 T-Q1）。
 - 2026-12-15（定稿時補）：`'use server'` 檔輸出由高階函式產生的函式，執行期只檢查 `typeof === 'function'`（`dist/build/webpack/loaders/next-flight-loader/action-validate.js`），但文件的寫法都是 `export async function`（`docs/messages/invalid-use-server-value.md`），所以 §3.1 改成每個 action 都寫 `export async function`。
 - 2026-12-15：接案工程師在專案裡跑了 `npm ci --ignore-scripts`。讀了 §7 列的文件（next 16.5.1），補完 §3.7、§3.8。body 上限超過時的行為文件沒寫，另外看了 `dist/server/app-render/action-handler.js` 確認。
+
+## 12. v3.0 到店自取（上線後變更）
+> 對應規格 **006 v3.1**、004-orders v2.1（2026-12-20）、ADR-003。資料表、舊訂單、部署順序寫在 `specs/004-orders/plan.md` §8.2～§8.4（資料表只有 004 那一個 migration，006 不另外加）。這一節只寫後台要改的程式。
+
+### 12.1 做法摘要
+- 後台的所有訂單操作都多看一個欄位 `fulfillmentMethod`。**宅配的行為不變**：出貨、改物流單號、完成、取消的條件式更新只多一個 `fulfillmentMethod: 'DELIVERY'` 條件，宅配訂單的結果跟現在一樣，原本 AC-01～AC-49 的測試預期值都不改。
+- 自取多兩個操作：「可以取貨了」`PAID → SHIPPED`（記 `shippedAt`）、「已取貨」`SHIPPED → COMPLETED`（記 `completedAt`），寫法跟出貨、完成一樣是**一句條件式更新**。
+- 報表、營運摘要不用改程式（R7、R8：照 `PAID`／`SHIPPED`／`COMPLETED` 算，自取自動算進去）；加測試確認（AC-48、AC-49）。
+- 付款警告 `paymentWarnings()` 不用改（ADR-003：R6(1) 看 `paidAt`，取消可取貨的自取訂單一樣有值）。
+
+### 12.2 訂單操作（R4、R4a、R5；AC-39～AC-45、AC-50～AC-53）
+**檢查順序**（規格 v3.1 R4a）：`runAdminAction` 的權限（403）→ zod（訂單編號格式、物流單號、取消原因；400）→ service：找不到（404）→ 取貨方式（409）→ 狀態（409）。前兩步是現有的 `runAdminAction`，不用改；service 的部分照下面。
+
+**條件式更新 + 失敗時再讀一次決定訊息**（§3.4 的做法，`failUnchanged` 擴充）：
+```ts
+// 出貨：宅配才能出貨
+updateMany({ where: { orderNo, status: 'PAID', fulfillmentMethod: 'DELIVERY' }, data: { status: 'SHIPPED', trackingNo, shippedAt: now } })
+// 可以取貨了：自取才能按
+updateMany({ where: { orderNo, status: 'PAID', fulfillmentMethod: 'PICKUP' }, data: { status: 'SHIPPED', shippedAt: now } })
+// count = 0 → failUnchanged(orderNo, { method: 'PICKUP', wrongMethod: M.readyNotPickup, wrongStatus: M.readyNotPaid })
+//   讀 { status, fulfillmentMethod }：沒有 → 404；取貨方式不是 method → 409 wrongMethod；否則 → 409 wrongStatus
+```
+| 操作 | `where` 多的條件 | 取貨方式不對 | 狀態不對 |
+| ---- | ---------------- | ------------ | -------- |
+| 出貨 `shipOrder` | `DELIVERY` | `到店自取的訂單不用出貨` | `只有已付款的訂單可以出貨`（不變） |
+| 改物流單號 `updateTrackingNo` | `DELIVERY` | `到店自取的訂單沒有物流單號` | `只有已出貨的訂單可以修改物流單號`（不變） |
+| 完成 `completeOrder` | `DELIVERY` | `到店自取的訂單請按「已取貨」`（v3.1） | `只有已出貨的訂單可以完成`（不變） |
+| 可以取貨了 `markReadyForPickup`（新） | `PICKUP` | `只有到店自取的訂單可以通知取貨` | `只有已付款的訂單可以通知取貨` |
+| 已取貨 `markPickedUp`（新） | `PICKUP` | `只有到店自取的訂單可以標記已取貨`（v3.1） | `只有可取貨的訂單可以標記已取貨` |
+- 取貨方式下單後不會變（004 R15），所以失敗後再讀到的取貨方式一定準；狀態可能在這中間又變了，但反正是「狀態不對」那句。
+- service 開頭照 §3.4.1 的習慣用 `canChangeTo(from, to, method)` 再檢查一次箭頭。
+- 「可以取貨了」不寫 `trackingNo`（維持 `null`，AC-39）。
+- 新的兩個 action（`app/admin/_actions/orders.ts`：`markReadyForPickupAction`、`markPickedUpAction`）只收隱藏欄位 `orderNo`，用 `export async function` + `runAdminAction`（§3.1）；`admin-actions-guard` 會自動測到。
+
+**管理員取消**（R5 v3.0／v3.1、AC-44、AC-45、AC-51、AC-52）：§3.4.3 的流程，改兩個地方：
+```
+SELECT id, status, fulfillment_method FROM orders WHERE order_no = $1 FOR UPDATE
+可以取消的狀態：宅配 [PENDING_PAYMENT, PAID]（不變）；自取 [PENDING_PAYMENT, PAID, SHIPPED]
+  不在裡面 → 409：宅配 `只有待付款或已付款的訂單可以取消`（不變）；自取 `只有待付款、已付款或可取貨的訂單可以取消`
+後綴：status 是 PAID 或（自取的）SHIPPED → 加「（已付款，我們會盡快退款給您）」
+cancelOrderTx(tx, id, [status], reason, now, fulfillment_method)   // 004 T17 加的第 6 個參數
+```
+- 先 `FOR UPDATE` 鎖住，所以「取消 vs 已取貨」「取消 vs 可以取貨了」都會排隊：先鎖到的先做，後面的照新狀態判斷（規格 v3.1 R4a）。「可以取貨了」和「已取貨」本身是一句 `UPDATE`，也會等取消的交易 commit 再用新狀態判斷條件（跟 004 plan §3.1 扣庫存同一個道理）。
+- 庫存：`cancelOrderTx` 照明細全部加回（林店長 2026-12-20：現磨的也加回）。
+
+### 12.3 列表、明細、摘要、報表（R7、R8、R10；AC-46～AC-49）
+- `lib/validation/admin.ts`：`adminOrderListQuery` 多 `method`（`z.enum(['DELIVERY','PICKUP']).optional().catch(undefined)`，跟 `status` 一樣給錯不報錯，AC-46 的 `abc`）；`parseAdminOrderListQuery` 的 `pickParams` 加 `method`。
+- `listAdminOrders`：`where` 多 `fulfillmentMethod`；`select` 多 `fulfillmentMethod`；狀態中文用 004 的 `statusLabel(status, method)`（不再直接用 `STATUS_LABELS`）。`需人工處理` 的 SQL 不用改。
+- 狀態篩選選項的文字：`SHIPPED` 寫「已出貨／可取貨」、`COMPLETED` 寫「已完成／已取貨」（R10），放在 `lib/admin/messages.ts` 或頁面常數，不要改 `STATUS_LABELS`。
+- `getAdminOrder`／`AdminOrderDetail`：多 `fulfillmentMethod`、`statusLabel`；自取不回地址、物流單號給畫面顯示（資料還是在，畫面不顯示）。
+- `salesReport`、`dashboard`：**不改程式**，只加測試（AC-44 的報表部分、AC-48、AC-49）。
+
+### 12.4 畫面
+- `components/admin/OrderActions.tsx`：按鈕依取貨方式和狀態（R4a）：宅配照舊；自取 `PAID`：「可以取貨了」、取消；自取 `SHIPPED`：「已取貨」、取消（取消原因欄位共用）。「已取貨」旁邊提醒「先對照訂單編號和收件人手機末三碼」（R19）。
+- `app/admin/orders/page.tsx`：多一欄取貨方式、取貨方式篩選（全部／宅配／到店自取），跟狀態篩選、搜尋一起放進網址參數。
+- `app/admin/orders/[orderNo]/page.tsx`：取貨方式；自取不顯示收件地址、物流單號，顯示「到店自取」、可取貨時間（`shippedAt`）、取貨時間（`completedAt`）；收件人手機照常顯示（店員要核對末三碼）。
+
+### 12.5 訊息
+`lib/admin/messages.ts` 加 8 句（v3.0 的 6 句 + v3.1 的 2 句），一字不差照規格錯誤訊息表。宅配那句 `只有待付款或已付款的訂單可以取消` 不動。
+
+### 12.6 測試與規則
+- **原本 AC-01～AC-49 的測試預期值不能改**；宅配的測試資料不帶取貨方式（預設 `DELIVERY`）。舊測試因為這次改動失敗，代表宅配的行為被改到，要改程式。
+- 跟 004 一樣，有並行的測試要做突變確認（暫時拿掉 `where` 的 `fulfillmentMethod`／`status` 條件，看到失敗再改回來）。
+- 依賴 004：T12（migration）、T13（`canChangeTo`／`statusLabel`）、T17（`cancelOrderTx` 的 `method` 參數）。
+- 安全審查跟 004 一起做（004 tasks T22）。
+
+| AC | 測試檔 |
+| -- | ------ |
+| AC-39、AC-40、AC-42、AC-43、AC-50、AC-53 | `tests/integration/admin-orders-pickup.test.ts`（新） |
+| AC-44、AC-45 | 同上（取消、庫存、原因、警告、`需人工處理`）；報表的部分在 `admin-reports.test.ts` |
+| AC-41、AC-51、AC-52 | `tests/integration/admin-orders-concurrency.test.ts`（加在後面，原本的不動） |
+| AC-46 | `tests/unit/admin-validation.test.ts`（`abc`）+ `tests/integration/admin-order-list.test.ts` |
+| AC-48、AC-49 | `tests/integration/admin-reports.test.ts` |
+| AC-47、AC-46 畫面 | `tests/e2e/admin-pickup.spec.ts`（新） |
+| AC-07 | 新的兩個 action 用 `USER` 呼叫 → 403（`admin-actions-guard` 和整合測試各一） |
+
+### 12.7 風險
+- **宅配被誤擋**：`where` 加了 `fulfillmentMethod: 'DELIVERY'`，如果 migration 沒跑、或測試資料用 SQL 建時漏了預設值，宅配的出貨會變 409。migration 有 `DEFAULT 'DELIVERY'`，T12 跑完整 e2e 確認。
+- **退版**：新程式退回舊版時，自取訂單在舊後台會顯示成宅配、出現「出貨」按鈕（004 plan §8.4「出問題怎麼退」），要人工處理。
