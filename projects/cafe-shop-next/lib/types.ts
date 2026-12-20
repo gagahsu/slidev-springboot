@@ -27,6 +27,7 @@ export type CartItemRequest = Schemas['CartItemRequest'];
 // 004-orders（契約 1.5.0）；OrderDetail.lastPaymentStatus 是 005-ecpay R11（契約 1.6.0）
 export type CheckoutRequest = Schemas['CheckoutRequest'];
 export type OrderStatus = Schemas['OrderStatus'];
+export type FulfillmentMethod = Schemas['FulfillmentMethod'];
 export type OrderSummary = Schemas['OrderSummary'];
 export type OrderItem = Schemas['OrderItem'];
 export type OrderDetail = Schemas['OrderDetail'];
@@ -77,6 +78,8 @@ export type AdminProduct = {
 export type AdminOrderDetail = {
   orderNo: string;
   status: OrderStatus;
+  /** 取貨方式（規格 v3.0 R4a）；自取的畫面不顯示地址和物流單號 */
+  fulfillmentMethod: FulfillmentMethod;
   statusLabel: OrderDetail['statusLabel'];
   itemsAmount: number;
   shippingFee: number;
@@ -152,6 +155,8 @@ export type AdminOrderListItem = {
   statusLabel: OrderDetail['statusLabel'];
   /** R6 的任何一句警告成立 → 列表標 `需人工處理` */
   needsManualHandling: boolean;
+  /** 取貨方式（規格 v3.0 R10、AC-46） */
+  fulfillmentMethod: FulfillmentMethod;
 };
 /** 後台列表的一頁（page 從 0 開始，跟 ProductPage 一樣） */
 export type AdminPage<T> = { content: T[]; page: number; size: number; totalElements: number; totalPages: number };

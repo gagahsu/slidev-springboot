@@ -64,7 +64,9 @@
   - 補齊星期：2027-01-06（三）→ `保留到 1/12（二）`；2027-01-09（六）→ `保留到 1/15（五）`（加上前面的例子，日～六七個字都出現過）
 
   `tests/e2e/orders-pickup.spec.ts` `AC-33`（狀態、`shipped_at` 用 pg 改）：可取貨、可取貨時間台北 2026-12-20 10:00 → 明細顯示 `保留到 12/26（六）`；可取貨時間台北 2026-12-01 10:00（已經過了保留日期）→ 照樣顯示 `保留到 12/7（一）`、沒有其他過期的字；同一張在我的訂單列表 → 沒有「保留到」；已付款、已取貨、已取消的自取訂單和宅配訂單（`SHIPPED`）的明細 → 沒有「保留到」。[AC-33, R18]
-- [ ] **T22 安全審查（到店自取）** — **最後一個任務**。相依：T12～T21 和 006 tasks T19～T24 都打勾。用 `security-reviewer` 審這次改到的地方：`prisma/migrations/*_pickup/`、`lib/validation/orders.ts`、`lib/services/orders.ts`、`lib/orders/status.ts`、`app/api/orders/**`、`lib/services/admin-orders.ts`、`lib/validation/admin.ts`、`app/admin/_actions/orders.ts`、`app/admin/orders/**`、`components/admin/OrderActions.tsx`、結帳頁與訂單頁。重點：(1) 自取時運費、總額只由伺服器決定，送 `shippingFee`、`totalAmount` 沒有作用（constitution §3）；(2) 自取的地址不檢查內容也不會存進資料庫（NUL、超長字串）；(3) `fulfillmentMethod` 只在下單時寫入，沒有任何 API、action 能改；(4) 每個判斷 `SHIPPED`／`COMPLETED` 的地方都有考慮取貨方式（`git grep "SHIPPED\|COMPLETED"` 逐一看），宅配的操作不能用在自取、反過來也不行；(5) 新的兩個 action 都經過 `runAdminAction`（S1）、只收 `orderNo`（S3）；(6) 客人看自己的訂單還是只能看自己的（R9），訂單頁的收件人手機沒有多露出給別人；(7) migration 只有新增，沒有改舊的。發現的問題列成新任務，不在這個任務裡改。[全部]
+- [x] **T22 安全審查（到店自取）** — **最後一個任務**。相依：T12～T21 和 006 tasks T19～T24 都打勾。用 `security-reviewer` 審這次改到的地方：`prisma/migrations/*_pickup/`、`lib/validation/orders.ts`、`lib/services/orders.ts`、`lib/orders/status.ts`、`app/api/orders/**`、`lib/services/admin-orders.ts`、`lib/validation/admin.ts`、`app/admin/_actions/orders.ts`、`app/admin/orders/**`、`components/admin/OrderActions.tsx`、結帳頁與訂單頁。重點：(1) 自取時運費、總額只由伺服器決定，送 `shippingFee`、`totalAmount` 沒有作用（constitution §3）；(2) 自取的地址不檢查內容也不會存進資料庫（NUL、超長字串）；(3) `fulfillmentMethod` 只在下單時寫入，沒有任何 API、action 能改；(4) 每個判斷 `SHIPPED`／`COMPLETED` 的地方都有考慮取貨方式（`git grep "SHIPPED\|COMPLETED"` 逐一看），宅配的操作不能用在自取、反過來也不行；(5) 新的兩個 action 都經過 `runAdminAction`（S1）、只收 `orderNo`（S3）；(6) 客人看自己的訂單還是只能看自己的（R9），訂單頁的收件人手機沒有多露出給別人；(7) migration 只有新增，沒有改舊的。發現的問題列成新任務，不在這個任務裡改。[全部]
+
+- [ ] **T23 結帳的 zod 錯誤不帶整份請求內容（T22 #1，低）** — `lib/validation/orders.ts` 的 `forward()` 把整份請求 body（姓名、手機、地址）放進每個 issue 的 `input`。現在不會外洩（ZodError 不寫 log、只回 message），這是預防以後有人把 ZodError 寫進 log（S12）。改成 `input: issue.input`。先寫：`tests/unit/order-validation.test.ts` 用 `checkoutBody.safeParse({ receiverPhone: '0912345678', receiverName: '' })`，`JSON.stringify(error.issues)` 不含手機號碼（目前會含，紅燈）。訊息和順序不變。[S12]
 
 ## 交給其他規格的事（不在這份清單做）
 - **005-ecpay**：
@@ -80,3 +82,5 @@
 ## 驗收紀錄
 - （`/acceptance 004-orders` 的結果、需要手動驗收的 AC 怎麼驗的）
 - AC-19 要等 005 完成才能驗收。
+- **T22（2026-12-20，子代理審查，只讀，沒有 `claude -p`）**：Samson 選「在這裡開任務」接手。006 T24 的程式已寫好但 e2e 還沒跑（見 006 驗收紀錄），審查看的是寫好的程式。7 個重點都通過（運費總額只由伺服器算；自取地址只檢查是不是字串、一律存 `''`；`fulfillmentMethod` 只在 `order.create` 寫入；改狀態的 5 個操作和管理員取消都有取貨方式條件；兩個新 action 都是 `runAdminAction` 而且只收 `orderNo`；客人只看得到自己的訂單；migration 只有新增）。沒有高、中嚴重度的問題。低：(1) `forward()` 的 issue 帶整份 body → 列成 **T23**（我對照原始碼確認過）；(2) migration 的 `CHECK` 會掃舊資料、有地址是 `''` 的舊宅配訂單就會失敗 → plan §8.4 第 2 步已有事前檢查，部署時照做、結果記在這裡，不另外列任務；(3) R19 只核對訂單編號和手機末三碼 → 規格接受的業務風險，要不要多核對姓名由林店長決定，不另外列任務。程式沒改。
+

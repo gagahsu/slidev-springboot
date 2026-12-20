@@ -29,7 +29,14 @@ beforeEach(async () => {
   userId = (await createUser()).id;
 });
 
-type Seed = { status?: OrderStatus; orderNo?: string; receiverName?: string; createdAt?: Date; paidAt?: Date | null };
+type Seed = {
+  status?: OrderStatus;
+  orderNo?: string;
+  receiverName?: string;
+  createdAt?: Date;
+  paidAt?: Date | null;
+  fulfillmentMethod?: 'DELIVERY' | 'PICKUP';
+};
 
 function seedOrder(s: Seed = {}) {
   return createTestOrder({ userId, items: [{ variantId, quantity: 2 }], ...s });
@@ -81,6 +88,7 @@ describe('R10 訂單列表', () => {
         status: 'PAID',
         statusLabel: '已付款',
         needsManualHandling: false,
+        fulfillmentMethod: 'DELIVERY',
       },
     ]);
   });
@@ -251,3 +259,62 @@ describe('R6 警告與列表的 需人工處理（明細和列表用同一組資
     expect(summary).toEqual([[], [W3(2)], [], [W3(3)], [], [W1], [W1], [W1, W3(2)], [], [], [W2], [W2, W3(2)], []]);
   });
 });
+
+// 006 T23（規格 v3.0 R10；AC-46）：列表多取貨方式、依取貨方式顯示狀態文字、可以用取貨方式篩選。
+describe('R10 v3.0 訂單列表的取貨方式', () => {
+  async function seedMixed() {
+    await seedOrder({ orderNo: 'CS261220000001', status: 'PAID', createdAt: new Date('2026-12-20T01:00:00Z') });
+    await seedOrder({ orderNo: 'CS261220000002', status: 'SHIPPED', createdAt: new Date('2026-12-20T02:00:00Z') });
+    await seedOrder({ orderNo: 'CS261220000003', status: 'COMPLETED', receiverName: '王大同', createdAt: new Date('2026-12-20T03:00:00Z') });
+    await seedOrder({ orderNo: 'CS261220000004', status: 'PAID', fulfillmentMethod: 'PICKUP', receiverName: '王小美', createdAt: new Date('2026-12-20T04:00:00Z') });
+    await seedOrder({ orderNo: 'CS261220000005', status: 'SHIPPED', fulfillmentMethod: 'PICKUP', receiverName: '林小華', createdAt: new Date('2026-12-20T05:00:00Z') });
+  }
+
+  it('AC-46 3 張宅配、2 張自取（1 張 SHIPPED）→ 每一列都有取貨方式；自取 SHIPPED 是 可取貨、宅配 SHIPPED 還是 已出貨', async () => {
+    await seedMixed();
+
+    const rows = (await page()).content.map((o) => [o.orderNo, o.fulfillmentMethod, o.statusLabel]);
+
+    expect(rows).toEqual([
+      ['CS261220000005', 'PICKUP', '可取貨'],
+      ['CS261220000004', 'PICKUP', '已付款'],
+      ['CS261220000003', 'DELIVERY', '已完成'],
+      ['CS261220000002', 'DELIVERY', '已出貨'],
+      ['CS261220000001', 'DELIVERY', '已付款'],
+    ]);
+  });
+
+  it('AC-46 篩選「到店自取」→ 只有 2 張自取；篩選「宅配」→ 3 張宅配', async () => {
+    await seedMixed();
+
+    const pickup = await page({ method: 'PICKUP' });
+    expect(pickup.content.map((o) => o.orderNo)).toEqual(['CS261220000005', 'CS261220000004']);
+    expect(pickup.totalElements).toBe(2);
+    expect((await page({ method: 'DELIVERY' })).totalElements).toBe(3);
+  });
+
+  it('AC-46 網址的取貨方式是 abc、小寫 pickup、空的 → 不報錯、不篩選，5 張都列出', async () => {
+    await seedMixed();
+
+    for (const method of ['abc', 'pickup', '']) {
+      expect((await page({ method })).totalElements, method).toBe(5);
+    }
+  });
+
+  it('R10 取貨方式 + 狀態 + 搜尋一起用', async () => {
+    await seedMixed();
+
+    expect((await page({ method: 'PICKUP', status: 'SHIPPED' })).content.map((o) => o.orderNo)).toEqual(['CS261220000005']);
+    expect((await page({ method: 'PICKUP', q: '王' })).content.map((o) => o.orderNo)).toEqual(['CS261220000004']);
+    expect((await page({ method: 'DELIVERY', status: 'COMPLETED', q: '王' })).content.map((o) => o.orderNo)).toEqual(['CS261220000003']);
+  });
+
+  it('R4a 明細有取貨方式；自取 COMPLETED 的狀態文字是 已取貨', async () => {
+    const o = await seedOrder({ status: 'COMPLETED', fulfillmentMethod: 'PICKUP' });
+    const d = await seedOrder({ status: 'COMPLETED' });
+
+    expect(await getAdminOrder(o.orderNo)).toMatchObject({ fulfillmentMethod: 'PICKUP', statusLabel: '已取貨' });
+    expect(await getAdminOrder(d.orderNo)).toMatchObject({ fulfillmentMethod: 'DELIVERY', statusLabel: '已完成' });
+  });
+});
+

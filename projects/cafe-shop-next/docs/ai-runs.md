@@ -232,3 +232,10 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
   - 停下來問 4 次（每次我把決定寫進 004 tasks「已決定」再重跑）：rd015a-1 T12「`npm run test:db` 有 30 個失敗…這些都不是 T12 造成的，而是規格那幾個 commit 留下的問題」（契約先 commit，同 005 T2 的教訓）；rd015d-2 T13 deadlock「單獨跑這個檔案 3 次，3 次都出現…是已知契約錯誤連帶造成的…`git stash` 需要你核准，就沒做」→ **我把 status.ts 換回 T12 版本跑，一樣 `40P01 deadlock detected`，屬實**；rd015d-3 T14 舊測試 `toEqual` 會因輸出多 `fulfillmentMethod` 失敗，跟「預期值不能改」衝突 → 做法 B（舊 `checkoutRequest` 不動、另加 `checkoutBody`）；rd015e-2 T15 AC-16 的 `toEqual` 一定要補欄位 →「只補 `fulfillmentMethod: 'DELIVERY'`、原本的值不改、列出位置」；rd015f-4 T18 測試要看的畫面是 T19 做的 → 用 pg 確認（通則）。
   - 值得引用：T14「先放了一個會丟『還沒實作』的空殼，讓紅燈的原因是『還沒實作』，不是 import 錯誤」；T15 紅燈「自取被當成地址 `''` 的宅配，被 `orders_pickup_address_check` 擋下」，400 案例先綠 → 暫時讓 route 跳過 `checkoutBody` → 10 紅；T16 AC-30 用 SQL 建「不指定取貨方式的舊訂單」→ 列表、明細都是 `DELIVERY`、其他欄位跟以前一樣；T18 自己把自取運費改成 `totalsFor()` 讓結帳頁和伺服器用同一份規則（「tasks 沒有要求改 service，要我改回原本的寫法也可以」），完整 e2e 66；T19 `git grep` 結果跟任務寫的不完全一樣，主動說明；T20 完整 e2e 70；T21 `pickupHoldUntil` 15 個 AC-33（跨年、閏年），完整 e2e 72、test:db 548、npm test 549；T21 回報：「有一次改回條件時，編輯因為那行字在檔案裡出現兩次而沒套用，那一次 e2e 因此失敗…重跑上面全部的測試」；006 T22「程式不用改，代表 T20、T21 的做法沒有問題」。
   - 花費：規格到任務（rc15）$11.162；loop rd015a/d/e/f/g（004）$15.419、rd015b（006，含撞上限那次）$5.261。ch15 合計 **$31.841**。
+
+### 2026-12-20 006 T23、T24 與 004 T22（Duet 的任務，手動，沒有 claude -p）
+- Claude Code 對話撞用量上限，Samson 選「在這裡開任務」接手剩下三項。
+- 006 T23（ae546fe）：先寫測試看到 5 個紅燈，報表、摘要的 3 個直接綠，用暫時改壞 SQL 確認抓得到；改完 npm test 559、test:db 580 通過。
+- 006 T24（20a5ee3）：畫面和 tests/e2e/admin-pickup.spec.ts 寫好，build 過；這個環境沒有瀏覽器，e2e 沒跑，T24 還沒打勾。
+- 004 T22（8232581）：子代理只讀審查，7 點都通過，沒有高、中；低 1 項列成 004 T23。
+- 這三項都沒有 AI 執行紀錄，不能當投影片的實錄。

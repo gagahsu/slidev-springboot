@@ -31,8 +31,8 @@ async function seedProduct(name: string, price = 450, catId = categoryId) {
 type Line = { variantId: number; quantity: number; unitPrice?: number };
 
 /** 一張訂單：付款時間、狀態自己給；沒給 paidAt 的 PAID／SHIPPED／COMPLETED 用現在 */
-function seedOrder(items: Line[], status: OrderStatus, paidAt: Date | null, createdAt?: Date) {
-  return createTestOrder({ userId, items, status, paidAt, createdAt: createdAt ?? paidAt ?? undefined });
+function seedOrder(items: Line[], status: OrderStatus, paidAt: Date | null, createdAt?: Date, fulfillmentMethod?: 'DELIVERY' | 'PICKUP') {
+  return createTestOrder({ userId, items, status, paidAt, createdAt: createdAt ?? paidAt ?? undefined, fulfillmentMethod });
 }
 
 /** 台北時間 → Date（`2026-12-01T23:59:59` 是台北的 12-01 23:59:59） */
@@ -281,3 +281,40 @@ describe('R8 營運摘要', () => {
     ]);
   });
 });
+
+// 006 T23（規格 v3.0 R7、R8；AC-44、AC-48、AC-49）：報表與摘要不改程式，宅配、自取不分開統計。
+// 這幾個測試預期會直接綠燈，用暫時改壞程式確認它們抓得到（見 tasks 驗收紀錄）。
+describe('R7、R8 v3.0 到店自取', () => {
+  it('AC-48 宅配「咖啡豆」450 × 2（付款 980）、自取「咖啡豆」450 × 2（付款 900）→ 營業額 1880、咖啡豆 1800', async () => {
+    const { variantId } = await seedProduct('耶加雪菲');
+    await seedOrder([{ variantId, quantity: 2, unitPrice: 450 }], 'PAID', taipei('2026-12-20T10:00:00'));
+    await seedOrder([{ variantId, quantity: 2, unitPrice: 450 }], 'PAID', taipei('2026-12-20T11:00:00'), undefined, 'PICKUP');
+
+    const r = await range('2026-12-20', '2026-12-20');
+
+    expect([r.revenue, r.orderCount]).toEqual([1880, 2]);
+    expect(r.categories).toEqual([{ categoryId, categoryName: '咖啡豆', amount: 1800 }]);
+  });
+
+  it('AC-49 目前 PAID 的只有宅配 1 張、自取 1 張 → 待出貨 2', async () => {
+    const { variantId } = await seedProduct('耶加雪菲');
+    await seedOrder([{ variantId, quantity: 1, unitPrice: 450 }], 'PAID', taipei('2026-12-10T09:00:00'));
+    await seedOrder([{ variantId, quantity: 1, unitPrice: 450 }], 'PAID', taipei('2026-12-10T09:30:00'), undefined, 'PICKUP');
+    await seedOrder([{ variantId, quantity: 1, unitPrice: 450 }], 'SHIPPED', taipei('2026-12-10T10:00:00'), undefined, 'PICKUP');
+
+    expect((await dashboard(new Date('2026-12-15T02:00:00Z'))).pendingShipment).toBe(2);
+  });
+
+  it('AC-44 取消可取貨（SHIPPED）的自取訂單 → 算進「已付款後取消」、不算營業額', async () => {
+    const { variantId } = await seedProduct('耶加雪菲');
+    await seedOrder([{ variantId, quantity: 2, unitPrice: 450 }], 'PAID', taipei('2026-12-20T09:00:00')); // 980
+    const p = await seedOrder([{ variantId, quantity: 2, unitPrice: 450 }], 'SHIPPED', taipei('2026-12-20T10:00:00'), undefined, 'PICKUP'); // 900
+    await cancelByAdmin({ orderNo: p.orderNo, reason: '超過 7 天未取' });
+
+    const r = await range('2026-12-20', '2026-12-20');
+
+    expect([r.revenue, r.orderCount]).toEqual([980, 1]);
+    expect(r.cancelledAfterPaid).toEqual({ count: 1, amount: 900 });
+  });
+});
+

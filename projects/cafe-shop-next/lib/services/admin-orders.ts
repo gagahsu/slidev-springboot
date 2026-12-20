@@ -15,7 +15,7 @@ import { paymentWarnings } from '@/lib/ecpay/warnings';
 import { Prisma } from '@/lib/generated/prisma/client';
 import type { FulfillmentMethod, OrderStatus, PaymentStatus } from '@/lib/generated/prisma/enums';
 import { BizError } from '@/lib/http';
-import { canChangeTo, STATUS_LABELS, statusLabel } from '@/lib/orders/status';
+import { canChangeTo, statusLabel } from '@/lib/orders/status';
 import { toTaipeiLocalIso, toTaipeiLocalIsoOrNull } from '@/lib/orders/time';
 import { cancelOrderTx } from '@/lib/services/orders';
 import { QUERY_MESSAGES } from '@/lib/ecpay/messages';
@@ -102,6 +102,7 @@ function toAdminOrderDetail(row: AdminOrderRow): AdminOrderDetail {
   return {
     orderNo: row.orderNo,
     status: row.status,
+    fulfillmentMethod: row.fulfillmentMethod,
     // 自取的 SHIPPED／COMPLETED 是「可取貨」「已取貨」（R4a、AC-39、AC-42；004 的 statusLabel）
     statusLabel: statusLabel(row.status, row.fulfillmentMethod),
     itemsAmount: row.itemsAmount,
@@ -265,9 +266,10 @@ function escapeLike(s: string): string {
  *   (1)／(2) 已取消，而且取消前已付款（paid_at 有值）或之後收到 PAID 的付款；(3) PAID 的付款 ≥ 2 筆。
  */
 export async function listAdminOrders(query: AdminOrderListQuery): Promise<AdminPage<AdminOrderListItem>> {
-  const { page, status, q } = query;
+  const { page, status, method, q } = query;
   const where: Prisma.OrderWhereInput = {
     ...(status !== undefined && { status }),
+    ...(method !== undefined && { fulfillmentMethod: method }),
     ...(q !== undefined && {
       OR: [
         { orderNo: { contains: escapeLike(q), mode: 'insensitive' } },
@@ -284,7 +286,7 @@ export async function listAdminOrders(query: AdminOrderListQuery): Promise<Admin
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: page * ADMIN_PAGE_SIZE,
       take: ADMIN_PAGE_SIZE,
-      select: { id: true, orderNo: true, createdAt: true, receiverName: true, totalAmount: true, status: true },
+      select: { id: true, orderNo: true, createdAt: true, receiverName: true, totalAmount: true, status: true, fulfillmentMethod: true },
     }),
   ]);
 
@@ -310,8 +312,10 @@ export async function listAdminOrders(query: AdminOrderListQuery): Promise<Admin
       receiverName: r.receiverName,
       totalAmount: r.totalAmount,
       status: r.status,
-      statusLabel: STATUS_LABELS[r.status],
+      // 自取的 SHIPPED／COMPLETED 是「可取貨」「已取貨」（規格 v3.0 R10、AC-46）
+      statusLabel: statusLabel(r.status, r.fulfillmentMethod),
       needsManualHandling: flagged.has(r.id),
+      fulfillmentMethod: r.fulfillmentMethod,
     })),
     page,
     size: ADMIN_PAGE_SIZE,

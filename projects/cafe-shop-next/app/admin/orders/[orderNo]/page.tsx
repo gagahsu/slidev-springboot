@@ -1,4 +1,4 @@
-// 後台：訂單明細（規格 006 R4、R5、R6、R9；plan §3.4、§3.8.1）。狀態、R6 的警告、明細、收件人、付款紀錄、出貨／改物流單號／完成／取消的按鈕。
+// 後台：訂單明細（規格 006 R4、R4a、R5、R6、R9；plan §3.4、§3.8.1）。狀態、R6 的警告、明細、收件人、付款紀錄、出貨／改物流單號／完成／取消的按鈕。
 // 每一筆付款紀錄都有「向綠界查詢」（R9，006 T11）：查詢結果、「照查詢結果更新」、紅字在 components/admin/PaymentQuery.tsx。
 // 第一行 requireAdminPage()：沒登入轉 /login?next=/admin、USER 看 403（AC-07）；不靠 layout。
 // instant = false：權限要在回應開始前決定，整頁在請求時算完；params 直接 await，不另外包 <Suspense>（plan §3.8.1）。
@@ -33,6 +33,7 @@ export default async function AdminOrderDetailPage({ params }: PageProps<'/admin
   await requireAdminPage();
   const { orderNo } = await params;
   const order = await loadOrder(orderNo);
+  const pickup = order.fulfillmentMethod === 'PICKUP';
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
       <Link href="/admin/orders" className="text-sm text-zinc-500 hover:underline">
@@ -62,15 +63,29 @@ export default async function AdminOrderDetailPage({ params }: PageProps<'/admin
         <dd>{time(order.createdAt)}</dd>
         <dt className="text-zinc-500">付款時間</dt>
         <dd>{time(order.paidAt)}</dd>
-        <dt className="text-zinc-500">出貨時間</dt>
-        <dd>{time(order.shippedAt)}</dd>
-        <dt className="text-zinc-500">物流單號</dt>
-        <dd data-testid="admin-order-tracking">
-          {order.trackingNo ?? '—'}
-          {order.trackingNoUpdatedAt && <span className="ml-2 text-zinc-500">（最後修改 {displayTime(order.trackingNoUpdatedAt)}）</span>}
-        </dd>
-        <dt className="text-zinc-500">完成時間</dt>
-        <dd>{time(order.completedAt)}</dd>
+        <dt className="text-zinc-500">取貨方式</dt>
+        <dd data-testid="admin-order-fulfillment">{pickup ? '到店自取' : '宅配'}</dd>
+        {pickup ? (
+          <>
+            {/* 自取：可取貨時間存在 shippedAt、取貨時間存在 completedAt；沒有物流單號（v3.0 R4a、AC-47） */}
+            <dt className="text-zinc-500">可取貨時間</dt>
+            <dd data-testid="admin-order-ready-at">{time(order.shippedAt)}</dd>
+            <dt className="text-zinc-500">取貨時間</dt>
+            <dd>{time(order.completedAt)}</dd>
+          </>
+        ) : (
+          <>
+            <dt className="text-zinc-500">出貨時間</dt>
+            <dd>{time(order.shippedAt)}</dd>
+            <dt className="text-zinc-500">物流單號</dt>
+            <dd data-testid="admin-order-tracking">
+              {order.trackingNo ?? '—'}
+              {order.trackingNoUpdatedAt && <span className="ml-2 text-zinc-500">（最後修改 {displayTime(order.trackingNoUpdatedAt)}）</span>}
+            </dd>
+            <dt className="text-zinc-500">完成時間</dt>
+            <dd>{time(order.completedAt)}</dd>
+          </>
+        )}
         <dt className="text-zinc-500">取消時間</dt>
         <dd>{time(order.cancelledAt)}</dd>
       </dl>
@@ -116,8 +131,13 @@ export default async function AdminOrderDetailPage({ params }: PageProps<'/admin
           <dd>{order.receiverName}</dd>
           <dt className="text-zinc-500">手機</dt>
           <dd>{order.receiverPhone}</dd>
-          <dt className="text-zinc-500">地址</dt>
-          <dd>{order.receiverAddress}</dd>
+          {/* 自取不顯示地址（訂單存的是空字串）；手機照常顯示，店員要核對末三碼（004-orders R19） */}
+          {!pickup && (
+            <>
+              <dt className="text-zinc-500">地址</dt>
+              <dd>{order.receiverAddress}</dd>
+            </>
+          )}
           <dt className="text-zinc-500">備註</dt>
           <dd>{order.note ?? '—'}</dd>
         </dl>

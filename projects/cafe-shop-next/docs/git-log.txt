@@ -143,3 +143,6 @@ d9c9ded feat(004-orders): next-task run 2（人工檢查後 commit）
 4ced339 feat(006-admin): next-task run 2（人工檢查後 commit）
 217304d feat(006-admin): next-task run 3（人工檢查後 commit）
 4218ed5 feat(006-admin): next-task run 4（人工檢查後 commit）
+ae546fe feat(006-admin): T23 訂單列表與明細的取貨方式、報表與摘要的自取測試 [AC-44, AC-46, AC-48, AC-49]（手動，沒有 claude -p）
+20a5ee3 feat(006-admin): T24 後台的自取按鈕、列表、明細與 e2e [AC-46, AC-47]（手動，沒有 claude -p；e2e 待驗收時跑）
+8232581 docs(004-orders): T22 到店自取安全審查（子代理，只讀）：沒有高、中；低 1 項列成 T23
