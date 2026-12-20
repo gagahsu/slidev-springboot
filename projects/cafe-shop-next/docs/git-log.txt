@@ -118,3 +118,4 @@ b2f7656 feat(006-admin): next-task run 3（人工檢查後 commit）
 2e71874 feat(006-admin): next-task run 1（人工檢查後 commit）
 134beee spec(006-admin): v2.2 補上驗收找到的 10 項行為、規格清單最多 50 個、搜尋字最多 100 字；記下 Samson 2026-12-19 的決定
 f2d1153 fix(006-admin): T15–T18 formToObject 不受 prototype 影響、規格最多 50 個、搜尋字最多 100 字、圖片空間的錯誤只留 name 與 message、更新過時註解（手動，沒有 claude -p）
+181e43a test(006-admin): 2026-12-20 驗收：完整 e2e 62 全過（規格 v2.2 與 T15～T18）

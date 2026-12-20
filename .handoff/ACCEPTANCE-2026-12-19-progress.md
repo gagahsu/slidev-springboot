@@ -54,3 +54,6 @@ Samson 回「照建議做」（四件事），T16 先前已選「Use suggested l
 3. 第 15 集。
 4. `.handoff/cafe-shop-next-README.md` 最後一段（「沒有 `claude -p` 的環境補寫」那段改成實際結果；T15～T18、規格 v2.2 也是手動）。
 5. pack-downloads、audit、site:build，最後刪 `.handoff/`。006 T13 留到真的部署 Vercel（TODO 12）。
+
+## 2026-12-20（Claude Code 接手，照上面五步）
+- 第 1 步完成：還原 bundle、完整 `npm run e2e` **62 全過**；npm test 515、test:db 516、tsc、eslint、build 過。cafe-shop `181e43a`。

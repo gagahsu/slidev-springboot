@@ -218,3 +218,4 @@ Each claude -p run prints "Ignoring 14 permissions.allow entries from .claude/se
 ### 2026-12-19 規格 006 v2.2 與 T15～T18（手動，沒有 claude -p）
 - Samson 回「照建議做」，T16 選「Use suggested limits」。規格 v2.2：ra006-1 的 10 項照現在的程式寫進規格；規格清單最多 50 個、搜尋字最多用前 100 字；「照查詢結果更新」重新查到不是已付款只回付款狀態。
 - commit：134beee（規格 v2.2）、f2d1153（T15～T18 程式和測試）。先寫測試看到 5 個紅燈，改完 npm test 515、test:db 516 通過，build 通過；完整 e2e 沒跑（沒有瀏覽器）。沒有 AI 執行紀錄，不能當投影片的實錄。
+- **2026-12-20 驗收**（Claude Code，從 bundle 還原 `f2d1153`）：`npm test` 515、`npm run test:db` 516、`tsc`（先 `npx next typegen`）、eslint 0 errors、`build`、**完整 `npm run e2e` 62 全過**，沒改任何測試。cafe-shop `181e43a` 補進 006 tasks 驗收紀錄。
