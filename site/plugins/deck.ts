@@ -327,6 +327,7 @@ export default function deck(opts: { coursesDir: string, tracksDir: string }): P
       const stages = (Array.isArray(t.stages) ? t.stages : []).map((st: any) => ({
         title: str(st?.title),
         desc: str(st?.desc),
+        choice: str(st?.choice),
         items: (Array.isArray(st?.items) ? st.items : []).flatMap((it: any) => {
           if (it && typeof it.soon === 'string') return [{ soon: it.soon, course: str(it.course), note: str(it.note) }]
           if (!it || typeof it.course !== 'string') { this_warn(`tracks/${name}: 無法辨識的項目 ${JSON.stringify(it)}`); return [] }
@@ -341,6 +342,13 @@ export default function deck(opts: { coursesDir: string, tracksDir: string }): P
           return nums.map(n => ({ course: it.course, ch: `ch${String(n).padStart(2, '0')}` }))
         }),
       }))
+      // stages of one choice group (`choice:`) are alternatives and must sit next to each other
+      const seenChoice = new Set<string>()
+      stages.forEach((st: any, i: number) => {
+        if (!st.choice || stages[i - 1]?.choice === st.choice) return
+        if (seenChoice.has(st.choice)) this_warn(`tracks/${name}: choice「${st.choice}」的階段要連在一起`)
+        seenChoice.add(st.choice)
+      })
       out.push({
         id,
         title: str(t.title, id),

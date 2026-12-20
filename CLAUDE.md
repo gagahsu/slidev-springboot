@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository holds **teaching slides for one or more courses**, rendered by a self-built Vue/Vite site (`site/`). There are ten courses: Spring Boot (57 chapters, `courses/springboot/`), MySQL (11, `courses/mysql/`), Angular (61, `courses/angular/`), Git (20, `courses/git/`), Java (28, `courses/java/`), Java 進階 (23, `courses/java-adv/`) Docker (8, `courses/docker/`, deploys the online shop), SDD 規格驅動開發入門 (9, `courses/sdd/`, the free YouTube intro course: Next.js + SQLite with opencode + Groq; ch09 is a bonus that redoes the same spec in Spring Boot with Claude Code, the entry to the B line) SDD × Claude Code (18, `courses/sdd-spring/`, the follow-up course on the online shop: Spring Boot + Angular with Claude Code, the B line) and SDD × Claude Code：一個人加 AI 做出線上商城 (16, `courses/sdd-next/`, the A line: the same shop built alone in Next.js with Claude Code); more can be added as sibling folders. Two learning tracks (`tracks/`) order them for teaching. It is **not** a Spring Boot Java application — the content is about Spring Boot, but the repository itself is a Node.js project. The original Slidev setup in the repo root still works for the Spring Boot course.
+This repository holds **teaching slides for one or more courses**, rendered by a self-built Vue/Vite site (`site/`). There are ten courses: Spring Boot (57 chapters, `courses/springboot/`), MySQL (11, `courses/mysql/`), Angular (61, `courses/angular/`), Git (20, `courses/git/`), Java (28, `courses/java/`), Java 進階 (23, `courses/java-adv/`) Docker (8, `courses/docker/`, deploys the online shop), SDD 規格驅動開發入門 (9, `courses/sdd/`, the free YouTube intro course: Next.js + SQLite with opencode + Groq; ch09 is a bonus that redoes the same spec in Spring Boot with Claude Code, the entry to the B line) SDD × Claude Code (18, `courses/sdd-spring/`, the follow-up course on the online shop: Spring Boot + Angular with Claude Code, the B line) and SDD × Claude Code：一個人加 AI 做出線上商城 (16, `courses/sdd-next/`, the A line: the same shop built alone in Next.js with Claude Code); more can be added as sibling folders. Three learning tracks (`tracks/`) order them for teaching. It is **not** a Spring Boot Java application — the content is about Spring Boot, but the repository itself is a Node.js project. The original Slidev setup in the repo root still works for the Spring Boot course.
 
 ## Commands
 
@@ -70,6 +70,7 @@ courses/
                             cafe-shop-next-starter.zip (ch02) and cafe-shop-next.zip in public/downloads/sdd-next/
 tracks/basic.yaml        ← learning tracks (學程): ordered stages of chapters across courses
 tracks/advanced.yaml
+tracks/sdd.yaml          ← SDD 學程: sdd ch01–09, then 二選一 A 線 sdd-next / B 線 sdd-spring (`choice:` stages)
 specs/CAFE-SPEC.md       ← basic-track project (Corner Café one-page site); shared by all courses
 specs/SHOP-SPEC.md       ← advanced-track project (Corner Café online shop + ECPay sandbox); replaced the retired survey project
 TODO.md                  ← open items (manual ECPay card test, version re-checks); update its status when finishing one
@@ -186,7 +187,7 @@ Per course vs site-wide:
 
 ### Learning tracks (學程)
 
-The picker shows the tracks above the courses. A track (`tracks/<id>.yaml`, page `#/track/<id>`) is an ordered list of stages; each stage lists chapters from any course, in teaching order. Today: `basic` (基礎學程, ends with the Corner Café one-page site) and `advanced` (進階學程, ends with the online shop).
+The picker shows the tracks above the courses. A track (`tracks/<id>.yaml`, page `#/track/<id>`) is an ordered list of stages; each stage lists chapters from any course, in teaching order. Today: `basic` (基礎學程, ends with the Corner Café one-page site), `advanced` (進階學程, ends with the online shop) and `sdd` (SDD 學程: the intro course, then A 線 or B 線).
 
 ```yaml
 title: 基礎學程          # also short, description, logo, color, order, project
@@ -199,6 +200,7 @@ stages:
 ```
 
 - A chapter opened from a track page carries `?track=<id>`. While the chapter is part of that track, 「下一章／上一章」 follow the track (across courses, skipping chapters not in the track), the deck shows a chip like `基礎 14/63`, the close button returns to the track page, and presenter mode / the audience window keep the query. Navigating to a chapter outside the track drops it.
+- Alternative routes: stages with the same `choice: <label>` (they must be next to each other) are 「選一條上」. The track page shows them under one stage number with a dashed note; the student's path takes, per group, the stage holding the chapter being viewed, else the one with the most slides seen, else the first. Track progress, 「繼續學程」, the chapter count and 「下一章／上一章」 follow that path only (`pathStages` / `trackRoute` in `src/lib/track.ts`); `trackChapters` still lists every chapter (track membership).
 - `soon` items, and chapters or courses that are not on the site yet, show as 準備中 and are skipped by navigation; they become links automatically once the chapter exists.
 - Track progress is computed from each course's own progress (no separate record); 「繼續學程」 opens the first unfinished chapter.
 - Code: `plugins/deck.ts` (`tracksInfo`, exported as `tracks` from `virtual:deck`), `src/lib/track.ts`, `src/pages/Track.vue`, track handling in `src/lib/useDeck.ts`.

@@ -29,7 +29,8 @@ declare module 'virtual:deck' {
     color: string
     order: number
     project: string
-    stages: { title: string, desc: string, items: TrackItemRaw[] }[]
+    /** `choice`: stages with the same non-empty choice are alternatives; the student takes one */
+    stages: { title: string, desc: string, choice: string, items: TrackItemRaw[] }[]
   }
   export const tracks: TrackInfo[]
   export const courses: CourseInfo[]

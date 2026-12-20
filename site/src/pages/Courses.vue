@@ -3,7 +3,7 @@ import { computed, inject, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import { chapterById, courseById, courses, slideCount, tracks } from '../lib/deck'
-import { itemsPct, trackChapters, trackStages } from '../lib/track'
+import { stageCount, trackPct as pathPct, trackRoute, trackStages } from '../lib/track'
 import { courseProgress, progress } from '../lib/progress'
 import { normalizeCode } from '../lib/room'
 import { liveClass } from '../lib/settings'
@@ -34,7 +34,7 @@ function coursePct(id: string) {
   return Math.round(done / Math.max(1, slideCount(c)) * 100)
 }
 
-const trackPct = (t: (typeof tracks)[number]) => itemsPct(trackStages(t).flatMap(s => s.items))
+const trackPct = (t: (typeof tracks)[number]) => pathPct(t)
 const trackSoon = (t: (typeof tracks)[number]) => trackStages(t).reduce((n, s) => n + s.items.filter(i => i.kind === 'soon').length, 0)
 
 onMounted(() => { document.title = '課程總覽' })
@@ -77,7 +77,7 @@ onMounted(() => { document.title = '課程總覽' })
             <span class="body">
               <strong>{{ t.title }}</strong>
               <span class="desc">{{ t.description }}</span>
-              <span class="meta">{{ t.stages.length }} 個階段 · {{ trackChapters(t).length }} 章<template v-if="trackSoon(t)"> · {{ trackSoon(t) }} 項準備中</template></span>
+              <span class="meta">{{ stageCount(t) }} 個階段 · {{ trackRoute(t).length }} 章<template v-if="trackSoon(t)"> · {{ trackSoon(t) }} 項準備中</template></span>
               <span class="foot">
                 <span class="bar" role="progressbar" :aria-valuenow="trackPct(t)" aria-valuemin="0" aria-valuemax="100" :aria-label="`${t.title} 進度`"><i :style="{ width: `${trackPct(t)}%` }" /></span>
                 <span class="pct">{{ trackPct(t) }}%</span>

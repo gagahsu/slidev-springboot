@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import { useRoute, useRouter } from 'vue-router'
 import { chapterById, courseById, legacyCourse, loadChapter, type Slide } from './deck'
 import { routeChapterAt } from './route'
-import { trackById, trackIndexOf, trackNeighbor, trackChapters } from './track'
+import { trackById, trackIndexOf, trackNeighbor, trackRoute } from './track'
 import { clearPage, draw, redo, undo } from './draw'
 import { visit } from './progress'
 import { room } from './room'
@@ -38,8 +38,9 @@ export function useDeck(role: Role) {
   const trackPos = computed(() => {
     const t = track.value
     if (!t) return undefined
-    const list = trackChapters(t)
-    const at = trackIndexOf(t, courseId.value, chId.value)
+    // along the student's path: a chapter of the A line counts A, not B
+    const list = trackRoute(t, { course: courseId.value, ch: chId.value })
+    const at = list.findIndex(i => i.course.id === courseId.value && i.ch.id === chId.value)
     return { n: at + 1, total: list.length, stage: list[at].stage + 1, stageTitle: t.stages[list[at].stage].title }
   })
   /** next / previous chapter: along the track when there is one (may be in another course), else within the course */

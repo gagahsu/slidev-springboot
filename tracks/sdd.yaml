@@ -1,0 +1,29 @@
+# 學程設定（格式說明見 basic.yaml）
+# 階段可以加 choice：choice 相同、連在一起的階段是「選一條上」的路線（A 線 / B 線）。
+#   學程進度、「繼續學程」和「下一章」只算學生正在上的那一條（看過頁數最多的；都沒看過就是第一條）。
+
+title: SDD 學程
+short: SDD
+description: 先用免費工具學會「先寫規格、再讓 AI 寫程式」，再選一條路線，用 Claude Code 和一份份規格做出轉角咖啡線上商店：A 線一個人用 Next.js 做完全端，B 線用團隊分工的 Spring Boot + Angular。
+logo: SD
+color: pink
+order: 3
+project: 轉角咖啡線上商店（A 線 Next.js 全端／B 線 Spring Boot + Angular）
+
+stages:
+  - title: SDD 入門
+    desc: 用 opencode + Groq 寫規格、審規格、拆任務、寫測試，做出菜單與線上訂位；加映章把同一份規格換成 Spring Boot + Claude Code
+    items:
+      - { course: sdd, chapters: ["1-9"] }
+
+  - title: A 線：一個人加 AI 做出線上商城
+    desc: 接案者與新創的路線：Next.js + Prisma + PostgreSQL，商品、購物車、訂單、綠界金流、會員與後台，最後部署到 Vercel
+    choice: 進階二選一
+    items:
+      - { course: sdd-next, chapters: ["1-16"] }
+
+  - title: B 線：企業級線上商城的 AI 協作開發
+    desc: 團隊開發的路線：Spring Boot + Angular，API 契約、交易與防超賣、綠界金流、安全審查，把團隊規範寫進 CLAUDE.md、skills 與 hooks
+    choice: 進階二選一
+    items:
+      - { course: sdd-spring, chapters: ["1-18"] }

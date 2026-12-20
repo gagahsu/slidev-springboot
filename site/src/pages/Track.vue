@@ -2,7 +2,7 @@
 import { computed, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
-import { chapterDone, itemsPct, nextUnfinished, trackById, trackChapters, trackStages, type TrackItem } from '../lib/track'
+import { chapterDone, itemsPct, nextUnfinished, pathStages, stageCount, trackById, trackPct, trackRoute, trackStages, type TrackItem } from '../lib/track'
 
 // One learning track (#/track/<id>): stages of chapters from several courses, in teaching order.
 // Chapters open with ?track=<id> so 「下一章」 follows the track across courses.
@@ -15,11 +15,18 @@ watch(found, (t) => { if (!t && route.path.startsWith('/track/')) router.replace
 let last = found.value!
 const track = computed(() => (last = found.value ?? last))
 const stages = computed(() => trackStages(track.value))
-const chapters = computed(() => trackChapters(track.value))
+// chapters on the student's path: one stage of each choice group (二選一)
+const chapters = computed(() => trackRoute(track.value))
+const onPath = computed(() => new Set(pathStages(track.value)))
+/** stage number as the student counts it: the alternatives of a choice group share one number */
+const stageNo = computed(() => {
+  let n = 0
+  return stages.value.map((st, i) => (st.choice && stages.value[i - 1]?.choice === st.choice ? n : ++n))
+})
+const firstOfChoice = (si: number) => !!stages.value[si].choice && stages.value[si - 1]?.choice !== stages.value[si].choice
 const soonCount = computed(() => stages.value.reduce((n, s) => n + s.items.filter(i => i.kind === 'soon').length, 0))
 const slides = computed(() => chapters.value.reduce((n, i) => n + i.ch.count, 0))
-const allItems = computed(() => stages.value.flatMap(s => s.items))
-const pct = computed(() => itemsPct(allItems.value))
+const pct = computed(() => trackPct(track.value))
 
 /** 「繼續學程」: first unfinished chapter, at the first slide not seen yet */
 const resume = computed(() => {
@@ -43,7 +50,7 @@ watchEffect(() => { document.title = track.value.title })
         <span class="logo" aria-hidden="true">{{ track.logo }}</span>
         <div>
           <h1>{{ track.title }}</h1>
-          <p>{{ stages.length }} 個階段 · {{ chapters.length }} 章 · {{ slides.toLocaleString() }} 張投影片<template v-if="soonCount"> · {{ soonCount }} 項準備中</template></p>
+          <p>{{ stageCount(track) }} 個階段 · {{ chapters.length }} 章 · {{ slides.toLocaleString() }} 張投影片<template v-if="soonCount"> · {{ soonCount }} 項準備中</template></p>
         </div>
       </div>
     </header>
@@ -60,11 +67,12 @@ watchEffect(() => { document.title = track.value.title })
         </RouterLink>
       </div>
 
-      <section v-for="(st, si) in stages" :key="si" class="stage">
+      <section v-for="(st, si) in stages" :key="si" class="stage" :class="{ alt: st.choice && !onPath.has(si), first: firstOfChoice(si) }">
+        <p v-if="firstOfChoice(si)" class="choice-head"><b>{{ st.choice }}</b>下面幾條路線選一條上，學程進度和「下一章」只算你正在上的那一條</p>
         <div class="stage-head">
-          <span class="step">{{ si + 1 }}</span>
+          <span class="step">{{ stageNo[si] }}</span>
           <div>
-            <h2>{{ st.title }}</h2>
+            <h2>{{ st.title }}<span v-if="st.choice && onPath.has(si) && itemsPct(st.items) > 0" class="chosen">你的路線</span></h2>
             <p>{{ st.desc }}</p>
           </div>
           <span class="stage-pct">{{ itemsPct(st.items) }}%</span>
@@ -117,6 +125,10 @@ main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; }
 .step { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--u); box-shadow: 0 3px 0 var(--u-dark); color: #fff; font-size: 18px; font-weight: 900; }
 .stage-head h2 { margin: 0; font-size: 20px; font-weight: 900; color: #2b2b2b; }
 .stage-head p { margin: 2px 0 0; color: var(--c-ink-soft); font-size: 14px; font-weight: 700; }
+.choice-head { margin: 0 0 14px; padding: 10px 14px; border: 2px dashed var(--u); border-radius: 14px; color: var(--c-ink-soft); font-size: 14px; font-weight: 800; }
+.choice-head b { margin-right: 8px; padding: 2px 8px; border-radius: 8px; background: var(--u); color: #fff; font-size: 12px; }
+.chosen { margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: var(--u-soft); color: var(--u-dark); font-size: 12px; font-weight: 900; vertical-align: middle; }
+.stage.alt .stage-head { opacity: .7; }
 .stage-pct { margin-left: auto; color: var(--c-muted); font-size: 13px; font-weight: 900; }
 
 .items { display: grid; gap: 8px; margin: 14px 0 0 19px; padding: 0 0 0 33px; border-left: 3px solid var(--c-line); list-style: none; }
