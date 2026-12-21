@@ -1,6 +1,6 @@
 # 學程設定（格式說明見 basic.yaml）
 # 階段可以加 choice：choice 相同、連在一起的階段是「選一條上」的路線（A 線 / B 線）。
-#   學程進度、「繼續學程」和「下一章」只算學生正在上的那一條（看過頁數最多的；都沒看過就是第一條）。
+#   學程進度、「繼續學程」和「下一章」只算學生正在上的那一條（看過頁數最多的；都沒看過就是第一條，所以 B 線排前面：入門第 9 集就是 B 線入口）。
 
 title: SDD 學程
 short: SDD
@@ -16,14 +16,14 @@ stages:
     items:
       - { course: sdd, chapters: ["1-9"] }
 
-  - title: A 線：一個人加 AI 做出線上商城
-    desc: 接案者與新創的路線：Next.js + Prisma + PostgreSQL，商品、購物車、訂單、綠界金流、會員與後台，最後部署到 Vercel
-    choice: 進階二選一
-    items:
-      - { course: sdd-next, chapters: ["1-16"] }
-
   - title: B 線：企業級線上商城的 AI 協作開發
     desc: 團隊開發的路線：Spring Boot + Angular，API 契約、交易與防超賣、綠界金流、安全審查，把團隊規範寫進 CLAUDE.md、skills 與 hooks
     choice: 進階二選一
     items:
       - { course: sdd-spring, chapters: ["1-18"] }
+
+  - title: A 線：一個人加 AI 做出線上商城
+    desc: 接案者與新創的路線：Next.js + Prisma + PostgreSQL，商品、購物車、訂單、綠界金流、會員與後台，最後部署到 Vercel
+    choice: 進階二選一
+    items:
+      - { course: sdd-next, chapters: ["1-16"] }

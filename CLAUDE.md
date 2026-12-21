@@ -70,7 +70,7 @@ courses/
                             cafe-shop-next-starter.zip (ch02) and cafe-shop-next.zip in public/downloads/sdd-next/
 tracks/basic.yaml        ← learning tracks (學程): ordered stages of chapters across courses
 tracks/advanced.yaml
-tracks/sdd.yaml          ← SDD 學程: sdd ch01–09, then 二選一 A 線 sdd-next / B 線 sdd-spring (`choice:` stages)
+tracks/sdd.yaml          ← SDD 學程: sdd ch01–09, then 二選一 B 線 sdd-spring / A 線 sdd-next (`choice:` stages; B first, so it is the default after ch09)
 specs/CAFE-SPEC.md       ← basic-track project (Corner Café one-page site); shared by all courses
 specs/SHOP-SPEC.md       ← advanced-track project (Corner Café online shop + ECPay sandbox); replaced the retired survey project
 TODO.md                  ← open items (manual ECPay card test, version re-checks); update its status when finishing one
