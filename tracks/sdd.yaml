@@ -4,7 +4,7 @@
 
 title: SDD 學程
 short: SDD
-description: 先用免費工具學會「先寫規格、再讓 AI 寫程式」，再選一條路線，用 Claude Code 和一份份規格做出轉角咖啡線上商店：A 線一個人用 Next.js 做完全端，B 線用團隊分工的 Spring Boot + Angular。
+description: 先用免費工具學會「先寫規格、再讓 AI 寫程式」，再選一條路線，用 Claude Code 和一份份規格做出轉角咖啡線上商店：A 線一個人用 Next.js 做完全端，B 線用團隊分工的 Spring Boot + Angular。最後把 AI 的工作環境（Harness）和持續執行的迴圈（Loop）準備好。
 logo: SD
 color: pink
 order: 3
@@ -27,3 +27,13 @@ stages:
     choice: 進階二選一
     items:
       - { course: sdd-next, chapters: ["1-16"] }
+
+  - title: Harness：為 AI 打造好的工作環境
+    desc: 規格告訴 AI 要做什麼，harness 決定它在什麼環境裡做：地圖、檢查、圍欄與關卡（只需要先上過入門課，也可以提前來看）
+    items:
+      - { course: harness, chapters: ["1-5"] }
+
+  - title: Loop：讓 AI 持續執行與修正
+    desc: 設計一個會自己挑任務、檢查、退件、存檔的迴圈，以及最重要的：什麼時候要停下來叫人
+    items:
+      - { course: loop, chapters: ["1-5"] }

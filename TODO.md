@@ -118,3 +118,13 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 3. 006 T13 上線前的實測是手動，結果寫進 `specs/006-admin/tasks.md` 的驗收紀錄。
 4. 用互動模式（按過「信任」）照第 2 集重跑一次：非互動模式時 `permissions.allow` 不生效，畫面和權限詢問可能跟投影片不同。
 5. Claude Code 改版後，重新確認 skills、hooks、`/rewind`、`/context` 與投影片一致；AI 的回覆每次不同，錄影時跟投影片不一樣就在旁白說明，或換成當下的實錄。
+
+### 13. Harness／Loop Engineering（harness、loop）：錄影前確認 — `待辦`
+
+`courses/harness/`、`courses/loop/`（各 5 集）和參考專案 `projects/cafe-harness`（2026-12-29）。投影片裡的 AI 輸出、花費和時間都是實際跑出來的，紀錄在 `projects/cafe-harness/docs/ai-runs.md`。錄影前請：
+
+1. 沒有實跑的部分：`/loop`、桌面版與雲端排程、GitHub Actions、`claude --worktree`、Codex 與 opencode 的對應功能，只依官方文件寫。
+2. 用互動模式（按過「信任」）重跑 Harness 第 4 集：權限詢問的畫面會跟 `claude -p` 不同。
+3. Claude Code 改版後，重新確認 `/goal`、`/loop`、hooks 的結束碼、`--max-budget-usd` 與投影片一致。
+4. Windows 沒有測試：`loop/loop.mjs` 和 hooks 只在 Linux 跑過，Windows 上 `claude` 是 `claude.cmd`，可能要調整啟動方式。
+5. 對照實驗樣本很小（每組 1～3 次），結果只能當例子；重跑後數字不同就換成當下的實錄。

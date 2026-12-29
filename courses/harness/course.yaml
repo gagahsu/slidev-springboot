@@ -1,0 +1,25 @@
+# 課程設定。Harness Engineering 入門（5 集），接在 SDD 之後：SDD 管「要做什麼」，harness 管「AI 在什麼環境裡做」。
+# 實作專案：projects/cafe-harness（以入門課的 sdd-cafe 為底，加上 AGENTS.md 地圖、npm run check、hooks、verifier 與 loop），下一門課 loop 共用同一個專案。
+# 投影片裡引用的 AI 輸出都是用 claude -p 實際跑出來的，紀錄在 projects/cafe-harness/docs/ai-runs.md。
+# 貫穿故事：小艾（= AI）還是同一個人，林店長這次不改說明書，改的是吧台：動線圖、試喝機、上鎖的櫃子、出餐口的檢查。
+
+title: Harness Engineering：為 AI 打造好的工作環境
+short: Harness
+description: 同一個 AI，換一個工作環境，結果就不一樣。用 Claude Code 為轉角咖啡的專案加上地圖（AGENTS.md）、感測器（npm run check）、圍欄與關卡（權限、hooks），讓 AI 自己發現錯、自己修好，該問人的時候停下來。
+logo: HE
+color: blue
+order: 11
+searchHint: "AGENTS.md、check、hooks"
+pdfName: harness-engineering
+
+units:
+  - { title: 觀念, desc: 為什麼要管工作環境, from: 1, to: 1, color: blue }
+  - { title: 三種零件, desc: 地圖、感測器、圍欄與關卡, from: 2, to: 4, color: teal }
+  - { title: 長期維護, desc: 一個錯誤變一條規則、太嚴怎麼辦, from: 5, to: 5, color: orange }
+
+chapters:
+  ch01: { title: "為什麼要管 AI 的工作環境", subtitle: "Agent = 模型 + Harness / 一個誠實的對照實驗" }
+  ch02: { title: "地圖：讓 AI 知道去哪裡找", subtitle: "AGENTS.md / 給地圖不給百科 / 規矩分兩種" }
+  ch03: { title: "感測器：讓 AI 自己發現錯", subtitle: "npm run check / 寫給 AI 看的錯誤訊息" }
+  ch04: { title: "圍欄與關卡", subtitle: "權限 / hooks / 上限改成 24 位的實驗" }
+  ch05: { title: "越用越好的 Harness", subtitle: "一個錯誤變一條規則 / 太嚴了怎麼辦 / 作業" }
