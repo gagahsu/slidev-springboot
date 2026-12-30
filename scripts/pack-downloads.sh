@@ -80,7 +80,7 @@ stage tdd-kit/tdd-kit courses/tdd/kit/*.md $t/.claude/skills/tdd/SKILL.md
 common="$t/CLAUDE.md $t/package.json $t/package-lock.json $t/tsconfig.json $t/stryker.config.json $t/.gitignore $t/.claude $t/specs"
 stage tdd-full/cafe-tdd $common $t/README.md $t/lib $t/tests $t/docs
 (cd "$tmp/tdd-full" && zip -qrX - cafe-tdd) > "$out/tdd/cafe-tdd.zip"
-stage tdd-starter/cafe-tdd-starter $common $t/README.md $t/starter/lib
+stage tdd-starter/cafe-tdd-starter $common $t/starter/README.md $t/starter/lib
 (cd "$tmp/tdd-starter" && zip -qrX - cafe-tdd-starter) > "$out/tdd/cafe-tdd-starter.zip"
 
 # Harness Engineering、Loop Engineering：範本（單檔 + 一包）、參考解答、起點專案

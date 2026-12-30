@@ -134,7 +134,7 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 `courses/tdd/`（5 集）和參考專案 `projects/cafe-tdd`（2026-12-30）。投影片裡的 AI 輸出、花費和時間都是實際跑出來的，紀錄在 `projects/cafe-tdd/docs/ai-runs.md`。錄影前請：
 
 1. 實驗樣本很小（每組 1～4 次），只能當例子；重跑後數字不同，就換成當下的實錄。
-2. `/tdd` 只用 `claude -p` 跑過 C1（大、小模型各 1 次）。用互動模式從起點專案做完 C1～C6，看 commit 和權限詢問的畫面。
+2. ~~`/tdd` 用互動模式做完 C1～C6~~ 已完成（2026-12-30，大模型 1 次，紀錄在 `ai-runs.md` 第 7 節）。發現紅燈和綠燈會放在同一個指令裡只問一次，待決定要不要改 `/tdd`，讓它在紅燈後停下來。
 3. 作業 C7（生日月送蛋糕）只出了題目，沒有參考答案。
 4. Windows 沒有測試（`npm test`、`npm run mutate`）。
 5. 第 3 集引用的兩篇文章（Willison、Böckeler）可能更新，錄影前再看一次。
