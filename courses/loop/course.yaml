@@ -1,0 +1,25 @@
+# 課程設定。Loop Engineering 入門（5 集），接在 Harness Engineering 之後：環境準備好了，才放手讓 AI 一輪一輪做下去。
+# 實作專案：projects/cafe-harness 的 loop/loop.mjs，把 specs/002-staff 的 S1～S6 做完。
+# 投影片裡引用的 AI 輸出、花費、輪數都是實際跑出來的，紀錄在 projects/cafe-harness/docs/ai-runs.md。
+# 貫穿故事：林店長不想整天站在小艾旁邊說「下一張」，於是設計一條「夜班流程」：挑工作單 → 做 → 試喝機 → 另一個人驗收 → 蓋章。
+
+title: Loop Engineering：讓 AI 持續執行與修正
+short: Loop
+description: 不再一句一句下提示詞，改成設計一個迴圈：挑任務、做、檢查、驗收、存檔，再挑下一個。從 /goal 開始，到自己寫一支 loop.mjs，並且學會最重要的事：什麼時候要停。
+logo: LE
+color: orange
+order: 12
+searchHint: "/goal、/loop、煞車"
+pdfName: loop-engineering
+
+units:
+  - { title: 觀念, desc: 從下提示詞到設計迴圈, from: 1, to: 1, color: orange }
+  - { title: 動手做, desc: /goal、自己寫 loop, from: 2, to: 3, color: green }
+  - { title: 放心放手, desc: 煞車、排程、人的工作, from: 4, to: 5, color: purple }
+
+chapters:
+  ch01: { title: "從下提示詞到設計迴圈", subtitle: "一輪有哪五站 / 什麼工作適合" }
+  ch02: { title: "第一個迴圈：/goal", subtitle: "停止條件怎麼寫 / /goal、/loop、Stop hook" }
+  ch03: { title: "自己寫一個 loop", subtitle: "loop.mjs / 每輪全新的對話 / 六個任務實錄" }
+  ch04: { title: "煞車：什麼時候要停", subtitle: "沒有煞車會怎樣 / 卡住、退件、預算" }
+  ch05: { title: "排程、平行與人的工作", subtitle: "/loop、排程、worktree / 你還要做什麼" }

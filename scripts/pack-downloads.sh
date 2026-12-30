@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # 產生網站上給學生下載的檔案（public/downloads/），投影片用 <a href="/downloads/…" download> 連過去。
 # 改了 courses/mysql/sql/、courses/sdd/kit/、courses/sdd-spring/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe、projects/sdd-cafe-spring、
-# projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web、courses/sdd-next/kit/、projects/cafe-shop-next(-starter) 之後，重新執行一次：
+# projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web、courses/sdd-next/kit/、projects/cafe-shop-next(-starter)、
+# courses/harness/kit/、courses/loop/kit/、projects/cafe-harness 之後，重新執行一次：
 #   bash scripts/pack-downloads.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=public/downloads
 rm -rf "$out"
-mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring" "$out/sdd-next"
+mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring" "$out/sdd-next" "$out/harness" "$out/loop"
 
 # MySQL 課的建表與範例資料
 cp courses/mysql/sql/corner_cafe/schema.sql courses/mysql/sql/corner_cafe/seed.sql "$out/corner_cafe/"
@@ -70,5 +71,25 @@ stage next-starter/cafe-shop projects/cafe-shop-next-starter/.
 (cd "$tmp/next-starter" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next-starter.zip"
 stage next-shop/cafe-shop $n/.
 (cd "$tmp/next-shop" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next.zip"
+
+# Harness Engineering、Loop Engineering：範本（單檔 + 一包）、參考解答、起點專案
+cp courses/harness/kit/*.md "$out/harness/"
+cp courses/loop/kit/*.md "$out/loop/"
+stage harness-kit/harness-kit courses/harness/kit/*.md courses/loop/kit/*.md
+(cd "$tmp/harness-kit" && zip -qrX - harness-kit) > "$out/harness/harness-kit.zip"
+h=projects/cafe-harness
+files="AGENTS.md CLAUDE.md README.md package.json package-lock.json next.config.ts tsconfig.json vitest.config.mts .gitignore .claude scripts specs loop/loop.mjs"
+for v in cafe-harness cafe-harness-starter; do
+  d="$tmp/$v/$v"; mkdir -p "$d"
+  (cd $h && tar -cf - $files) | tar -xf - -C "$d"
+done
+cp -r $h/app $h/lib $h/tests $h/docs "$tmp/cafe-harness/cafe-harness/"
+# 起點 = harness + 入門課 sdd-cafe 的程式 + 還沒打勾的 002 任務
+cp -r projects/sdd-cafe/app projects/sdd-cafe/lib projects/sdd-cafe/tests "$tmp/cafe-harness-starter/cafe-harness-starter/"
+sed -i 's/^- \[x\]/- [ ]/' "$tmp/cafe-harness-starter/cafe-harness-starter/specs/002-staff/tasks.md"
+for v in cafe-harness cafe-harness-starter; do
+  find "$tmp/$v" -exec touch -d '2026-01-01 00:00:00' {} +
+  (cd "$tmp/$v" && zip -qrX - $v) > "$out/harness/$v.zip"
+done
 
 ls -R "$out"

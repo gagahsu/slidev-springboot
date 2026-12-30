@@ -35,6 +35,7 @@ import SessionTag from './anim/SessionTag.vue'
 import RateDelay from './anim/RateDelay.vue'
 import StickyNote from './anim/StickyNote.vue'
 import CacheTrip from './anim/CacheTrip.vue'
+import AiLoop from './anim/AiLoop.vue'
 import GateGuard from './anim/GateGuard.vue'
 import PassCard from './anim/PassCard.vue'
 import Campus from './anim/Campus.vue'
@@ -125,6 +126,7 @@ createApp(App)
   .component('RateDelay', RateDelay)
   .component('StickyNote', StickyNote)
   .component('CacheTrip', CacheTrip)
+  .component('AiLoop', AiLoop)
   .component('GateGuard', GateGuard)
   .component('PassCard', PassCard)
   .component('Campus', Campus)
