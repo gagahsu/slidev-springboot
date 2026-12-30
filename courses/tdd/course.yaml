@@ -1,0 +1,26 @@
+# 課程設定。TDD × AI（5 集），SDD 之後、Harness 之前：SDD 管「要做什麼」，TDD 把它變成「考卷」，讓 AI 照著考。
+# 基礎（紅燈／綠燈、假通過、重構）在 SDD 入門第 6 集；這門課往下講：誰決定答案、怎麼挑例子、考卷夠不夠好、修 bug 與舊程式。
+# 實作專案：projects/cafe-tdd（TypeScript + Vitest，結帳金額計算 checkout、集點 points）。
+# 投影片裡引用的 AI 輸出都是用 claude -p 實際跑出來的，紀錄在 projects/cafe-tdd/docs/ai-runs.md。
+# 貫穿故事：林店長要教小艾（= AI）結帳。測試 = 結帳小考的考卷，預期值 = 店長先寫好的答案。
+
+title: TDD × AI：先寫測試，再叫 AI 寫程式
+short: TDD
+description: AI 寫程式很快，但是誰來決定「算對」？用一個結帳計算的小專案，學會先把規格變成例子和測試，再讓 AI 寫到通過；怎麼檢查測試夠不夠好；怎麼用測試修 bug、整理沒人敢動的舊程式。
+logo: TD
+color: purple
+order: 11
+searchHint: "紅燈、邊界、Stryker"
+pdfName: tdd-ai
+
+units:
+  - { title: 觀念, desc: 為什麼答案要先寫好, from: 1, to: 1, color: purple }
+  - { title: 三個步驟, desc: 例子變測試、紅燈綠燈整理、考卷夠不夠好, from: 2, to: 4, color: blue }
+  - { title: 真實專案, desc: 修 bug、舊程式、什麼時候不用, from: 5, to: 5, color: orange }
+
+chapters:
+  ch01: { title: "為什麼要先寫測試", subtitle: "自己出題自己改 / 補測試的陷阱 / 紅燈、綠燈、整理" }
+  ch02: { title: "把一句話變成測試", subtitle: "同一句話兩種金額 / 邊界三兄弟 / 例子表" }
+  ch03: { title: "紅燈、綠燈、整理", subtitle: "一次一條規則的實錄 / 紅燈要看原因 / 值得嗎" }
+  ch04: { title: "考卷夠不夠好", subtitle: "覆蓋率 100% 的陷阱 / 故意弄壞程式 / 測試被改了" }
+  ch05: { title: "修 bug 與舊程式", subtitle: "先重現再修 / 現狀測試 / 什麼時候不用 TDD" }

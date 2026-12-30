@@ -8,7 +8,7 @@ short: Harness
 description: 同一個 AI，換一個工作環境，結果就不一樣。用 Claude Code 為轉角咖啡的專案加上地圖（AGENTS.md）、感測器（npm run check）、圍欄與關卡（權限、hooks），讓 AI 自己發現錯、自己修好，該問人的時候停下來。
 logo: HE
 color: blue
-order: 11
+order: 12
 searchHint: "AGENTS.md、check、hooks"
 pdfName: harness-engineering
 

@@ -2,13 +2,13 @@
 # 產生網站上給學生下載的檔案（public/downloads/），投影片用 <a href="/downloads/…" download> 連過去。
 # 改了 courses/mysql/sql/、courses/sdd/kit/、courses/sdd-spring/kit/ 或 projects/cafe-static、projects/cafe-web、projects/sdd-cafe、projects/sdd-cafe-spring、
 # projects/cafe-shop-sdd、projects/cafe-shop-api、projects/cafe-shop-web、courses/sdd-next/kit/、projects/cafe-shop-next(-starter)、
-# courses/harness/kit/、courses/loop/kit/、projects/cafe-harness 之後，重新執行一次：
+# courses/tdd/kit/、projects/cafe-tdd、courses/harness/kit/、courses/loop/kit/、projects/cafe-harness 之後，重新執行一次：
 #   bash scripts/pack-downloads.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=public/downloads
 rm -rf "$out"
-mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring" "$out/sdd-next" "$out/harness" "$out/loop"
+mkdir -p "$out/corner_cafe" "$out/cafe_shop" "$out/sdd" "$out/sdd-spring" "$out/sdd-next" "$out/tdd" "$out/harness" "$out/loop"
 
 # MySQL 課的建表與範例資料
 cp courses/mysql/sql/corner_cafe/schema.sql courses/mysql/sql/corner_cafe/seed.sql "$out/corner_cafe/"
@@ -71,6 +71,17 @@ stage next-starter/cafe-shop projects/cafe-shop-next-starter/.
 (cd "$tmp/next-starter" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next-starter.zip"
 stage next-shop/cafe-shop $n/.
 (cd "$tmp/next-shop" && zip -qrX - cafe-shop) > "$out/sdd-next/cafe-shop-next.zip"
+
+# TDD × AI：範本（單檔 + 一包）、參考解答、起點專案（只有規格、skill 和還沒整理的 lib/points.ts）
+t=projects/cafe-tdd
+cp courses/tdd/kit/*.md "$out/tdd/"
+stage tdd-kit/tdd-kit courses/tdd/kit/*.md $t/.claude/skills/tdd/SKILL.md
+(cd "$tmp/tdd-kit" && zip -qrX - tdd-kit) > "$out/tdd/tdd-kit.zip"
+common="$t/CLAUDE.md $t/package.json $t/package-lock.json $t/tsconfig.json $t/stryker.config.json $t/.gitignore $t/.claude $t/specs"
+stage tdd-full/cafe-tdd $common $t/README.md $t/lib $t/tests $t/docs
+(cd "$tmp/tdd-full" && zip -qrX - cafe-tdd) > "$out/tdd/cafe-tdd.zip"
+stage tdd-starter/cafe-tdd-starter $common $t/README.md $t/starter/lib
+(cd "$tmp/tdd-starter" && zip -qrX - cafe-tdd-starter) > "$out/tdd/cafe-tdd-starter.zip"
 
 # Harness Engineering、Loop Engineering：範本（單檔 + 一包）、參考解答、起點專案
 cp courses/harness/kit/*.md "$out/harness/"

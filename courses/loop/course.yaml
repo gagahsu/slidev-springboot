@@ -8,7 +8,7 @@ short: Loop
 description: 不再一句一句下提示詞，改成設計一個迴圈：挑任務、做、檢查、驗收、存檔，再挑下一個。從 /goal 開始，到自己寫一支 loop.mjs，並且學會最重要的事：什麼時候要停。
 logo: LE
 color: orange
-order: 12
+order: 13
 searchHint: "/goal、/loop、煞車"
 pdfName: loop-engineering
 
