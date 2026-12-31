@@ -465,6 +465,7 @@ TDD 不是每件事都適合。
 3. 填例子表，包含**月底最後一天**和**下個月一號早上**
 4. `/tdd C7`，它停在紅燈時，看完失敗原因再說「繼續」
 5. `npm run mutate`，看有沒有活下來的
+6. 請 **test-reviewer** 照規格重算一次答案
 
 <div class="mt-3 text-sm">題目：<a href="/downloads/tdd/homework.md" download><code>homework.md</code></a>　起點：<a href="/downloads/tdd/cafe-tdd.zip" download><code>cafe-tdd.zip</code></a>　全部範本：<a href="/downloads/tdd/tdd-kit.zip" download><code>tdd-kit.zip</code></a></div>
 

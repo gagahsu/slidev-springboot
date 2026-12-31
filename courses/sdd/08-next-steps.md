@@ -268,6 +268,41 @@ class: flex flex-col justify-center items-center text-center
 -->
 
 ---
+
+# 工具會換，這四種能力帶得走
+
+| 能力 | 問自己 | 這門課在哪裡練到 |
+| --- | --- | --- |
+| **分工** | 哪些交給 AI，哪些我自己決定？ | AI 起草，**你拍板**（第 3 集） |
+| **描述** | 目標、背景、怎樣算好，講清楚了嗎？ | 規格與驗收條件（第 3 集） |
+| **判斷** | 它給的東西對嗎？漏了什麼？ | 審規格、測試（第 4、6 集） |
+| **負責** | 每一行我都敢說「這是我交出去的」嗎？ | 逐條驗收（第 7 集） |
+
+<v-click>
+
+<div class="mt-4 p-3 bg-blue-50 border-l-4 border-blue-400 text-gray-700 text-left">
+💡 結果不好時，先看是<b>哪一種沒做到</b>，再決定要不要換模型。
+</div>
+
+</v-click>
+
+<p style="font-size:.75rem; color:#6b7280; margin-top:.8rem;">四種能力（Delegation、Description、Discernment、Diligence）出自 Rick Dakan 與 Joseph Feller 的 AI Fluency Framework（CC BY-NC-SA 4.0）；說明與對照為本課程改寫。</p>
+
+<!--
+工具每個月都在換，但有四種能力，換到哪裡都帶得走。這是兩位學者 Dakan 和 Feller 整理的，其實你在這門課都已經練過了。
+
+第一，分工。哪些交給 AI，哪些自己決定？第三集說的，AI 起草，你拍板。
+
+第二，描述。目標、背景、怎樣算好，講清楚了嗎？這就是規格和驗收條件。
+
+第三，判斷。它給的東西對嗎？漏了什麼？第四集審規格、第六集寫測試，都是在練這個。
+
+第四，負責。交出去的每一行，你敢說「這是我交出去的」嗎？客人訂不到位，不能說是 AI 寫的。第七集逐條驗收，就是在負責。
+
+（下一步）以後結果不好的時候，先看是這四種裡面哪一種沒做到，再決定要不要換模型。很多時候，問題不在模型，是背景沒給，或是沒有人查。
+-->
+
+---
 layout: section
 class: flex flex-col justify-center items-center text-center
 ---

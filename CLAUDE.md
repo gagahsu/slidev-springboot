@@ -112,7 +112,7 @@ projects/                ← reference solutions the chapters quote (not part of
                             Test counts quoted in ch06/ch07 come from running it (27 before v1.1, 29 after). Screenshots in public/sdd/
   cafe-tdd/              ← tdd course project: TypeScript 5.9 + Vitest 5 + StrykerJS 10, no UI or DB. specs/checkout.md (C1–C6), lib/checkout.ts +
                             tests (18 written by hand), lib/points.ts (legacy → 51 tests → fixed → refactored; the untouched original is starter/lib/),
-                            .claude/skills/tdd. `npm test` = 69 tests, `npm run mutate` = 37/37. Zipped as cafe-tdd.zip and cafe-tdd-starter.zip
+                            .claude/skills/tdd, .claude/agents/test-reviewer (recomputes expected values from the spec, read-only; ch04). `npm test` = 69 tests, `npm run mutate` = 37/37. Zipped as cafe-tdd.zip and cafe-tdd-starter.zip
   cafe-harness/          ← harness + loop course result: projects/sdd-cafe + the harness (AGENTS.md, scripts/check*.mjs, .claude/ hooks, verifier
                             agent, next-task skill) + loop/loop.mjs + specs/002-staff, whose code was written by the loop. `npm run check`
                             = types + structure rules + 83 tests. pack-downloads zips it, and also cafe-harness-starter.zip = the same
