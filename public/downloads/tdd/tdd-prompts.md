@@ -26,7 +26,7 @@
 
 ## 4. 一次一條規則
 
-用 `.claude/skills/tdd/SKILL.md`（在 `cafe-tdd` 專案裡）：`/tdd C3`
+用 `.claude/skills/tdd/SKILL.md`（在 `cafe-tdd` 專案裡）：`/tdd C3`。它會停在紅燈，看完失敗原因再回「繼續」。
 
 ## 5. 檢查測試夠不夠好
 
