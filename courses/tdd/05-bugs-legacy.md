@@ -467,14 +467,14 @@ TDD 不是每件事都適合。
 5. `npm run mutate`，看有沒有活下來的
 6. 請 **test-reviewer** 照規格重算一次答案
 
-<div class="mt-3 text-sm">題目：<a href="/downloads/tdd/homework.md" download><code>homework.md</code></a>　起點：<a href="/downloads/tdd/cafe-tdd.zip" download><code>cafe-tdd.zip</code></a>　全部範本：<a href="/downloads/tdd/tdd-kit.zip" download><code>tdd-kit.zip</code></a></div>
+<div class="mt-3 text-sm">題目：<a href="/downloads/tdd/homework.md" download><code>homework.md</code></a>　做完再看：<a href="/downloads/tdd/homework-answer.md" download><code>homework-answer.md</code></a>　起點：<a href="/downloads/tdd/cafe-tdd.zip" download><code>cafe-tdd.zip</code></a>　全部範本：<a href="/downloads/tdd/tdd-kit.zip" download><code>tdd-kit.zip</code></a></div>
 
 <!--
 最後是作業。店長又說了一句話：會員生日當月，送一塊蛋糕。
 
 聽起來很簡單，對吧？買三塊蛋糕，送哪一塊？沒買蛋糕，送不送？送的蛋糕，算不算進滿三百？
 
-找出沒講清楚的地方，自己當店長做決定，寫進規格，填例子表，再叫 AI 來做。沒有標準答案，因為店長是你。
+找出沒講清楚的地方，自己當店長做決定，寫進規格，填例子表，再叫 AI 來做。沒有標準答案，因為店長是你。我放了一份其中一種做法，請你做完再看，比比看我們的決定哪裡不一樣。題目裡還有一題加分題：自備杯填負一，會發生什麼事？
 -->
 
 ---

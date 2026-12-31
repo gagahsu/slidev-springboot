@@ -129,12 +129,12 @@ SHOP-SPEC §10：`docker compose` 跑三個服務（`db` MySQL、`api` 後端、
 4. Windows 沒有測試：`loop/loop.mjs` 和 hooks 只在 Linux 跑過，Windows 上 `claude` 是 `claude.cmd`，可能要調整啟動方式。
 5. 對照實驗樣本很小（每組 1～3 次），結果只能當例子；重跑後數字不同就換成當下的實錄。
 
-### 14. TDD × AI（tdd）：錄影前確認 — `待辦`
+### 14. TDD × AI（tdd）：錄影前確認 — `完成`（2026-12-31）
 
 `courses/tdd/`（5 集）和參考專案 `projects/cafe-tdd`（2026-12-30）。投影片裡的 AI 輸出、花費和時間都是實際跑出來的，紀錄在 `projects/cafe-tdd/docs/ai-runs.md`。錄影前請：
 
 1. 實驗樣本很小（每組 1～4 次），只能當例子；重跑後數字不同，就換成當下的實錄。
-2. ~~`/tdd` 用互動模式做完 C1～C6~~ 已完成（2026-12-30，大模型 1 次，紀錄在 `ai-runs.md` 第 7 節）。原本紅燈和綠燈會放在同一個指令裡只問一次，已改成紅燈後停下來等「繼續」，並重跑 C1～C6 確認（第 8 節）。規格沒寫 `ownCups` 是負數怎麼辦（會多收 5 元），待決定要不要補規則。
-3. 作業 C7（生日月送蛋糕）只出了題目，沒有參考答案。
-4. Windows 沒有測試（`npm test`、`npm run mutate`）。
-5. 第 3 集引用的兩篇文章（Willison、Böckeler）可能更新，錄影前再看一次。
+2. ~~`/tdd` 用互動模式做完 C1～C6~~ 已完成（2026-12-30，大模型 1 次，紀錄在 `ai-runs.md` 第 7 節）。原本紅燈和綠燈會放在同一個指令裡只問一次，已改成紅燈後停下來等「繼續」，並重跑 C1～C6 確認（第 8 節）。規格沒寫 `ownCups` 是負數怎麼辦（會多收 5 元）：決定不改課程的規格（第 1～4 集的實錄都照現在的規格跑），改放進作業當加分題。
+3. ~~作業 C7 沒有參考答案~~ 已補 `courses/tdd/kit/homework-answer.md`（其中一種做法，含負數自備杯）。人工寫的，不是 AI 實錄；在專案複本實際跑過：C7 83 個測試、突變 72/72，加上加分題 84 個、77/77。`projects/cafe-tdd` 本身沒有加 C7。
+4. ~~Windows 沒有測試~~ 已在 GitHub Actions 的 Windows Server 2025、Node 24 解壓兩個下載檔跑過 `npm install`、`npm test`、`npm run mutate`（69 個測試、37/37）。沒有在 Windows 上跑 Claude Code 的 `/tdd`。
+5. ~~第 3 集引用的兩篇文章複查~~ 已完成（2026-12-31），說法都還成立，講稿微調兩句。來源：<https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/>、<https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html>。隔很久才錄影的話再看一次。
