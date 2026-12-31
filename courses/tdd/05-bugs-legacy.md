@@ -463,7 +463,7 @@ TDD 不是每件事都適合。
 1. 列例子、找出至少 **3 個沒講清楚的地方**
 2. 你當店長：做決定，寫進規格，這是 **C7**
 3. 填例子表，包含**月底最後一天**和**下個月一號早上**
-4. `/tdd C7`，檢查 `red:` commit 的失敗原因
+4. `/tdd C7`，它停在紅燈時，看完失敗原因再說「繼續」
 5. `npm run mutate`，看有沒有活下來的
 
 <div class="mt-3 text-sm">題目：<a href="/downloads/tdd/homework.md" download><code>homework.md</code></a>　起點：<a href="/downloads/tdd/cafe-tdd.zip" download><code>cafe-tdd.zip</code></a>　全部範本：<a href="/downloads/tdd/tdd-kit.zip" download><code>tdd-kit.zip</code></a></div>
