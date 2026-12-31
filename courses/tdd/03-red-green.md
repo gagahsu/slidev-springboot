@@ -203,7 +203,7 @@ class: flex flex-col justify-center items-center text-center
 <!--
 提示詞長這樣。其實就是把剛剛的規矩寫下來。
 
-（下一步）短版也行。Simon Willison 寫過一篇文章，說很多模型看得懂 use red green TDD 這幾個字，知道要先寫測試、確認失敗、再寫程式。
+（下一步）短版也行。Simon Willison 寫過一篇文章，說好的模型都看得懂 red green TDD 這幾個字，知道要先寫測試、確認失敗、再寫程式。
 
 （下一步）長版多了三樣：要看紅燈的原因、用 commit 當證據、一寫完就是綠燈的時候要說明。沒有 commit，它說「我有先看到紅燈」，你只能相信。
 -->
@@ -387,7 +387,7 @@ class: flex flex-col justify-center items-center text-center
 
 （下一步）Simon Willison 說，先看到紅燈、再寫到綠燈，非常適合 AI 代理。
 
-（下一步）Thoughtworks 的 Birgitta Böckeler 做了一個小型實驗，叫 AI 自己跑 TDD，品質看不出差別，花的 token 至少三倍。token 就是 AI 計費的單位。她現在不再要求 AI 先寫測試了。她自己也說樣本很小，不是定論。
+（下一步）Thoughtworks 的 Birgitta Böckeler 做了一個小型實驗，叫 AI 自己跑 TDD，品質看不出差別，花的 token 至少三倍。token 就是 AI 計費的單位。她現在不再要求 AI 先寫測試了。用 TDD 的那一組，評比起來甚至還差一點點。她自己也說樣本很小，不是定論。
 
 （下一步）她也提醒，紅燈要有人看為什麼紅，才有意義。
 
