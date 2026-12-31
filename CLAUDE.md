@@ -72,7 +72,7 @@ courses/
                             sentence → 8 questions → boundary examples) / red-green-refactor (with the cost comparison and Böckeler's counter-evidence) /
                             test the tests (coverage vs Stryker, edited tests) / bugs + legacy (characterization tests). Goes deeper than sdd ch06.
                             Story: 結帳小考 = tests, 店長先寫的答案 = expected values, 隔壁老王故意亂算 = mutation. Works on projects/cafe-tdd; AI outputs
-                            are real runs, logged in its docs/ai-runs.md. `kit/` = tdd-prompts, example-table, test-checklist, homework (C7, no answer)
+                            are real runs, logged in its docs/ai-runs.md. `kit/` = tdd-prompts, example-table, test-checklist, homework (C7 + negative-cups bonus), homework-answer (one possible answer, run in a copy; C7 is not in projects/cafe-tdd)
   harness/               ← 〈Harness Engineering：給 AI 一個好的工作環境〉, 5 chapters: why (honest comparison run) / map (AGENTS.md) / sensors
                             (`npm run check`) / gates (permissions, PreToolUse and Stop hooks) / evolve (verifier agent, pruning). Same story as sdd:
                             林店長 + 小艾 = AI; the bar counter = the environment. `kit/` = AGENTS-template, harness-checklist
